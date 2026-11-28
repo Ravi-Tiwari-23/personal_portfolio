@@ -8,6 +8,8 @@ The public portfolio uses a paper-and-ink notebook style with handwritten headin
 
 The client-facing edition adds services for businesses and startups, reviewed GitHub projects, a delivery process, FAQs and project-brief inquiries. Import the reviewed content once with `flask --app run.py import-client-portfolio`; subsequent content edits remain available in the CMS. See [the GitHub review](docs/github-review.md) for source links, project status and import behavior. Client-specific styles live in `app/static/css/client-portfolio.css`.
 
+The playful edition uses shorter copy, a keyboard-friendly bug game and terminal, a service picker, a filtered project carousel and expandable technical details. Its interaction and visual layer lives in `app/static/js/playground.js` and `app/static/css/playground.css`. Existing databases can receive the new profile copy once with `flask --app run.py refresh-portfolio-voice`; later CMS edits are preserved. The terminal is a local command toy, with no code execution or external requests.
+
 ## What is included
 
 - Public home, work, case-study, about, contact, résumé, sitemap, robots, and error routes

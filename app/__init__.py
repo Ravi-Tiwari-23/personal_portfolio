@@ -99,6 +99,26 @@ def register_errors(app):
 
 
 def register_commands(app):
+    def backup_local_database():
+        database_path = db.engine.url.database
+        if db.engine.dialect.name == "sqlite" and database_path and database_path != ":memory:":
+            import sqlite3
+            from datetime import datetime
+            backup_path = Path(app.instance_path) / f"before-portfolio-edit-{datetime.now():%Y%m%d-%H%M%S}.sqlite3"
+            with sqlite3.connect(database_path) as source, sqlite3.connect(backup_path) as backup:
+                source.backup(backup)
+            click.echo(f"Local database backed up to {backup_path}")
+
+    @app.cli.command("refresh-portfolio-voice")
+    def refresh_portfolio_voice_command():
+        """Apply the playful public copy once, without replacing projects."""
+        from .portfolio_content import VOICE_MARKER, refresh_portfolio_voice
+        if db.session.get(SiteSetting, VOICE_MARKER):
+            click.echo("The new voice is already applied. Your later edits are preserved.")
+            return
+        backup_local_database()
+        click.echo(f"Refreshed {refresh_portfolio_voice()} public profile fields.")
+
     @app.cli.command("import-client-portfolio")
     def import_client_portfolio_command():
         """Import the reviewed GitHub edition once; retain subsequent CMS edits."""
@@ -106,14 +126,7 @@ def register_commands(app):
         if db.session.get(SiteSetting, IMPORT_MARKER):
             click.echo("This GitHub review is already imported. CMS edits are preserved.")
             return
-        database_path = db.engine.url.database
-        if db.engine.dialect.name == "sqlite" and database_path and database_path != ":memory:":
-            import sqlite3
-            from datetime import datetime
-            backup_path = Path(app.instance_path) / f"before-client-review-{datetime.now():%Y%m%d-%H%M%S}.sqlite3"
-            with sqlite3.connect(database_path) as source, sqlite3.connect(backup_path) as backup:
-                source.backup(backup)
-            click.echo(f"Local database backed up to {backup_path}")
+        backup_local_database()
         click.echo(f"Imported {import_client_portfolio()} reviewed projects and updated public profile content.")
 
     @app.cli.command("create-admin")

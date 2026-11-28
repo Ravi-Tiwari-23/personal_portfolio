@@ -1,0 +1,24 @@
+<section class="play-hero container" id="home" data-cursor-theme="theme">
+  <div class="play-hero-copy">
+    <p class="play-availability"><span></span>{{ site.availability }}</p>
+    <p class="play-intro">Hey, I’m Ravi <span class="wave" aria-hidden="true">✌</span> <span>full-stack developer / bug negotiator</span></p>
+    <h1>Cool idea.<br><span>Let’s ship it.</span><i aria-hidden="true">↗</i></h1>
+    <p class="play-description">{{ site.hero_statement }}</p>
+    <div class="pitch-shuffle"><span data-pitch-line aria-live="polite">Your spreadsheet is already nervous.</span><button type="button" data-shuffle-pitch aria-label="Show another developer joke">↻</button></div>
+    <div class="notebook-actions"><a class="sketch-button primary" href="{{ url_for('main.contact') }}">I’ve got an idea <span aria-hidden="true">↗</span></a><a class="play-secondary" href="#projects">Show me the good stuff <span aria-hidden="true">↓</span></a></div>
+    <div class="hero-socials">{% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% endif %}{% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>{% endif %}<span>Made in India. Works on the internet.</span></div>
+  </div>
+  <div class="dev-lab" data-dev-lab>
+    <div class="lab-topbar"><span><i></i> ravi’s tiny dev lab</span><small>v0.0.oops</small></div>
+    <div class="lab-tabs" role="tablist" aria-label="Developer playground"><button type="button" role="tab" aria-selected="true" aria-controls="bug-panel" id="bug-tab" tabindex="0" data-lab-tab="bug-panel">Squash a bug <span aria-hidden="true">✳</span></button><button type="button" role="tab" aria-selected="false" aria-controls="terminal-panel" id="terminal-tab" tabindex="-1" data-lab-tab="terminal-panel">Try the terminal <span aria-hidden="true">&gt;_</span></button></div>
+    <section class="bug-panel" id="bug-panel" role="tabpanel" aria-labelledby="bug-tab">
+      <div class="bug-mission"><h2>Found a bug.<br>It’s looking confident.</h2><p>Click it. Three times. Save this tiny release.</p></div>
+      <div class="bug-arena" data-bug-arena><span class="arena-cross" aria-hidden="true">+</span><span class="arena-label" aria-hidden="true">production-ish</span><button type="button" class="bug-target" data-bug-target aria-label="Squash the bug"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 20 16 12m26 8 6-8M18 30 8 25m10 17L8 47m38-17 10-5M46 42l10 5"/><rect x="18" y="18" width="28" height="34" rx="14"/><path d="M32 19v32M19 31h26"/><circle cx="27" cy="26" r="2"/><circle cx="37" cy="26" r="2"/></svg><span aria-hidden="true">catch me</span></button><div class="bug-win" data-bug-win hidden><span aria-hidden="true">✦</span><strong>Ship happens.</strong><p>Three bugs down. One tiny victory.</p><button type="button" data-reset-bugs>One more round? ↻</button></div></div>
+      <div class="lab-status"><p data-bug-message aria-live="polite">No actual production servers were harmed.</p><span><b data-bug-count>0</b> / 3</span></div>
+    </section>
+    <section class="terminal-panel" id="terminal-panel" role="tabpanel" aria-labelledby="terminal-tab" hidden><h2>A terminal with social skills.</h2><p class="terminal-help">Try <button type="button" data-terminal-command="help">help</button>, <button type="button" data-terminal-command="stack">stack</button>, <button type="button" data-terminal-command="projects">projects</button> or <button type="button" data-terminal-command="contact">contact</button>.</p><div class="terminal-log" data-terminal-log role="log" aria-label="Terminal responses"><p><span>ravi@portfolio:~$</span> hello</p><p>Welcome, curious human. Type help. I promise this isn’t a coding interview.</p></div><form class="terminal-form" data-terminal-form><label for="terminal-command"><span aria-hidden="true">❯</span><span class="sr-only">Terminal command</span></label><input id="terminal-command" name="command" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="type a command…"><button type="submit" aria-label="Run terminal command">↵</button></form></section>
+    <div class="lab-bottom"><span aria-hidden="true">↳</span> An actual interactive bit. Go on, touch a button.</div>
+    <noscript><p class="lab-noscript">The tiny dev lab needs JavaScript. The projects below are ready to explore either way.</p></noscript>
+  </div>
+</section>
+<div class="play-marquee" aria-label="Things I build"><div>{% for repeat in range(2) %}<span{% if repeat %} aria-hidden="true"{% endif %}>WEBSITES THAT CLICK <i>✳</i> APPS WITH A POINT <i>✳</i> LESS BORING WORK <i>✳</i> BACKENDS THAT BEHAVE <i>✳</i> IDEAS OFF THE WHITEBOARD <i>✳</i></span>{% endfor %}</div></div>

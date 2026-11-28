@@ -123,8 +123,8 @@ def test_certificate_anchor_and_navigation_remain_visible_without_records(client
     contact = desktop.index('class="nav-contact"')
     assert projects < certificates < contact
     assert '<section class="certificates section-pad" id="certificates"' in markup
-    assert "Always a student." in markup
-    assert "New credentials will appear here" in markup
+    assert 'class="certificate-drawer"' in markup
+    assert 'class="certificate-empty"' in markup
     assert '<small>04</small> Certificates' in markup
 
 

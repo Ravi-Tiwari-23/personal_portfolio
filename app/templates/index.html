@@ -11,39 +11,42 @@
 
 <script src="{{ url_for('static', filename='js/skills.js') }}" defer></script>{% endblock %}
 {% block content %}
-{% include "_notebook_hero.html" %}
+{% include "_playground_hero.html" %}
 {% include "_client_sections.html" %}
 <section class="work section-pad" id="projects" data-cursor-theme="theme">
   <div class="container">
     <header class="project-intro">
       <div>
-        <p class="section-number">02 / SELECTED BUILDS</p>
-        <p>Explore the problem, the workflow and the engineering behind each build.</p>
+        <p class="section-number">THINGS I MADE INSTEAD OF TOUCHING GRASS</p>
+        <p>Real projects. Different problems. A suspicious amount of debugging.</p>
       </div>
-      <h2 class="chapter-heading"><span class="line-mask"><span>Proof in the</span></span><span
-          class="line-mask"><span class="sketch-underline">work.</span></span></h2>
+      <h2 class="chapter-heading"><span class="line-mask"><span>Less talking.</span></span><span
+          class="line-mask"><span class="sketch-underline">More clicking.</span></span></h2>
       <div class="project-progress" aria-hidden="true"><span data-project-current>01</span><i></i><span>{{
           '%02d'|format(projects|length) }}</span></div>
     </header>
-    <p class="project-source-note">Explore public code and product overviews. Each build shows its current status, with illustrations of the core workflow.</p><div class="project-list project-stack">
+    <div class="project-play-toolbar" data-deck-controls hidden><div role="group" aria-label="Filter featured projects"><button type="button" data-play-filter="all" aria-pressed="true">Everything</button><button type="button" data-play-filter="web" aria-pressed="false">Web apps</button><button type="button" data-play-filter="automation" aria-pressed="false">Automation</button><button type="button" data-play-filter="saas" aria-pressed="false">SaaS</button></div><span class="deck-hint">swipe, scroll, or poke the arrows ↗</span></div>
+    <div class="project-list project-stack" data-project-deck tabindex="0" aria-label="Featured project gallery">
       {% for project in projects %}{% include "_project_row.html" %}{% else %}<p class="empty-state">Selected work is
         being prepared.</p>{% endfor %}
     </div>
-    <a class="outline-button" href="{{ url_for('projects.index') }}" data-magnetic data-cursor="VIEW ALL ↗">View all
-      projects <span>↗</span></a>
+    <div class="project-deck-footer">
+      <a class="outline-button" href="{{ url_for('projects.index') }}">The whole project rabbit hole <span aria-hidden="true">↗</span></a>
+      <div class="deck-navigation" data-deck-controls hidden><button type="button" data-deck-prev aria-label="Previous projects">←</button><span data-deck-position aria-live="polite">1 / {{ projects|length }}</span><button type="button" data-deck-next aria-label="Next projects">→</button></div>
+    </div>
   </div>
 </section>
 
-<section class="intro-band section-pad scene-panel" id="about" data-cursor-theme="theme"><div class="container intro-grid about-scene"><p class="section-number">03 / THE DEVELOPER</p><div class="about-content"><h2 class="chapter-heading">A builder you can<br><span class="sketch-underline">talk to.</span></h2><p class="about-declaration">Hi, I’m Ravi. I connect the interface, the backend and the real problem.</p><div class="intro-detail"><p>{{ site.about }}</p><a class="text-link" href="{{ url_for('main.about') }}">More about my approach <span aria-hidden="true">↗</span></a></div><div class="developer-background"><div><small>PRODUCT EXPERIENCE</small><strong>Backend Developer Intern</strong><span>GenVilla</span></div><div><small>EDUCATION</small><strong>B.Tech · Computer Science</strong><span>SRM University Delhi-NCR · 2023–2027</span></div><div><small>CLOUD FOUNDATIONS</small><strong>AWS Academy Graduate</strong><span>Cloud Foundations</span></div></div></div></div></section>
+<section class="play-about container" id="about"><div><p class="section-number">THE HUMAN ATTACHED TO THIS LAPTOP</p><h2>A developer.<br>Also, <em>a person.</em></h2></div><div><p>I’m Ravi. I like turning “wouldn’t it be cool if…” into something you can actually click.</p><p class="play-about-small">CS student at SRM. Backend intern at GenVilla. Builder of document tools, dashboards and the occasional questionable side project.</p><a class="play-secondary" href="{{ url_for('main.about') }}">The slightly longer story <span aria-hidden="true">↗</span></a><div class="about-stickers"><span>Python enjoyer</span><span>API untangler</span><span>too many tabs open</span></div></div></section>
 {% include "_delivery_process.html" %}
-{% include "_skills.html" %}
+<details class="toolkit-drawer container"><summary>For the tech-curious <span>Open my toolbox +</span></summary>{% include "_skills.html" %}</details>
 <section class="certificates section-pad" id="certificates" data-cursor-theme="theme">
   <div class="container">
     <header class="certificate-intro">
-      <p class="section-number">06 / CERTIFICATES</p>
-      <div><h2 class="chapter-heading"><span class="line-mask"><span>Always a student.</span></span><span class="line-mask"><span>Here is the proof.</span></span></h2><p>A collection of credentials earned through continuous learning, technical practice, and professional development.</p></div>
+      <p class="section-number">SIDE QUESTS, COMPLETED</p>
+      <div><h2 class="chapter-heading"><span class="line-mask"><span>Collected a few</span></span><span class="line-mask"><span>side quests.</span></span></h2><p>Actual certificates. For when “trust me, I watched a tutorial” won’t do.</p></div>
     </header>
-    <div class="certificate-grid">
+    <details class="certificate-drawer"><summary>Show the certificates <span aria-hidden="true">+</span></summary><div class="certificate-grid">
       {% for certificate in certificates %}
       <article class="certificate-card{% if certificate.is_featured %} is-featured{% endif %}" data-reveal>
         <div class="certificate-image image-frame">
@@ -64,21 +67,21 @@
         </div>
       </article>
       {% else %}
-      <div class="certificate-empty"><span class="hand-note">Still learning. Always building.</span><p>New credentials will appear here as I earn them. Until then, my projects show what I’m putting into practice.</p><a class="text-link" href="#projects">See the work <span aria-hidden="true">↑</span></a></div>
+      <div class="certificate-empty"><span class="hand-note">Still learning. Always building.</span><p>The certificate wall is getting a refresh. The projects have been keeping me busy.</p><a class="text-link" href="#projects">See the work <span aria-hidden="true">↑</span></a></div>
       {% endfor %}
-    </div>
+    </div></details>
   </div>
 </section>
 
 <section class="home-contact section-pad" id="contact" data-cursor-theme="theme">
   <div class="container home-contact-grid">
-    <p class="section-number">LET’S BUILD YOUR NEXT CHAPTER</p>
+    <p class="section-number">YOUR TURN.</p>
     <div>
-      <h2><span class="line-mask"><span>A new product?</span></span><span
-          class="line-mask"><span>A better workflow?</span></span><span
-          class="line-mask"><span><em>Let’s build it.</em></span></span></h2>
-      <p>Tell me what your business needs. We can turn it into a focused plan and a useful first build.</p>
-      <a class="sketch-button client-contact-primary" href="{{ url_for('main.contact') }}">Discuss your project <span aria-hidden="true">↗</span></a><div class="contact-actions">
+      <h2><span class="line-mask"><span>Your idea.</span></span><span
+          class="line-mask"><span>My open tabs.</span></span><span
+          class="line-mask"><span><em>Let’s make a thing.</em></span></span></h2>
+      <p>A website? An app? A task you never want to do by hand again? I’m listening.</p>
+      <a class="sketch-button client-contact-primary" href="{{ url_for('main.contact') }}">Let’s talk about it <span aria-hidden="true">↗</span></a><div class="contact-actions">
         <a class="outline-button" href="mailto:{{ site.email }}" aria-label="Send Ravi Kumar Tiwari an email"
           data-cursor="OPEN ↗">Email <span>↗</span></a>
         {% if site.github %}<a class="contact-text-link" href="{{ site.github }}" target="_blank"

@@ -3,6 +3,17 @@ from app.models import ContactMessage, Project, SiteSetting, Skill
 from app.portfolio_content import IMPORT_MARKER, REVIEWED_PROJECTS, import_client_portfolio
 
 
+def test_voice_refresh_keeps_projects_and_preserves_later_profile_edits(app):
+    from app.portfolio_content import CLIENT_PROFILE, refresh_portfolio_voice
+    with app.app_context():
+        assert refresh_portfolio_voice() == len(CLIENT_PROFILE)
+        assert Project.query.count() == 2
+        SiteSetting.set("hero_statement", "My own edited introduction")
+        db.session.commit()
+        assert refresh_portfolio_voice() == 0
+        assert SiteSetting.get("hero_statement") == "My own edited introduction"
+
+
 def test_review_import_preserves_drafts_and_subsequent_cms_edits(app):
     with app.app_context():
         db.session.add(ContactMessage(name="Visitor", email="visitor@example.com", subject="Keep", message="Existing inquiry"))

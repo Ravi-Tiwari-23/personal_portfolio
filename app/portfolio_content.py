@@ -6,36 +6,109 @@ for evidence and the distinction between public source and profile-only projects
 
 PROFILE_URL = "https://github.com/Ravi-Tiwari-23/Ravi-Tiwari-23#readme"
 IMPORT_MARKER = "client_portfolio_review_2026_11_29"
+VOICE_MARKER = "portfolio_playground_voice_v1"
 
 CLIENT_PROFILE = {
-    "site_title": "Ravi Kumar Tiwari | Full-Stack Developer for Businesses & Startups",
-    "seo_description": "Ravi Kumar Tiwari builds web applications, backend APIs, dashboards and workflow automation for businesses and startups. Explore projects and discuss your next build.",
-    "professional_title": "Full-stack developer · Backend engineer",
-    "hero_statement": "I build web applications, backend APIs and workflow tools for businesses and startups. From a useful first version to deployment, I turn your requirements into software you can use.",
-    "about": "I’m Ravi Kumar Tiwari, a full-stack developer and B.Tech Computer Science student at SRM University Delhi-NCR, Sonipat (2023–2027). My work spans publishing platforms, document processing, student dashboards, property tools and SaaS workflows. As a Backend Developer Intern at GenVilla, I contributed to application and API development, data workflows and feature delivery. I bring a backend-first approach to connecting interfaces, data and the tasks people need to get done.",
-    "current_focus": "I’m building with Python, Django, React, Next.js, Node.js and PostgreSQL, while strengthening testing, application security and cloud delivery. I’m interested in helping businesses improve their workflows and startups turn a focused product idea into a working first release.",
-    "availability": "Open to business & startup projects",
+    "site_title": "Ravi Kumar Tiwari | Developer, Builder & Bug Negotiator",
+    "seo_description": "Hey, I’m Ravi. I build websites, apps and tools that make boring work disappear. Explore my projects, play in the dev lab, and tell me your next idea.",
+    "professional_title": "Full-stack developer. Part-time bug negotiator.",
+    "hero_statement": "I’m Ravi. I build websites, apps and tools that take boring jobs off your hands.",
+    "about": "I like turning “wouldn’t it be cool if…” into something you can actually click. I’m Ravi Kumar Tiwari, a full-stack developer studying Computer Science at SRM University Delhi-NCR (2023–2027). I’ve worked on backends at GenVilla and built things for publishing, printing, dashboards and document processing. Usually with Python, JavaScript and an unreasonable number of browser tabs.",
+    "current_focus": "Currently building with Django, React, Next.js and Node.js. Also learning better ways to test, deploy and avoid explaining bugs with “works on my machine.”",
+    "availability": "Open for interesting projects"
 }
 
 SERVICES = [
-    {"id": "web-apps", "number": "01", "mark": "</>", "title": "Websites & web apps", "description": "A clear digital presence or a custom application built around how your customers and team actually work.", "deliverables": "Business websites · Customer portals · MVPs", "subject": "I need a website or web application"},
-    {"id": "backend-apis", "number": "02", "mark": "{ }", "title": "Backends & APIs", "description": "The logic behind your product: structured data, authentication, integrations and APIs that connect the pieces.", "deliverables": "Django / Node.js · Databases · Integrations", "subject": "I need a backend or API integration"},
-    {"id": "automation", "number": "03", "mark": "↗", "title": "Tools & automation", "description": "Turn a repetitive process into a practical tool, with a review step wherever human judgment matters.", "deliverables": "Document workflows · Internal tools · Dashboards", "subject": "I want to automate a business workflow"},
-    {"id": "product-build", "number": "04", "mark": "✳", "title": "Startup product builds", "description": "Start with the core workflow, ship a useful first version, and use real feedback to decide what comes next.", "deliverables": "Scope · Full-stack development · Deployment", "subject": "I want to build a startup product or MVP"},
+    {
+        "id": "web-apps",
+        "number": "01",
+        "mark": "↗",
+        "prompt": "My website needs a glow-up",
+        "title": "Make a good first click.",
+        "description": "A business website or a custom web app people can actually find their way around. Pretty and useful. Wild concept.",
+        "deliverables": "Websites · Customer portals · Web apps",
+        "subject": "I need a website or web application",
+        "cta": "Let’s give it a glow-up"
+    },
+    {
+        "id": "backend-apis",
+        "number": "02",
+        "mark": "{ }",
+        "prompt": "My backend is being dramatic",
+        "title": "Let’s get the bits talking.",
+        "description": "APIs, databases, logins and integrations. The stuff behind the screen that absolutely should not be held together by vibes.",
+        "deliverables": "APIs · Databases · Integrations",
+        "subject": "I need a backend or API integration",
+        "cta": "Let’s untangle it"
+    },
+    {
+        "id": "automation",
+        "number": "03",
+        "mark": "✳",
+        "prompt": "Please rescue me from copy-paste",
+        "title": "That could probably be a button.",
+        "description": "If your day starts with “open this, copy that, rename these”… we should talk. I build little tools for big repetitive headaches.",
+        "deliverables": "Automation · Dashboards · Document tools",
+        "subject": "I want to automate a business workflow",
+        "cta": "Give that task a retirement plan"
+    },
+    {
+        "id": "product-build",
+        "number": "04",
+        "mark": "✦",
+        "prompt": "I’ve got an app idea",
+        "title": "Let’s get it out of your notes app.",
+        "description": "Pick the bit people actually need. Build it. Let them try it. We can save the 37 imaginary features for later.",
+        "deliverables": "MVPs · Full-stack apps · Deployment",
+        "subject": "I want to build a startup product or MVP",
+        "cta": "Let’s build the first version"
+    }
 ]
 
 DELIVERY_STEPS = [
-    ("01", "Understand the problem", "We discuss who will use it, the workflow it needs to support, and what a useful result looks like.", "A focused project brief"),
-    ("02", "Agree on the first build", "We define the features, technical approach, milestones and scope before development begins.", "A clear scope & plan"),
-    ("03", "Build, test & review", "I connect the interface, API and data, then share progress so we can check the important workflows together.", "Working software to review"),
-    ("04", "Launch & hand over", "We plan deployment, document the setup and agree on any next steps or ongoing work.", "Deployment & documentation"),
+    [
+        "01",
+        "You explain the chaos.",
+        "Tell me what’s annoying, who it affects, and what “better” looks like. Rough sketches welcome.",
+        "An idea we both understand."
+    ],
+    [
+        "02",
+        "We pick the useful bits.",
+        "We agree on the first version, the timeline and the cost. The kitchen sink can wait.",
+        "A plan with fewer surprises."
+    ],
+    [
+        "03",
+        "I build. You poke it.",
+        "You get working things to try, not a mysterious “almost done” message every Friday.",
+        "Progress you can actually click."
+    ],
+    [
+        "04",
+        "Hello, internet.",
+        "We launch, go through the setup and plan what comes next. You get the keys.",
+        "Working software. A proper handover."
+    ]
 ]
 
 FAQS = [
-    ("Can we start with a small project?", "Yes. A focused website, dashboard, API integration or first product workflow is a useful starting point. We agree on what belongs in the first version before expanding it."),
-    ("What should I send you?", "Tell me what your business does, who will use the software, what is currently difficult, and your preferred timeline. An existing website or a rough sketch is helpful; a complete technical specification is not required."),
-    ("How are pricing and timelines decided?", "After understanding the scope, integrations and deployment needs, we can agree on the deliverables, milestones and cost. The first conversation helps establish those requirements."),
-    ("Can you work on an existing application?", "Yes, where it fits my stack. Share the current setup and the change you need. I’ll review the code and constraints before proposing the work."),
+    [
+        "Can we start small?",
+        "Please do. One useful website, dashboard or app feature is a great start. We can add the spaceship after the first version works."
+    ],
+    [
+        "Do I need a technical brief?",
+        "Nope. Tell me what you want to make easier. A rough idea, a link, or “this spreadsheet is ruining my mornings” will do."
+    ],
+    [
+        "What about budget and timing?",
+        "We work that out after a look at the scope. I’d rather give you a useful estimate than pull a number out of a developer hat."
+    ],
+    [
+        "Can you fix my existing app?",
+        "If it fits my stack, yes. Show me the app and the annoying bit. I’ll look under the hood before promising a rescue mission."
+    ]
 ]
 
 # Private-source products below are described only to the depth of their public
@@ -155,7 +228,63 @@ REVIEWED_PROJECTS = [
     },
 ]
 
-PROJECT_NOTES = {project["slug"]: project["notes"] for project in REVIEWED_PROJECTS}
+PROJECT_VOICE = {
+    "bookloom": {
+        "teaser": "PDFs go in. A reading edition comes out. The formatting tantrum stays inside.",
+        "aside": "Because moving page numbers by hand is not a hobby.",
+        "filter": "automation"
+    },
+    "printeze": {
+        "teaser": "Upload. Queue. Print. A campus printing plan beyond “WhatsApp me the file.”",
+        "aside": "A little less chaos at the print shop.",
+        "filter": "saas"
+    },
+    "campustrack": {
+        "teaser": "Student records, search and charts. Minus the Excel treasure hunt.",
+        "aside": "A local demo with a real dashboard-and-API workflow.",
+        "filter": "web"
+    },
+    "genvilla-in": {
+        "teaser": "Property decisions have enough plot twists. The numbers deserve a clearer screen.",
+        "aside": "Property planning meets a usable web app.",
+        "filter": "web"
+    },
+    "connectra": {
+        "teaser": "Contacts, campaigns and follow-ups. Because “I’ll remember to email them” is a risky system.",
+        "aside": "CRM and email automation. Still in the workshop.",
+        "filter": "saas"
+    },
+    "zaratech-insights": {
+        "teaser": "A home for tech stories, with comments, saved posts and a proper editor’s seat.",
+        "aside": "Write it. Publish it. Argue politely in the comments.",
+        "filter": "web"
+    },
+    "falcon-eye": {
+        "teaser": "Satellite data, with somewhere to click. Space is cool; mystery dashboards are less cool.",
+        "aside": "Areas, maps and satellite-analysis workflows.",
+        "filter": "data"
+    },
+    "printezy-shop": {
+        "teaser": "Pick it. Tweak it. Cart it. A custom-merch store in the making.",
+        "aside": "Storefront, customization and orders. Currently baking.",
+        "filter": "saas"
+    }
+}
+
+PROJECT_NOTES = {project["slug"]: {**project["notes"], **PROJECT_VOICE.get(project["slug"], {})} for project in REVIEWED_PROJECTS}
+
+
+def refresh_portfolio_voice():
+    """Apply the requested copy edit once; later profile edits stay in the CMS."""
+    from .extensions import db
+    from .models import SiteSetting
+    if db.session.get(SiteSetting, VOICE_MARKER):
+        return 0
+    for key, value in CLIENT_PROFILE.items():
+        SiteSetting.set(key, value)
+    SiteSetting.set(VOICE_MARKER, "1")
+    db.session.commit()
+    return len(CLIENT_PROFILE)
 
 
 def import_client_portfolio():

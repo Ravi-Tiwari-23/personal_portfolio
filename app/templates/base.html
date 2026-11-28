@@ -19,8 +19,10 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-polish.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/notebook.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/client-portfolio.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/playground.css') }}">
   <title>{% block title %}{{ site.site_title }}{% endblock %}</title>
   <script src="{{ url_for('static', filename='js/notebook.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/playground.js') }}" defer></script>
   {% block extra_scripts %}{% endblock %}
 </head>
 <body class="galaxy-site notebook-site {% block body_class %}{% endblock %}">
@@ -36,7 +38,7 @@
         <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}">Certificates</a>
         <a href="{{ url_for('main.index') }}#process">Process</a>
         <a href="{{ url_for('main.about') }}">About</a>
-        <a class="nav-contact" href="{{ url_for('main.contact') }}">Start a project <span aria-hidden="true">↗</span></a>
+        <a class="nav-contact" href="{{ url_for('main.contact') }}">Got an idea? <span aria-hidden="true">↗</span></a>
       </nav>
       <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" data-theme-toggle>
         <span class="theme-icon theme-icon-sun" aria-hidden="true">☼</span>
@@ -70,7 +72,7 @@
     <div class="footer-divider" aria-hidden="true"></div>
     <div class="footer-grid">
       <div class="footer-lead">
-        <p>A better workflow.<br>A new product.<br>Let’s talk about your next build.</p>
+        <p>Got an idea?<br>I’ve got an editor<br>and too many open tabs.</p>
         <a href="mailto:{{ site.email }}" aria-label="Send Ravi Kumar Tiwari an email">Send me an email <span aria-hidden="true">↗</span></a>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">

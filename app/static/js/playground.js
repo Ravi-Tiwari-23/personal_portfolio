@@ -1,0 +1,163 @@
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const behavior = () => reduced.matches ? 'instant' : 'smooth';
+  const shuffle = document.querySelector('[data-shuffle-pitch]');
+  const pitch = document.querySelector('[data-pitch-line]');
+  const pitches = ['Your spreadsheet is already nervous.', 'Less copy-paste. More “oh, that’s handy.”', 'Yes, that daily task could probably be a button.', 'Powered by curiosity. Occasionally by snacks.'];
+  let pitchIndex = 0;
+  shuffle?.addEventListener('click', () => { pitchIndex = (pitchIndex + 1) % pitches.length; pitch.textContent = pitches[pitchIndex]; });
+
+  // Native radios provide keyboard navigation and an honest no-JS fallback.
+  document.querySelectorAll('[data-service-picker]').forEach(picker => {
+    const choices = [...picker.querySelectorAll('[data-service-choice]')];
+    const update = () => picker.querySelectorAll('[data-service-result]').forEach(panel => {
+      panel.hidden = panel.dataset.serviceResult !== choices.find(choice => choice.checked)?.value;
+    });
+    choices.forEach(choice => choice.addEventListener('change', update));
+    update();
+  });
+  document.querySelectorAll('[data-process-player]').forEach(player => {
+    const steps = [...player.querySelectorAll('[data-process-step]')];
+    const select = selected => {
+      steps.forEach(step => step.setAttribute('aria-pressed', String(step === selected)));
+      player.querySelectorAll('[data-process-note]').forEach(note => { note.hidden = note.dataset.processNote !== selected.dataset.processStep; });
+    };
+    steps.forEach(step => step.addEventListener('click', () => select(step)));
+    if (steps[0]) select(steps[0]);
+  });
+
+  const lab = document.querySelector('[data-dev-lab]');
+  const tabs = [...document.querySelectorAll('[data-lab-tab]')];
+  const selectTab = tab => {
+    tabs.forEach(item => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+      document.getElementById(item.dataset.labTab).hidden = !selected;
+    });
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', event => {
+      let next;
+      if (event.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length];
+      if (event.key === 'ArrowLeft') next = tabs[(index - 1 + tabs.length) % tabs.length];
+      if (event.key === 'Home') next = tabs[0];
+      if (event.key === 'End') next = tabs[tabs.length - 1];
+      if (next) { event.preventDefault(); selectTab(next); next.focus(); }
+    });
+  });
+  const bug = document.querySelector('[data-bug-target]');
+  const win = document.querySelector('[data-bug-win]');
+  const reset = document.querySelector('[data-reset-bugs]');
+  const bugMessage = document.querySelector('[data-bug-message]');
+  const bugCount = document.querySelector('[data-bug-count]');
+  let hits = 0;
+  const positions = [[48, 47], [73, 30], [28, 66]];
+  const messages = ['No actual production servers were harmed.', 'One down. The bug has requested a meeting.', 'Two down. It’s blaming the cache.', 'Release saved. You may now put “debugging” on your CV.'];
+  const setBugState = () => {
+    if (!bug) return;
+    bugCount.textContent = String(hits);
+    bugMessage.textContent = messages[hits];
+    const done = hits === 3;
+    bug.hidden = done;
+    win.hidden = !done;
+    lab.classList.toggle('lab-won', done);
+    if (!done) {
+      const [x, y] = positions[hits];
+      bug.style.left = `${x}%`;
+      bug.style.top = `${y}%`;
+      bug.querySelector('span').textContent = hits === 0 ? 'catch me' : hits === 1 ? 'wasn’t me' : 'fine. one more.';
+    }
+  };
+  bug?.addEventListener('click', () => { hits = Math.min(hits + 1, 3); setBugState(); if (hits === 3) reset.focus(); });
+  reset?.addEventListener('click', () => { hits = 0; setBugState(); bug.focus(); });
+  setBugState();
+
+  // A bounded command toy, with text-only output and no arbitrary execution.
+  const form = document.querySelector('[data-terminal-form]');
+  const input = document.querySelector('#terminal-command');
+  const log = document.querySelector('[data-terminal-log]');
+  const responses = {
+    help: 'Commands: about, stack, projects, contact, coffee, sudo, clear. No leetcode. You’re safe.',
+    about: 'Ravi. Full-stack developer. Builds useful web apps, backends and automation tools. Collects browser tabs.',
+    stack: 'Python · Django · React · Next.js · Node.js · PostgreSQL · MongoDB. Tools, not personality traits.',
+    coffee: '418: I’m a teapot. Snacks are also an acceptable dependency.',
+    sudo: 'Nice try. This portfolio has trust issues and zero root access.',
+    hello: 'Hey! Have a look around. The buttons are friendly.',
+  };
+  const runCommand = raw => {
+    const command = raw.trim().toLowerCase();
+    if (!command || !log) return;
+    if (command === 'clear') { log.replaceChildren(); return; }
+    const entered = document.createElement('p');
+    const prompt = document.createElement('span');
+    prompt.textContent = 'ravi@portfolio:~$ ';
+    entered.append(prompt, document.createTextNode(raw.trim().slice(0,80)));
+    const answer = document.createElement('p');
+    if (command === 'projects' || command === 'contact') {
+      answer.append(command === 'projects' ? 'The things I built are right this way: ' : 'An excellent command. Let’s make something: ');
+      const link = document.createElement('a');
+      link.href = command === 'projects' ? '#projects' : '/contact';
+      link.textContent = command === 'projects' ? 'Explore projects ↗' : 'Start a conversation ↗';
+      answer.append(link);
+    } else answer.textContent = responses[command] || `“${raw.trim().slice(0,60)}” is not on the menu. Try help. Inventing commands is, however, very developer of you.`;
+    log.append(entered, answer);
+    while (log.children.length > 12) log.firstElementChild.remove();
+    log.scrollTop = log.scrollHeight;
+  };
+  form?.addEventListener('submit', event => { event.preventDefault(); runCommand(input.value); input.value = ''; });
+  document.querySelectorAll('[data-terminal-command]').forEach(button => button.addEventListener('click', () => { runCommand(button.dataset.terminalCommand); input.focus(); }));
+
+  const deck = document.querySelector('[data-project-deck]');
+  if (deck) {
+    const section = deck.closest('section');
+    const cards = [...deck.querySelectorAll('.project-panel')];
+    const filters = [...section.querySelectorAll('[data-play-filter]')];
+    const previous = section.querySelector('[data-deck-prev]');
+    const next = section.querySelector('[data-deck-next]');
+    const position = section.querySelector('[data-deck-position]');
+    section.classList.add('deck-ready');
+    section.querySelectorAll('[data-deck-controls]').forEach(control => { control.hidden = false; });
+    const visibleCards = () => cards.filter(card => !card.hidden);
+    const updateDeck = () => {
+      const visible = visibleCards();
+      const left = deck.getBoundingClientRect().left;
+      let index = 0, distance = Infinity;
+      visible.forEach((card, i) => { const delta = Math.abs(card.getBoundingClientRect().left - left); if (delta < distance) { distance = delta; index = i; } });
+      if (position) position.textContent = `${visible.length ? index + 1 : 0} / ${visible.length}`;
+      if (previous) previous.disabled = deck.scrollLeft <= 2;
+      if (next) next.disabled = deck.scrollLeft >= deck.scrollWidth - deck.clientWidth - 2;
+    };
+    const move = direction => {
+      const visible = visibleCards();
+      const cardWidth = visible[0]?.getBoundingClientRect().width || deck.clientWidth;
+      deck.scrollBy({ left: direction * (cardWidth + 24), behavior: behavior() });
+    };
+    previous?.addEventListener('click', () => move(-1));
+    next?.addEventListener('click', () => move(1));
+    deck.addEventListener('keydown', event => {
+      if (event.target !== deck) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); move(event.key === 'ArrowRight' ? 1 : -1); }
+    });
+    filters.forEach(filter => filter.addEventListener('click', () => {
+      filters.forEach(button => button.setAttribute('aria-pressed', String(button === filter)));
+      cards.forEach(card => { card.hidden = filter.dataset.playFilter !== 'all' && card.dataset.playCategory !== filter.dataset.playFilter; });
+      deck.scrollTo({ left: 0, behavior: 'instant' });
+      updateDeck();
+    }));
+    deck.addEventListener('scroll', updateDeck, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(updateDeck).observe(deck);
+    else window.addEventListener('resize', updateDeck, { passive: true });
+    updateDeck();
+  }
+
+  // A small pointer response gives the lab depth without hijacking the cursor.
+  lab?.addEventListener('pointermove', event => {
+    if (reduced.matches || !finePointer.matches) return;
+    const box = lab.getBoundingClientRect();
+    lab.style.setProperty('--lab-x', `${(event.clientX - box.left) / box.width * 100}%`);
+    lab.style.setProperty('--lab-y', `${(event.clientY - box.top) / box.height * 100}%`);
+  }, { passive: true });
+})();
