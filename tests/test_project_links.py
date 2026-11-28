@@ -89,9 +89,13 @@ def test_editor_rejects_unsafe_urls(app, client, auth, bad_url):
         assert Project.query.filter_by(slug="linked-project").count() == 0
 
 
-def test_public_polish_is_not_loaded_in_admin(client):
+def test_public_notebook_design_is_not_loaded_in_admin(client):
     for path in ("/", "/about", "/projects", "/contact"):
         markup = client.get(path).text
         assert "css/portfolio-polish.css" in markup
-        assert 'class="cursor-orbit"' in markup
-    assert "portfolio-polish.css" not in client.get("/admin/login").text
+        assert "css/notebook.css" in markup
+        assert "js/notebook.js" in markup
+    admin_markup = client.get("/admin/login").text
+    assert "portfolio-polish.css" not in admin_markup
+    assert "css/notebook.css" not in admin_markup
+    assert "js/notebook.js" not in admin_markup

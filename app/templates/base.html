@@ -13,37 +13,30 @@
   <link rel="canonical" href="{{ request.base_url }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/site-galaxy.css') }}">
   {% block extra_styles %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-polish.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/notebook.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/client-portfolio.css') }}">
   <title>{% block title %}{{ site.site_title }}{% endblock %}</title>
-  <script src="{{ url_for('static', filename='js/vendor/gsap.min.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/vendor/ScrollTrigger.min.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/site-galaxy.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/notebook.js') }}" defer></script>
   {% block extra_scripts %}{% endblock %}
 </head>
-<body class="galaxy-site {% block body_class %}{% endblock %}">
-  <div class="site-galaxy" aria-hidden="true"><canvas class="site-galaxy-canvas"></canvas></div>
+<body class="galaxy-site notebook-site {% block body_class %}{% endblock %}">
+  <div class="reading-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to content</a>
-  <div class="page-loader" aria-hidden="true"><span>RT<span class="accent">/</span>26</span></div>
-  <div class="cursor-dot cursor--on-dark" aria-hidden="true"></div>
-  <div class="cursor-ring cursor--on-dark" aria-hidden="true"><span class="cursor-orbit"><i></i><i></i><b></b></span><span class="cursor-label"></span></div>
-  <div class="transition-panel" aria-hidden="true"></div>
 
-  <header class="site-header" data-reveal>
-    <a class="brand" href="{{ url_for('main.index') }}" aria-label="Ravi Kumar Tiwari, home">RAVI<span class="brand-mark">®</span></a>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.index') }}" aria-label="Ravi Kumar Tiwari, home"><span class="brand-terminal" aria-hidden="true">&gt;_</span> Ravi Tiwari<span class="brand-mark">.</span></a>
     <div class="header-actions">
       <nav class="desktop-nav" aria-label="Primary navigation">
-        <a href="{{ url_for('main.index') }}">Home</a>
-        <a href="{{ url_for('main.about') }}">About</a>
-        <a href="{{ url_for('main.index') }}#skills">Skills</a>
-        <a href="{{ url_for('projects.index') }}">Projects</a>
+        <a href="{{ url_for('main.index') }}#services">Services</a>
+        <a href="{{ url_for('main.index') }}#projects">The work</a>
         <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}">Certificates</a>
-        <a href="{{ url_for('main.contact') }}">Contact</a>
-        <a class="nav-resume" href="{{ url_for('main.resume_download') }}" data-cursor="DOWNLOAD ↓">Résumé <span aria-hidden="true">↓</span></a>
+        <a href="{{ url_for('main.index') }}#process">Process</a>
+        <a href="{{ url_for('main.about') }}">About</a>
+        <a class="nav-contact" href="{{ url_for('main.contact') }}">Start a project <span aria-hidden="true">↗</span></a>
       </nav>
       <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" data-theme-toggle>
         <span class="theme-icon theme-icon-sun" aria-hidden="true">☼</span>
@@ -54,11 +47,11 @@
     </div>
   </header>
 
-  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <div class="mobile-menu" id="mobile-menu" aria-hidden="true" inert>
     <nav aria-label="Mobile navigation">
       <a href="{{ url_for('main.index') }}"><small>00</small> Home</a>
       <a href="{{ url_for('main.about') }}"><small>01</small> About</a>
-      <a href="{{ url_for('main.index') }}#skills"><small>02</small> Skills</a>
+      <a href="{{ url_for('main.index') }}#services"><small>02</small> Services</a>
       <a href="{{ url_for('projects.index') }}"><small>03</small> Projects</a>
       <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}"><small>04</small> Certificates</a>
       <a href="{{ url_for('main.contact') }}"><small>05</small> Contact</a>
@@ -72,16 +65,17 @@
   <footer class="site-footer" data-footer data-cursor-theme="theme">
     <div class="footer-name" data-footer-name>
       <p>{{ site.name }}</p>
-      <span>Computer Science • Python • Data • AI • Web</span>
+      <span>Full-stack development · Backend systems · Business tools</span>
     </div>
     <div class="footer-divider" aria-hidden="true"></div>
     <div class="footer-grid">
       <div class="footer-lead">
-        <p>Have an opportunity,<br>project, collaboration,<br>or just want to connect?</p>
+        <p>A better workflow.<br>A new product.<br>Let’s talk about your next build.</p>
         <a href="mailto:{{ site.email }}" aria-label="Send Ravi Kumar Tiwari an email">Send me an email <span aria-hidden="true">↗</span></a>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">
         <h2>Navigation</h2>
+        <a href="{{ url_for('main.index') }}#services">Services</a>
         <a href="{{ url_for('main.index') }}">Home</a>
         <a href="{{ url_for('main.about') }}">About</a>
         <a href="{{ url_for('main.index') }}#skills">Skills</a>

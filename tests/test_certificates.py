@@ -117,13 +117,14 @@ def test_certificate_public_order_featured_state_and_empty_state(app, client):
 
 def test_certificate_anchor_and_navigation_remain_visible_without_records(client):
     markup = client.get("/").data.decode()
-    desktop = markup.index('class="desktop-nav"')
-    projects = markup.index(">Projects</a>", desktop)
-    certificates = markup.index('href="#certificates">Certificates</a>', projects)
-    contact = markup.index(">Contact</a>", certificates)
+    desktop = markup.split('class="desktop-nav"', 1)[1].split('</nav>', 1)[0]
+    projects = desktop.index(">The work</a>")
+    certificates = desktop.index('href="#certificates">Certificates</a>')
+    contact = desktop.index('class="nav-contact"')
     assert projects < certificates < contact
     assert '<section class="certificates section-pad" id="certificates"' in markup
-    assert "CREDENTIALS &amp;" in markup
+    assert "Always a student." in markup
+    assert "New credentials will appear here" in markup
     assert '<small>04</small> Certificates' in markup
 
 

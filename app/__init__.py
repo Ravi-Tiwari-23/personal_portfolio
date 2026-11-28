@@ -11,24 +11,19 @@ from config import Config
 from .extensions import csrf, db, limiter, login_manager, migrate
 from .media_storage import image_url, responsive_image_url
 from .models import Experience, Project, SiteSetting, Technology, User
+from .portfolio_content import CLIENT_PROFILE, DELIVERY_STEPS, FAQS, PROJECT_NOTES, SERVICES
 
 
 DEFAULT_SETTINGS = {
-    "site_title": "Ravi Kumar Tiwari | Python, Data, AI & Web Developer",
-    "seo_description": "Portfolio of Ravi Kumar Tiwari, a Computer Science undergraduate building Python, data, AI, Django, and web applications.",
     "name": "Ravi Kumar Tiwari",
-    "professional_title": "AI • Data • Python • Web Development",
-    "hero_statement": "I build practical Python, data, AI, and web applications with a focus on useful outcomes.",
-    "about": "I am a Computer Science undergraduate exploring Python, data, artificial intelligence, Django, and web development through practical projects.",
-    "current_focus": "Currently focused on strengthening my software development foundations and building projects that turn ideas into useful applications.",
     "email": os.getenv("CONTACT_EMAIL", "ravi.tiwari2303@gmail.com"),
     "location": "India · Working globally",
-    "availability": "Available for select collaborations",
     "github": "https://github.com/Ravi-Tiwari-23",
     "linkedin": "https://linkedin.com/in/ravi-tiwari-a49259359",
     "twitter": "",
     "footer_text": "Built with Python + Flask",
     "resume_path": "",
+    **CLIENT_PROFILE,
 }
 
 
@@ -77,6 +72,10 @@ def register_context(app):
             "site": {**DEFAULT_SETTINGS, **settings},
             "image_url": image_url,
             "responsive_image_url": responsive_image_url,
+            "services": SERVICES,
+            "delivery_steps": DELIVERY_STEPS,
+            "faqs": FAQS,
+            "project_notes": PROJECT_NOTES,
         }
 
 
@@ -100,6 +99,23 @@ def register_errors(app):
 
 
 def register_commands(app):
+    @app.cli.command("import-client-portfolio")
+    def import_client_portfolio_command():
+        """Import the reviewed GitHub edition once; retain subsequent CMS edits."""
+        from .portfolio_content import IMPORT_MARKER, import_client_portfolio
+        if db.session.get(SiteSetting, IMPORT_MARKER):
+            click.echo("This GitHub review is already imported. CMS edits are preserved.")
+            return
+        database_path = db.engine.url.database
+        if db.engine.dialect.name == "sqlite" and database_path and database_path != ":memory:":
+            import sqlite3
+            from datetime import datetime
+            backup_path = Path(app.instance_path) / f"before-client-review-{datetime.now():%Y%m%d-%H%M%S}.sqlite3"
+            with sqlite3.connect(database_path) as source, sqlite3.connect(backup_path) as backup:
+                source.backup(backup)
+            click.echo(f"Local database backed up to {backup_path}")
+        click.echo(f"Imported {import_client_portfolio()} reviewed projects and updated public profile content.")
+
     @app.cli.command("create-admin")
     @click.option("--username", prompt=True)
     @click.option("--email", prompt=True)

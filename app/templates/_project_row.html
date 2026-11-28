@@ -1,10 +1,13 @@
 <article class="project-row project-panel" data-category="{{ project.category|lower }}">
+  {% set note = project_notes.get(project.slug, {}) %}
   <div class="project-card-body">
     <div class="project-index">{{ '%02d'|format(loop.index if loop is defined else project.display_order) }}</div>
     <div class="project-copy">
       <div class="project-meta"><span>{{ project.category }}</span><span>{{ project.year }}</span></div>
+      {% if note %}<p class="project-status"><span></span>{{ note.status }}</p>{% endif %}
       <h3><a href="{{ project.destination_url or url_for('projects.detail', slug=project.slug) }}" {% if project.destination_url %}target="_blank" rel="noopener noreferrer"{% endif %} data-cursor="OPEN ↗" aria-label="{{ project.title }}{% if project.destination_url %}, opens in a new tab{% else %} case study{% endif %}">{{ project.title }}</a></h3>
       <p>{{ project.short_description }}</p>
+      {% if note.get('benefit') %}<p class="project-benefit">{{ note.benefit }}</p>{% endif %}
       <ul aria-label="Technologies">
         {% for technology in project.technologies[:4] %}<li>{{ technology.name }}</li>{% endfor %}
       </ul>
@@ -17,6 +20,8 @@
       {% if project.thumbnail %}
         <img src="{{ image_url(project.thumbnail) }}" alt="{{ project.title }} project thumbnail" loading="lazy" width="1200" height="800" data-image-fallback>
         <div class="visual-fallback image-placeholder" data-image-placeholder aria-hidden="true"><b>{{ project.title[0] }}</b><span>{{ project.category }}</span><i></i><i></i></div>
+      {% elif note %}
+        {% include "_project_cover.html" %}
       {% else %}
         <div class="visual-fallback" aria-hidden="true"><b>{{ project.title[0] }}</b><span>{{ project.category }}</span><i></i><i></i></div>
       {% endif %}

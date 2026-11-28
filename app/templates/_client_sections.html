@@ -1,0 +1,7 @@
+<section class="services-section section-pad" id="services" aria-labelledby="services-heading">
+  <div class="container">
+    <header class="client-section-heading" data-reveal><div><p class="section-number">01 / HOW I CAN HELP</p><h2 id="services-heading">Good software starts<br>with <span class="sketch-underline">your problem.</span></h2></div><p>For businesses improving a workflow.<br>For startups building their first product.<br>Here’s where I can help.</p></header>
+    <div class="services-grid">{% for service in services %}<article class="service-card" data-reveal><div class="service-card-top"><span>{{ service.number }}</span><i aria-hidden="true">{{ service.mark }}</i></div><h3>{{ service.title }}</h3><p>{{ service.description }}</p><small>{{ service.deliverables }}</small><a href="{{ url_for('main.contact', service=service.id) }}">Discuss this build <span aria-hidden="true">↗</span></a></article>{% endfor %}</div>
+    <p class="service-footnote"><span aria-hidden="true">↳</span> Have something different in mind? <a href="{{ url_for('main.contact') }}">Tell me what you’re working on.</a></p>
+  </div>
+</section>

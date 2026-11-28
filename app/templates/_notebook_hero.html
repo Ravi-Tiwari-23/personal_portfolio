@@ -1,0 +1,27 @@
+<section class="notebook-hero container" id="home" data-cursor-theme="theme">
+  <div class="hero-intro-line"><p class="availability"><span></span>{{ site.availability }}</p><p class="edition">FIELD NOTES / VOL. 2026</p></div>
+  <div class="notebook-hero-grid">
+    <div class="notebook-hero-copy">
+      <p class="developer-intro">RAVI KUMAR TIWARI <span aria-hidden="true">/</span> FULL-STACK DEVELOPER</p>
+      <p class="hand-note hero-hello">For businesses. For bold ideas. <span aria-hidden="true">✳</span></p>
+      <h1>Your next idea.<br><span class="sketch-underline">Built to work.</span></h1>
+      <p class="hero-description">{{ site.hero_statement }}</p>
+      <div class="notebook-actions"><a class="sketch-button primary" href="{{ url_for('main.contact') }}">Discuss your project <span aria-hidden="true">↗</span></a><a class="sketch-button" href="#projects">See what I build <span aria-hidden="true">↓</span></a></div>
+      <div class="hero-socials">{% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>{% endif %}{% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>{% endif %}<span>Based in {{ site.location }}</span></div>
+    </div>
+    <div class="workspace-illustration" aria-label="Interactive developer notebook">
+      <span class="hand-note desk-annotation">your idea. a plan. working software. ↓</span>
+      <div class="code-notebook" data-notebook>
+        <div class="notebook-binding" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="notebook-titlebar"><span><i></i><i></i><i></i></span><small>your-next-project.py</small><span aria-hidden="true">⌘</span></div>
+        <div class="code-content"><p class="code-comment"># less theory, more making.</p><p><span class="code-keyword">class</span> <span class="code-function">Ravi</span>(Developer):</p><p class="code-indent">curiosity = <span class="code-string">"always on"</span></p><p class="code-indent">stack = [<span class="code-string">"Python"</span>, <span class="code-string">"Data"</span>, <span class="code-string">"Web"</span>]</p><br><p class="code-indent"><span class="code-keyword">def</span> <span class="code-function">build</span>(self, idea):</p><p class="code-indent-double">learn() <span class="code-comment"># ask better questions</span></p><p class="code-indent-double">create() <span class="code-comment"># make it useful</span></p><p class="code-indent-double"><span class="code-keyword">return</span> <span class="code-string">"something that works"</span></p><p class="code-prompt"><span aria-hidden="true">❯</span> <span data-build-output>Ready when inspiration strikes.</span><i class="typing-caret" aria-hidden="true"></i></p></div>
+        <div class="notebook-status"><span><i></i> curiosity.py</span><button type="button" class="run-code" data-run-code aria-label="Run the notebook demo">Run idea <span aria-hidden="true">▷</span></button></div>
+      </div>
+      <div class="sticky-note"><span aria-hidden="true">✦</span><p>Make it work.<br>Make it clear.<br><strong>Make it matter.</strong></p><small>a reminder to myself</small></div>
+      <span class="desk-doodle" aria-hidden="true">{ }</span><span class="hand-note click-note">↑ a little interactive demo</span>
+    </div>
+  </div>
+  <div class="hero-footnote"><span><i aria-hidden="true">↓</i> The work behind the promise</span><span id="local-time">IST — --:--</span><span class="hand-note">built with care. explained clearly.</span></div>
+</section>
+<div class="tool-ticker" aria-label="Development services"><div>{% for repeat in range(2) %}<span{% if repeat %} aria-hidden="true"{% endif %}>WEB APPLICATIONS <i>✳</i> BACKEND APIS <i>✳</i> CUSTOM DASHBOARDS <i>✳</i> WORKFLOW AUTOMATION <i>✳</i> STARTUP MVPS <i>✳</i> PRODUCT DEVELOPMENT <i>✳</i></span>{% endfor %}</div></div>
+<div class="trust-strip container"><div><span aria-hidden="true">↗</span><p><strong>From interface to backend</strong><small>Connected application workflows</small></p></div><div><span aria-hidden="true">{ }</span><p><strong>Work you can explore</strong><small>Public code & detailed case studies</small></p></div><div><span aria-hidden="true">✓</span><p><strong>A clear way of working</strong><small>Scope, build, review & handover</small></p></div></div>

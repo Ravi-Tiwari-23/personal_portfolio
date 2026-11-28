@@ -4,10 +4,10 @@
 {% block content %}
 <section class="contact-page container" data-cursor-theme="theme">
   <div class="contact-intro">
-    <p class="eyebrow" data-reveal>03 / CONTACT</p>
-    <h1 data-reveal>Let’s build<br><span class="outline">something meaningful.</span></h1>
+    <p class="eyebrow" data-reveal>LET’S TALK ABOUT YOUR BUILD</p>
+    <h1 data-reveal>A good idea<br>deserves a<br><span class="outline">working version.</span></h1>
     <div class="contact-direct" data-reveal>
-      <p>Have an opportunity, project, collaboration, or just want to connect?</p>
+      <p>Building something new or improving a business workflow? Share a little context and we can discuss the right first step.</p>
       <a href="mailto:{{ site.email }}" aria-label="Send Ravi Kumar Tiwari an email">Send me an email ↗</a>
       <small>{{ site.email }}</small>
       <div class="contact-socials">
@@ -17,14 +17,17 @@
       </div>
       <span>{{ site.availability }}</span>
     </div>
+    <details class="brief-guide"><summary>A useful starting point <span aria-hidden="true">+</span></summary><ul><li>What does your business or product do?</li><li>Who will use it, and what should it help them do?</li><li>Do you have an existing site or application?</li><li>What timeline and budget range do you have in mind?</li></ul><p>A rough idea is enough to start the conversation.</p></details>
   </div>
   <form class="contact-form" method="post" novalidate data-reveal>
     {{ form.hidden_tag() }}
+    <div class="project-brief-heading"><span class="hand-note">Tell me what you’re imagining.</span><p>Leave your details and a short brief below.</p>{% if inquiry_project %}<p class="inquiry-context">Inspired by <a href="{{ url_for('projects.detail', slug=inquiry_project.slug) }}">{{ inquiry_project.title }} ↗</a></p>{% endif %}</div>
+    <fieldset class="inquiry-types"><legend>What can I help with?</legend>{% for service in services %}<button type="button" data-inquiry-subject="{{ service.subject }}" aria-pressed="{{ 'true' if form.subject.data == service.subject else 'false' }}">{{ service.title }}</button>{% endfor %}</fieldset>
     <div class="field"><span>01</span>{{ form.name.label }}{{ form.name(placeholder="Your name", autocomplete="name") }}{% for error in form.name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
     <div class="field"><span>02</span>{{ form.email.label }}{{ form.email(placeholder="you@example.com", autocomplete="email") }}{% for error in form.email.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
     <div class="field"><span>03</span>{{ form.subject.label }}{{ form.subject(placeholder="What would you like to build?") }}{% for error in form.subject.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
-    <div class="field"><span>04</span>{{ form.message.label }}{{ form.message(placeholder="A little context goes a long way…", rows="5") }}{% for error in form.message.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
-    <button class="circle-link form-submit" type="submit" data-magnetic><span>Send<br>message</span><i>↗</i></button>
+    <div class="field"><span>04</span>{{ form.message.label }}{{ form.message(placeholder="What do you want to build or improve? Tell me about the workflow, users and any timeline you have in mind.", rows="5") }}{% for error in form.message.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    <button class="circle-link form-submit" type="submit"><span>Send project brief</span><i aria-hidden="true">↗</i></button>
   </form>
 </section>
 {% endblock %}

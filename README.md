@@ -2,6 +2,12 @@
 
 A production-oriented Flask portfolio with an editorial public experience and a focused private admin dashboard. It includes project case studies, publishing controls, secure contact storage, résumé replacement, image uploads, profile settings, SEO endpoints, responsive interaction, and reduced-motion support.
 
+## Public design
+
+The public portfolio uses a paper-and-ink notebook style with handwritten headings, red pencil accents, an interactive code notebook, a moving technology strip, expandable skill cards, and scroll reveals. Light mode is the default; the theme toggle remembers a visitor's preference. Motion respects `prefers-reduced-motion`, and the mobile navigation supports keyboard access. The public styles and interactions live in `app/static/css/notebook.css` and `app/static/js/notebook.js`; the private admin retains its own design.
+
+The client-facing edition adds services for businesses and startups, reviewed GitHub projects, a delivery process, FAQs and project-brief inquiries. Import the reviewed content once with `flask --app run.py import-client-portfolio`; subsequent content edits remain available in the CMS. See [the GitHub review](docs/github-review.md) for source links, project status and import behavior. Client-specific styles live in `app/static/css/client-portfolio.css`.
+
 ## What is included
 
 - Public home, work, case-study, about, contact, résumé, sitemap, robots, and error routes

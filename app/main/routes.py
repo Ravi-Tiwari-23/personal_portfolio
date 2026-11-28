@@ -13,7 +13,7 @@ from .forms import ContactForm
 
 @bp.get("/")
 def index():
-    projects = Project.query.filter_by(published=True, featured=True).order_by(Project.display_order, Project.created_at.desc()).limit(5).all()
+    projects = Project.query.filter_by(published=True, featured=True).order_by(Project.display_order, Project.created_at.desc()).limit(6).all()
     experiences = Experience.query.order_by(Experience.display_order, Experience.id).all()
     skills = Skill.query.filter_by(is_active=True).order_by(Skill.display_order, Skill.id).all()
     certificates = Certificate.query.filter_by(is_active=True).order_by(Certificate.display_order, Certificate.issued_date.desc(), Certificate.id).all()
@@ -34,6 +34,17 @@ def about():
 @limiter.limit("5 per hour", methods=["POST"])
 def contact():
     form = ContactForm()
+    inquiry_project = None
+    if request.method == "GET":
+        from app.portfolio_content import SERVICES
+        service = next((item for item in SERVICES if item["id"] == request.args.get("service")), None)
+        if service:
+            form.subject.data = service["subject"]
+        project_slug = request.args.get("project", "")
+        if project_slug:
+            inquiry_project = Project.query.filter_by(slug=project_slug, published=True).first()
+            if inquiry_project:
+                form.subject.data = f"A project like {inquiry_project.title}"
     if form.validate_on_submit():
         if form.website.data:
             return redirect(url_for("main.contact"))
@@ -50,7 +61,7 @@ def contact():
             db.session.commit()
             flash("Thanks — your message is in. I’ll get back to you soon.", "success")
         return redirect(url_for("main.contact"))
-    return render_template("contact.html", form=form)
+    return render_template("contact.html", form=form, inquiry_project=inquiry_project)
 
 
 @bp.get("/resume/download")
