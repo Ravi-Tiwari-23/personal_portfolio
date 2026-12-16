@@ -1,13 +1,12 @@
 <section class="play-hero container" id="home" data-cursor-theme="theme">
   <div class="play-hero-copy">
-    <p class="play-availability">{{ site.profile_status }}</p>
-    <p class="play-intro">{{ site.name }}<span>{{ site.professional_title }}</span></p>
+    <p class="play-intro">{{ site.name }} <span>{{ site.professional_title }}</span></p>
     <h1>I build software.<br><span>It usually behaves.</span></h1>
     <p class="play-description">{{ site.hero_statement }}</p>
     <div class="notebook-actions"><a class="sketch-button primary" href="#projects">Explore my work</a><a class="outline-button" href="{{ url_for('main.contact') }}">Let’s talk</a></div>
-    <p class="hero-resume"><a href="{{ url_for('main.resume_download') }}">{{ resume_label }}</a></p>
+    <p class="play-availability">{{ site.profile_status }}</p>
     <div class="pitch-shuffle"><span data-pitch-line aria-live="polite">My favorite exercise? Running migrations.</span><button type="button" data-shuffle-pitch aria-label="Show another developer joke">↻</button></div>
-    <div class="hero-socials">{% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>{% endif %}{% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}<span>{{ site.positioning }}</span></div>
+    <div class="hero-socials">{% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>{% endif %}{% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}<a href="{{ url_for('main.resume_download') }}">{{ resume_label }}</a></div>
   </div>
   <div class="dev-lab" data-dev-lab>
     <div class="lab-topbar"><span><i></i> Developer mode: on.</span><small>RAVI.EXE</small></div>

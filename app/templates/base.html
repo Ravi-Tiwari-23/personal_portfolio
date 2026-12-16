@@ -17,12 +17,8 @@
   <meta property="og:image:height" content="630">
   <link rel="canonical" href="{{ request.base_url }}">
   <link rel="preload" href="{{ url_for('static', filename='fonts/SpaceGrotesk.ttf') }}" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
   {% block extra_styles %}{% endblock %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-polish.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/notebook.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/client-portfolio.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/playground.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/workbench.css') }}">
   <title>{% block title %}{{ site.site_title }}{% endblock %}</title>
   <script src="{{ url_for('static', filename='js/notebook.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/playground.js') }}" defer></script>
@@ -44,7 +40,6 @@
         <a href="{{ url_for('main.about') }}" {% if request.endpoint == 'main.about' %}aria-current="page"{% endif %}>About</a>
         <a class="nav-contact" href="{{ url_for('main.contact') }}" {% if request.endpoint == 'main.contact' %}aria-current="page"{% endif %}>Let’s talk</a>
       </nav>
-      <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause ambient motion" hidden><span data-motion-icon aria-hidden="true">Ⅱ</span><span class="motion-label" data-motion-label>Pause motion</span></button>
       <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="true" data-theme-toggle>
         <span class="theme-icon theme-icon-sun" aria-hidden="true">◐</span>
         <span class="theme-icon theme-icon-moon" aria-hidden="true">◑</span>
@@ -101,6 +96,7 @@
     <div class="footer-bottom">
       <p>© 2026 {{ site.name }}</p>
       <p>{{ site.footer_text }}</p>
+      <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause background animation" hidden><span data-motion-label>Background animation</span><span data-motion-icon aria-hidden="true">On</span></button>
       <button class="back-to-top" type="button" aria-label="Back to the top of the page">Back to top <span aria-hidden="true">↑</span></button>
     </div>
   </footer>

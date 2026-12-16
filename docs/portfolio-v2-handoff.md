@@ -4,7 +4,9 @@ Reviewed on 16 December 2026. Baseline: `e4ef8cd`. This is a local implementatio
 
 ## Result
 
-The cream/green/lime portfolio now has a site-wide CSS circuit grid, edge glow and bounded circular nodes. Ambient motion has an accessible persistent pause/resume control, honors reduced motion and pauses while the document is hidden. There is no canvas, new animation framework, continuous JavaScript frame loop, tracking or remote terminal execution.
+The cream/green/lime portfolio now has animated SVG circuit contours, flowing signal strokes, a shifting glow and an orbit. The initial v2 grid was too faint and slow to read as motion; this follow-up replaces it and consolidates seven accumulated public stylesheets into `workbench.css`. The header has no motion button. A persistent **Background animation On/Off** setting lives in the footer, honors reduced motion and pauses while the document is hidden. There is no canvas, new animation framework, continuous JavaScript frame loop, tracking or remote terminal execution.
+
+The hero is shorter, with fewer repeated identity rows and a compact developer lab. The featured-work area now shows one large project at a time, with six named selectors, category filters, native swipe/keyboard navigation and illustrated workflows. The old paper-edge card effects no longer load. Case-study context/source notes remain available in an expandable section below the main project information. This visual follow-up makes no database changes.
 
 The existing home order remains hero/lab, services, featured work, short about, process, FAQ, toolbox, certificates and contact. The lab still supports three-hit bug squashing, keyboard tabs and a text-only allowlisted terminal. Recruiters can use the work/contact/resume paths without interacting with the toys. Body copy is generally 16px, with smaller secondary metadata, local Space Grotesk and system fallback fonts; the remote Google Fonts stylesheet was removed.
 
@@ -46,6 +48,17 @@ Profile settings, projects, skills, certificates and the resume remain editable 
 
 ## Validation
 
+### UI follow-up after owner review
+
+- Full Python suite: **63 passed in 75.01s**. JavaScript behavior suite: **5 passed**, including a new selector/filter/navigation synchronization regression and the existing motion/storage/terminal checks. JavaScript syntax and whitespace checks passed.
+- Current home layout checked at **320, 390, 768 and 1440px**, with no horizontal page overflow. About, Contact, Projects and PrintEze case also checked at **320, 768 and 1440px**. Mobile home/contact and desktop layouts were visually reviewed; the home was checked in both themes at 390px. These follow-up checks do not repeat the full original edition's theme/width matrix below.
+- The SVG signal's computed offset changed from **−158.501px to −187.023px** across a screenshot capture. The footer switch stopped the signal at **−1255.41px**, which stayed unchanged on the next observation, and enabled motion again. This verifies running and paused rendered animation, in addition to script state.
+- Browser interactions checked: three-hit bug victory, terminal `coffee` response, mobile navigation, direct Bookloom selection, Automation filtering, next-project navigation and counter/selected-button updates. No console errors were captured in the final sample.
+- Fresh local route smoke checks passed for all 12 published projects and public pages; the admin and missing resume reached their expected destinations and an unknown route returned 404.
+- New review images: `output/portfolio-ui-review/screenshots/{desktop-light,desktop-work,mobile-light,mobile-dark}.jpg`. The original v2 screenshots remain as historical evidence.
+
+### Original v2 implementation checks
+
 - Full Python regression suite: **63 passed in 36.50s**. The existing 52 checks remain included, with new preservation, fallback, privacy, contact and native-filter regressions.
 - JavaScript behavior: **4 passing Node tests**, covering persistent pause, hidden-tab pause, reduced-motion precedence, unavailable storage, bounded/coalesced pointer frames, touch bypass and bounded text-only terminal output.
 - `node --check` passed for all changed scripts. `git diff --check` passed.
@@ -66,9 +79,9 @@ node --check app/static/js/playground.js
 
 ### Performance observations
 
-These are measurements, not a Lighthouse score or Core Web Vitals result. Compared with tracked `e4ef8cd` source, the seven home CSS files total 145,033 → 161,839 raw bytes; per-file gzip estimates total 32,016 → 35,115 bytes. Four home scripts total 19,682 → 22,974 raw bytes and 7,061 → 7,883 gzip bytes. The whole `playground.js`, including all lab/gallery behavior, is 3,776 gzip bytes, below the background-specific 8KiB aspiration. No dependency was added. The original branded Open Graph PNG is 34,261 bytes and is not a hero image.
+These are measurements, not a Lighthouse score or Core Web Vitals result. Compared with tracked `e4ef8cd` source, home CSS totals **145,033 → 47,759 raw bytes** and **32,016 → 10,930 per-file gzip bytes**. The current page loads one stylesheet. The first v2 edition had grown to 161,839 raw CSS bytes before this consolidation. Four home scripts total 19,682 → 23,700 raw bytes and 7,061 → 8,019 gzip bytes. The whole `playground.js`, including all lab/gallery behavior, is 3,912 gzip bytes. No dependency was added. The original branded Open Graph PNG is 34,261 bytes and is not a hero image.
 
-Five unthrottled local HTML requests took 187.00, 15.66, 21.10, 15.79 and 16.43ms; median 16.43ms. These include a cold first request and do not measure browser rendering or public-network behavior. Current HTML response was 53,293 bytes. Browser performance/trace APIs were unavailable through the review surface, so LCP/CLS/INP remain unmeasured. No claim is made that production performance improved. Recheck under realistic mobile/network conditions before launch.
+Five unthrottled local HTML requests took 394.15, 99.64, 77.57, 73.80 and 75.08ms; median 77.57ms. These were collected while regression tests ran, include a cold first request and do not measure browser rendering or public-network behavior. Current HTML response was 58,059 bytes. Browser performance/trace APIs were unavailable through the review surface, so LCP/CLS/INP remain unmeasured. No claim is made that production performance improved. Recheck under realistic mobile/network conditions before launch.
 
 ### Remaining review limits and owner decisions
 
@@ -87,11 +100,11 @@ Five unthrottled local HTML requests took 187.00, 15.66, 21.10, 15.79 and 16.43m
 | --- | --- |
 | Content and rendering context | `app/portfolio_v2.py`, `app/portfolio_content.py`, `app/__init__.py` |
 | Public routes | `app/main/routes.py` |
-| Public style and scripts | `app/static/css/playground.css`, `app/static/js/theme-init.js`, `app/static/js/notebook.js`, `app/static/js/playground.js` |
+| Public style and scripts | `app/static/css/workbench.css` (current public stylesheet), `app/static/css/playground.css` (original v2, no longer loaded), `app/static/js/theme-init.js`, `app/static/js/notebook.js`, `app/static/js/playground.js` |
 | Identity assets | `app/static/images/favicon.svg`, `app/static/images/ravi-exe-preview.png` |
 | Shared public templates | `app/templates/base.html`, `app/templates/_running_grid.html`, `app/templates/_playground_hero.html`, `app/templates/_client_sections.html`, `app/templates/_delivery_process.html`, `app/templates/_project_row.html`, `app/templates/_project_cover.html`, `app/templates/_skills.html` |
 | Page templates | `app/templates/index.html`, `app/templates/about.html`, `app/templates/contact.html`, `app/templates/projects/index.html`, `app/templates/projects/detail.html`, `app/templates/errors/error.html` |
-| Tests | `tests/test_portfolio_v2.py`, `tests/playground-v2-unit.cjs`, `tests/test_public.py`, `tests/test_client_portfolio.py`, `tests/test_certificates.py` |
+| Tests | `tests/test_portfolio_v2.py`, `tests/playground-v2-unit.cjs`, `tests/test_public.py`, `tests/test_client_portfolio.py`, `tests/test_certificates.py`, `tests/test_project_links.py` |
 | Local review helpers | `scripts/preview_portfolio_v2.py`, `scripts/check_portfolio_links.py`, `scripts/measure_portfolio_v2.py`, `scripts/build_share_card.py` |
 | Documentation and backup exclusion | `README.md`, `docs/portfolio-v2-handoff.md`, `.gitignore` |
 

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('app/static/js/playground.js', 'utf8');
 
-function runtime({ reduced = false, fine = true, saved = null, storageFails = false } = {}) {
+function runtime({ reduced = false, fine = true, saved = null, storageFails = false, gallery = false } = {}) {
   const listeners = new Map(), mediaListeners = new Map(), callbacks = new Map();
   const savedValues = new Map(saved ? [['portfolio-motion', saved]] : []);
   let nextFrame = 1;
@@ -26,6 +26,33 @@ function runtime({ reduced = false, fine = true, saved = null, storageFails = fa
     '[data-terminal-form]': form, '#terminal-command': input,
     '[data-terminal-log]': log, '.running-grid': grid,
   };
+  let deck, cards, picks, filters, previous, next, position, empty;
+  if (gallery) {
+    cards = ['web', 'automation', 'web'].map(category => ({
+      ...node('article'), dataset: { playCategory: category },
+      getBoundingClientRect() {
+        return { left: cards.filter(card => !card.hidden).indexOf(this) * 424 - deck.scrollLeft, width: 400 };
+      },
+    }));
+    picks = cards.map((_, index) => ({ ...node('button'), dataset: { deckPick: String(index) } }));
+    filters = ['all', 'web', 'automation', 'saas'].map(category => ({ ...node('button'), dataset: { playFilter: category } }));
+    previous = node('button'); next = node('button'); position = node('span'); empty = node('p');
+    const sectionSelectors = { '[data-deck-prev]': previous, '[data-deck-next]': next, '[data-deck-position]': position, '[data-deck-empty]': empty };
+    const section = {
+      classList: { add() {} },
+      querySelector: key => sectionSelectors[key],
+      querySelectorAll: key => key === '[data-deck-pick]' ? picks : key === '[data-play-filter]' ? filters : [],
+    };
+    deck = {
+      ...node('div'), scrollLeft: 0, clientWidth: 400,
+      get scrollWidth() { return Math.max(0, cards.filter(card => !card.hidden).length * 424 - 24); },
+      closest: () => section, querySelectorAll: () => cards,
+      getBoundingClientRect: () => ({ left: 0 }),
+      scrollTo({ left }) { this.scrollLeft = Math.max(0, Math.min(left, this.scrollWidth - this.clientWidth)); this.listeners.scroll?.(); },
+      scrollBy({ left }) { this.scrollTo({ left: this.scrollLeft + left }); },
+    };
+    selectors['[data-project-deck]'] = deck;
+  }
   const document = {
     documentElement: { dataset: {} }, hidden: false,
     querySelector: key => selectors[key] || null,
@@ -38,6 +65,7 @@ function runtime({ reduced = false, fine = true, saved = null, storageFails = fa
   const pointer = { matches: fine };
   const context = {
     document, innerWidth: 1000, innerHeight: 800,
+    window: { addEventListener() {} },
     matchMedia: key => key.includes('reduced') ? motion : pointer,
     localStorage: {
       getItem(key) { if (storageFails) throw Error('Storage blocked'); return savedValues.get(key); },
@@ -48,7 +76,7 @@ function runtime({ reduced = false, fine = true, saved = null, storageFails = fa
   };
   vm.runInNewContext(source, context);
   return {
-    document, motion, toggle, label, savedValues, callbacks, log,
+    document, motion, toggle, label, savedValues, callbacks, log, deck, cards, picks, filters, previous, next, position, empty,
     event(name, event) { for (const fn of listeners.get(name) || []) fn(event); },
     reduce(value) { motion.matches = value; mediaListeners.get('motion')(); },
     command(value) { input.value = value; form.listeners.submit({ preventDefault() {} }); assert.equal(input.value, ''); },
@@ -73,6 +101,32 @@ test('motion preference persists and hidden tabs pause without losing user choic
   assert.equal(app.document.documentElement.dataset.motion, 'paused');
   app.document.hidden = false; app.event('visibilitychange');
   assert.equal(app.document.documentElement.dataset.motion, 'running');
+});
+
+test('project selectors, navigation and filters keep the current project in sync', () => {
+  const app = runtime({ gallery: true });
+  assert.equal(app.position.textContent, '1 / 3');
+  assert.equal(app.previous.disabled, true);
+  app.picks[2].listeners.click();
+  assert.equal(app.position.textContent, '3 / 3');
+  assert.equal(app.picks[2].attrs['aria-pressed'], 'true');
+  assert.equal(app.next.disabled, true);
+  app.previous.listeners.click();
+  assert.equal(app.position.textContent, '2 / 3');
+  app.filters[2].listeners.click();
+  assert.equal(app.position.textContent, '1 / 1');
+  assert.equal(app.picks[0].hidden, true);
+  assert.equal(app.picks[1].attrs['aria-pressed'], 'true');
+  assert.equal(app.previous.disabled, true);
+  assert.equal(app.next.disabled, true);
+  app.filters[3].listeners.click();
+  assert.equal(app.position.textContent, '0 / 0');
+  assert.equal(app.empty.hidden, false);
+  app.filters[0].listeners.click();
+  assert.equal(app.empty.hidden, true);
+  assert.equal(app.position.textContent, '1 / 3');
+  app.deck.listeners.keydown({ target: app.deck, key: 'ArrowRight', preventDefault() {} });
+  assert.equal(app.position.textContent, '2 / 3');
 });
 
 test('reduced motion takes precedence and blocked preference storage is harmless', () => {

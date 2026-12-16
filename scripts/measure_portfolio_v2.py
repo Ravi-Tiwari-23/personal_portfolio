@@ -10,22 +10,24 @@ from urllib.error import HTTPError
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'output/portfolio-v2'
-files = {
+baseline_files = {
     'css': ['main.css','portfolio-polish.css','notebook.css','client-portfolio.css','playground.css','skills.css','certificates.css'],
     'js': ['theme-init.js','notebook.js','playground.js','skills.js'],
 }
+current_files = {**baseline_files, 'css': ['workbench.css']}
 assets = {}
-for group, names in files.items():
+for group, names in baseline_files.items():
     before, after = [], []
     for name in names:
         relative = f'app/static/{group}/{name}'
         old = subprocess.check_output(['git','show',f'e4ef8cd:{relative}'], cwd=root)
-        new = (root / relative).read_bytes()
-        before.append(old); after.append(new)
+        before.append(old)
+    after = [(root / f'app/static/{group}/{name}').read_bytes() for name in current_files[group]]
     assets[group] = {
         'baseline_raw_bytes': sum(map(len, before)), 'current_raw_bytes': sum(map(len, after)),
         'baseline_gzip_bytes': sum(len(gzip.compress(data, mtime=0)) for data in before),
         'current_gzip_bytes': sum(len(gzip.compress(data, mtime=0)) for data in after),
+        'current_files': current_files[group],
     }
 assets['playground_js_gzip_bytes'] = len(gzip.compress((root/'app/static/js/playground.js').read_bytes(), mtime=0))
 assets['preview_png_bytes'] = (root/'app/static/images/ravi-exe-preview.png').stat().st_size

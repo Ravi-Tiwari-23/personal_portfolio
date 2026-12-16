@@ -1,6 +1,17 @@
-{# Decorative, bounded CSS layers. No network, canvas or animation loop. #}
+{# An original circuit/contour field, bounded to one viewport. No canvas loop. #}
 <div class="running-grid" aria-hidden="true">
-  <div class="running-grid-lines"></div>
-  <div class="running-grid-glow"></div>
-  <div class="running-grid-nodes">{% for x, y in [(8,2),(91,3),(43,7),(16,14),(84,22),(5,31),(96,40),(18,48),(79,57),(4,66),(92,74),(20,84)] %}<i style="--node-x:{{ x }}%;--node-y:{{ y }}%;--node-delay:-{{ loop.index * 3 }}s"></i>{% endfor %}</div>
+  <div class="ambient-wash"></div>
+  <svg class="ambient-routes" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice" fill="none">
+    <g class="contour-lines">
+      {% for offset in range(0, 240, 24) %}<path d="M {{ 880 + offset }} -100 C {{ 480 + offset }} 180 {{ 1390 + offset }} 280 {{ 1000 + offset }} 560 S {{ 400 + offset }} 750 {{ 790 + offset }} 1120"/>{% endfor %}
+      <path d="M-80 780H180Q220 780 220 740V520Q220 480 260 480H600"/>
+      <path d="M-80 804H204Q244 804 244 764V544Q244 504 284 504H620"/>
+      <path d="M-80 828H228Q268 828 268 788V568Q268 528 308 528H640"/>
+    </g>
+    <path class="ambient-signal signal-one" d="M880 -100C480 180 1390 280 1000 560S400 750 790 1120"/>
+    <path class="ambient-signal signal-two" d="M1024 -100C624 180 1534 280 1144 560S544 750 934 1120"/>
+    <path class="ambient-signal signal-three" d="M-80 804H204Q244 804 244 764V544Q244 504 284 504H620"/>
+    <g class="circuit-stations"><circle cx="244" cy="650" r="5"/><circle cx="600" cy="504" r="5"/><circle cx="1144" cy="560" r="6"/></g>
+  </svg>
+  <div class="ambient-orbit"></div>
 </div>

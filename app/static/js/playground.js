@@ -13,9 +13,9 @@
       button.hidden = false;
       button.disabled = reduced.matches;
       button.setAttribute('aria-pressed', String(paused));
-      button.setAttribute('aria-label', reduced.matches ? 'Reduced motion enabled by your device' : paused ? 'Resume ambient motion' : 'Pause ambient motion');
-      button.querySelector('[data-motion-label]').textContent = reduced.matches ? 'Reduced motion' : paused ? 'Resume motion' : 'Pause motion';
-      button.querySelector('[data-motion-icon]').textContent = paused ? '▷' : 'Ⅱ';
+      button.setAttribute('aria-label', reduced.matches ? 'Reduced motion enabled by your device' : paused ? 'Enable background animation' : 'Pause background animation');
+      button.querySelector('[data-motion-label]').textContent = reduced.matches ? 'Reduced motion' : 'Background animation';
+      button.querySelector('[data-motion-icon]').textContent = paused ? 'Off' : 'On';
     });
   };
   motionButtons.forEach(button => button.addEventListener('click', () => {
@@ -142,6 +142,8 @@
     const previous = section.querySelector('[data-deck-prev]');
     const next = section.querySelector('[data-deck-next]');
     const position = section.querySelector('[data-deck-position]');
+    const picks = [...section.querySelectorAll('[data-deck-pick]')];
+    const empty = section.querySelector('[data-deck-empty]');
     section.classList.add('deck-ready');
     section.querySelectorAll('[data-deck-controls]').forEach(control => { control.hidden = false; });
     const visibleCards = () => cards.filter(card => !card.hidden);
@@ -153,6 +155,12 @@
       if (position) position.textContent = `${visible.length ? index + 1 : 0} / ${visible.length}`;
       if (previous) previous.disabled = deck.scrollLeft <= 2;
       if (next) next.disabled = deck.scrollLeft >= deck.scrollWidth - deck.clientWidth - 2;
+      picks.forEach(pick => {
+        const card = cards[Number(pick.dataset.deckPick)];
+        pick.hidden = !card || card.hidden;
+        pick.setAttribute('aria-pressed', String(card === visible[index]));
+      });
+      if (empty) empty.hidden = visible.length > 0;
     };
     const move = direction => {
       const visible = visibleCards();
@@ -161,6 +169,12 @@
     };
     previous?.addEventListener('click', () => move(-1));
     next?.addEventListener('click', () => move(1));
+    picks.forEach(pick => pick.addEventListener('click', () => {
+      const card = cards[Number(pick.dataset.deckPick)];
+      if (!card || card.hidden) return;
+      const left = card.getBoundingClientRect().left - deck.getBoundingClientRect().left + deck.scrollLeft;
+      deck.scrollTo({ left, behavior: behavior() });
+    }));
     deck.addEventListener('keydown', event => {
       if (event.target !== deck) return;
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); move(event.key === 'ArrowRight' ? 1 : -1); }
