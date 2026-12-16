@@ -22,6 +22,7 @@ htmlcov/
 instance/*.db
 instance/*.sqlite
 instance/*.sqlite3
+instance/backups/
 
 # Keep instance directory itself
 !instance/.gitkeep

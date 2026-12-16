@@ -23,45 +23,49 @@ SERVICES = [
         "id": "web-apps",
         "number": "01",
         "mark": "↗",
-        "prompt": "My website needs a glow-up",
+        "prompt": "My website needs adult supervision.",
         "title": "Make a good first click.",
-        "description": "A business website or a custom web app people can actually find their way around. Pretty and useful. Wild concept.",
+        "description": "Responsive, accessible websites and web apps with clear content, useful interfaces and reliable contact flows.",
         "deliverables": "Websites · Customer portals · Web apps",
         "subject": "I need a website or web application",
-        "cta": "Let’s give it a glow-up"
+        "cta": "Talk about a website",
+        "projects": [("personal-portfolio-website", "This portfolio"), ("zaratech-insights", "ZaraTech Insights")]
     },
     {
         "id": "backend-apis",
         "number": "02",
         "mark": "{ }",
-        "prompt": "My backend is being dramatic",
+        "prompt": "My API has entered its villain era.",
         "title": "Let’s get the bits talking.",
-        "description": "APIs, databases, logins and integrations. The stuff behind the screen that absolutely should not be held together by vibes.",
+        "description": "Application endpoints, databases, authentication and integrations. Clear contracts between the screen and the things behind it.",
         "deliverables": "APIs · Databases · Integrations",
         "subject": "I need a backend or API integration",
-        "cta": "Let’s untangle it"
+        "cta": "Talk about an API",
+        "projects": [("campustrack", "CampusTrack"), ("connectra", "Connectra")]
     },
     {
         "id": "automation",
         "number": "03",
-        "mark": "✳",
-        "prompt": "Please rescue me from copy-paste",
+        "mark": "[ ]",
+        "prompt": "Please save me from copy-paste.",
         "title": "That could probably be a button.",
-        "description": "If your day starts with “open this, copy that, rename these”… we should talk. I build little tools for big repetitive headaches.",
+        "description": "Document processing and repetitive-task automation. Turn a fragile sequence of manual steps into a workflow you can follow.",
         "deliverables": "Automation · Dashboards · Document tools",
         "subject": "I want to automate a business workflow",
-        "cta": "Give that task a retirement plan"
+        "cta": "Talk about automation",
+        "projects": [("bookloom", "Bookloom"), ("printeze", "PrintEze")]
     },
     {
         "id": "product-build",
         "number": "04",
-        "mark": "✦",
-        "prompt": "I’ve got an app idea",
+        "mark": ">_",
+        "prompt": "I’ve got an idea and too many browser tabs.",
         "title": "Let’s get it out of your notes app.",
-        "description": "Pick the bit people actually need. Build it. Let them try it. We can save the 37 imaginary features for later.",
+        "description": "Dashboards, accounts, interfaces and connected workflows. Start with the useful first version, then learn from the people using it.",
         "deliverables": "MVPs · Full-stack apps · Deployment",
         "subject": "I want to build a startup product or MVP",
-        "cta": "Let’s build the first version"
+        "cta": "Talk about an app",
+        "projects": [("printeze", "PrintEze"), ("connectra", "Connectra")]
     }
 ]
 
@@ -272,12 +276,24 @@ PROJECT_VOICE = {
 }
 
 PROJECT_NOTES = {project["slug"]: {**project["notes"], **PROJECT_VOICE.get(project["slug"], {})} for project in REVIEWED_PROJECTS}
+PROJECT_NOTES["printeze"].update(
+    status="Founder-built · Product website", source_url="https://printeze.in", source_label="Product website",
+    source_note="Implementation scope supplied by Ravi in the 16 December 2026 PRD. Public product page reviewed; source repository not publicly listed. No customer counts or uptime guarantees are claimed.",
+    caption="Customer submission to protected shop queue", nodes=["Scan & upload", "Shop queue", "Print & complete"],
+    aside="QR uploads, protected queues and document lifecycle handling. Built as a founder-led product, not a file-sharing shortcut.",
+)
+PROJECT_NOTES["zaratech-insights"]["source_note"] = "This case describes the reviewed ZaraTech repository. Its naming relationship with earlier publishing entries is pending confirmation. The older deployment is not advertised as a working demo."
+PROJECT_NOTES["blog-genvilla"] = {"status": "Earlier publishing project · Archive", "source_note": "Retained as an earlier record. Its relationship with ZaraTech Insights is pending confirmation; do not count overlapping work as separate achievements.", "kind": "publish", "nodes": ["Content", "Publishing", "Reader"], "caption": "An earlier publishing workflow"}
+PROJECT_NOTES["personal-portfolio-website"] = {"status": "This website · Flask application", "kind": "build", "nodes": ["CMS", "Case study", "Inquiry"], "caption": "One application, from publishing to conversation"}
+PROJECT_NOTES["zara-ai-desktop-assistant"] = {"status": "Voice-command project", "source_note": "Functionality supplied in Ravi’s PRD. A voice-command assistant; not a claim of a generative AI system.", "kind": "build", "nodes": ["Microphone", "Command", "Response"], "caption": "Voice input to an application action"}
 
 
 def refresh_portfolio_voice():
     """Apply the requested copy edit once; later profile edits stay in the CMS."""
     from .extensions import db
     from .models import SiteSetting
+    if any(db.session.get(SiteSetting, key) for key in ("ravi_exe_prd_2026_12_16_v2", "ravi_exe_prd_2026_12_16_v2_1")):
+        return 0
     if db.session.get(SiteSetting, VOICE_MARKER):
         return 0
     for key, value in CLIENT_PROFILE.items():
@@ -291,6 +307,9 @@ def import_client_portfolio():
     """Apply this reviewed edition once, preserving later CMS edits and drafts."""
     from .extensions import db
     from .models import Project, SiteSetting, Skill, Technology
+
+    if any(db.session.get(SiteSetting, key) for key in ("ravi_exe_prd_2026_12_16_v2", "ravi_exe_prd_2026_12_16_v2_1")):
+        return 0
 
     if db.session.get(SiteSetting, IMPORT_MARKER):
         return 0

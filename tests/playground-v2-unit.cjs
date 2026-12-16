@@ -1,0 +1,115 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('app/static/js/playground.js', 'utf8');
+
+function runtime({ reduced = false, fine = true, saved = null, storageFails = false } = {}) {
+  const listeners = new Map(), mediaListeners = new Map(), callbacks = new Map();
+  const savedValues = new Map(saved ? [['portfolio-motion', saved]] : []);
+  let nextFrame = 1;
+  const node = tag => ({
+    tag, children: [], attrs: {}, listeners: {}, hidden: false, disabled: false,
+    textContent: '', style: { setProperty() {} },
+    setAttribute(key, value) { this.attrs[key] = value; },
+    addEventListener(name, fn) { this.listeners[name] = fn; },
+    append(...items) { this.children.push(...items); items.forEach(item => { item.parent = this; }); },
+    remove() { this.parent.children.splice(this.parent.children.indexOf(this), 1); },
+    replaceChildren() { this.children = []; },
+    get firstElementChild() { return this.children[0]; },
+    focus() {}, scrollTop: 0, scrollHeight: 0,
+  });
+  const toggle = node('button'), label = node('span'), icon = node('span');
+  toggle.querySelector = selector => selector.includes('label') ? label : icon;
+  const form = node('form'), input = node('input'), log = node('div'), grid = node('div');
+  const selectors = {
+    '[data-terminal-form]': form, '#terminal-command': input,
+    '[data-terminal-log]': log, '.running-grid': grid,
+  };
+  const document = {
+    documentElement: { dataset: {} }, hidden: false,
+    querySelector: key => selectors[key] || null,
+    querySelectorAll: key => key === '[data-motion-toggle]' ? [toggle] : [],
+    addEventListener(name, fn) { if (!listeners.has(name)) listeners.set(name, []); listeners.get(name).push(fn); },
+    createElement: node,
+    createTextNode: text => ({ tag: '#text', textContent: text }),
+  };
+  const motion = { matches: reduced, addEventListener(name, fn) { mediaListeners.set('motion', fn); } };
+  const pointer = { matches: fine };
+  const context = {
+    document, innerWidth: 1000, innerHeight: 800,
+    matchMedia: key => key.includes('reduced') ? motion : pointer,
+    localStorage: {
+      getItem(key) { if (storageFails) throw Error('Storage blocked'); return savedValues.get(key); },
+      setItem(key, value) { if (storageFails) throw Error('Storage blocked'); savedValues.set(key, value); },
+    },
+    requestAnimationFrame(fn) { const id = nextFrame++; callbacks.set(id, fn); return id; },
+    cancelAnimationFrame(id) { callbacks.delete(id); },
+  };
+  vm.runInNewContext(source, context);
+  return {
+    document, motion, toggle, label, savedValues, callbacks, log,
+    event(name, event) { for (const fn of listeners.get(name) || []) fn(event); },
+    reduce(value) { motion.matches = value; mediaListeners.get('motion')(); },
+    command(value) { input.value = value; form.listeners.submit({ preventDefault() {} }); assert.equal(input.value, ''); },
+  };
+}
+
+test('motion preference persists and hidden tabs pause without losing user choice', () => {
+  const app = runtime();
+  assert.equal(app.document.documentElement.dataset.motion, 'running');
+  assert.equal(app.toggle.hidden, false);
+  app.toggle.listeners.click();
+  assert.equal(app.document.documentElement.dataset.motion, 'paused');
+  assert.equal(app.toggle.attrs['aria-pressed'], 'true');
+  assert.equal(app.savedValues.get('portfolio-motion'), 'paused');
+  assert.equal(runtime({ saved: 'paused' }).document.documentElement.dataset.motion, 'paused');
+  app.document.hidden = true; app.event('visibilitychange');
+  app.document.hidden = false; app.event('visibilitychange');
+  assert.equal(app.document.documentElement.dataset.motion, 'paused');
+  app.toggle.listeners.click();
+  assert.equal(app.document.documentElement.dataset.motion, 'running');
+  app.document.hidden = true; app.event('visibilitychange');
+  assert.equal(app.document.documentElement.dataset.motion, 'paused');
+  app.document.hidden = false; app.event('visibilitychange');
+  assert.equal(app.document.documentElement.dataset.motion, 'running');
+});
+
+test('reduced motion takes precedence and blocked preference storage is harmless', () => {
+  const app = runtime({ reduced: true, storageFails: true });
+  assert.equal(app.document.documentElement.dataset.motion, 'paused');
+  assert.equal(app.toggle.disabled, true);
+  app.event('pointermove', { clientX: 500, clientY: 400 });
+  assert.equal(app.callbacks.size, 0);
+  app.reduce(false);
+  assert.equal(app.toggle.disabled, false);
+  assert.equal(app.document.documentElement.dataset.motion, 'running');
+});
+
+test('pointer frames are bounded, cancelled while hidden, and absent on touch', () => {
+  const app = runtime();
+  for (let i = 0; i < 100; i++) app.event('pointermove', { clientX: i, clientY: i });
+  assert.equal(app.callbacks.size, 1);
+  app.document.hidden = true; app.event('visibilitychange');
+  assert.equal(app.callbacks.size, 0);
+  const touch = runtime({ fine: false });
+  touch.event('pointermove', { clientX: 500, clientY: 400 });
+  assert.equal(touch.callbacks.size, 0);
+});
+
+test('terminal input stays text-only and history is bounded', () => {
+  const app = runtime();
+  const attack = '<img src=x onerror=alert(1)>';
+  app.command(attack);
+  assert.equal(app.log.children[0].children[1].tag, '#text');
+  assert.equal(app.log.children[0].children[1].textContent, attack);
+  assert.ok(app.log.children[1].textContent.includes(attack));
+  app.command('coffee');
+  assert.ok(app.log.children.at(-1).textContent.includes('Error 418'));
+  app.command('projects');
+  assert.equal(app.log.children.at(-1).children.at(-1).href, '#projects');
+  for (let i = 0; i < 30; i++) app.command('help');
+  assert.equal(app.log.children.length, 12);
+  app.command('clear');
+  assert.equal(app.log.children.length, 0);
+});

@@ -1,6 +1,6 @@
 from app.extensions import db
 from app.models import ContactMessage, Project, SiteSetting, Skill
-from app.portfolio_content import IMPORT_MARKER, REVIEWED_PROJECTS, import_client_portfolio
+from app.portfolio_content import IMPORT_MARKER, PROJECT_NOTES, REVIEWED_PROJECTS, import_client_portfolio
 
 
 def test_voice_refresh_keeps_projects_and_preserves_later_profile_edits(app):
@@ -60,7 +60,7 @@ def test_reviewed_case_studies_have_honest_links_and_scope(app, client):
     for project in REVIEWED_PROJECTS:
         response = client.get("/projects/" + project["slug"])
         assert response.status_code == 200
-        assert project["notes"]["status"] in response.text.replace("&amp;", "&")
+        assert PROJECT_NOTES[project["slug"]]["status"] in response.text.replace("&amp;", "&")
         if not project["github_url"]:
             assert 'class="project-action project-action-primary"' not in response.text
     campus = client.get("/projects/campustrack").text

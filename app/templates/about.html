@@ -3,15 +3,15 @@
 {% block description %}About {{ site.name }}, {{ site.professional_title }}.{% endblock %}
 {% block content %}
 <section class="page-hero container" data-cursor-theme="theme">
-  <p class="eyebrow" data-reveal>02 / ABOUT</p>
-  <h1 data-reveal>A human.<br><span class="outline">Who ships code.</span></h1>
+  <p class="eyebrow" data-reveal>ABOUT RAVI</p>
+  <h1 data-reveal>Human behind<br><span class="outline">the commit.</span></h1>
   <div class="page-hero-foot" data-reveal><p>{{ site.professional_title }}</p><p>{{ site.location }}</p></div>
 </section>
 <section class="about-story section-pad" data-cursor-theme="light">
   <div class="container intro-grid">
     <p class="section-number">THE SHORT VERSION</p>
     <div>
-      <h2 class="statement" data-reveal>I make things click.<br><em>Sometimes literally.</em></h2>
+      <h2 class="statement" data-reveal>Software Developer.<br>Still curious.</h2>
       <div class="prose-columns" data-reveal><p>{{ site.about }}</p><p>{{ site.current_focus }}</p></div>
     </div>
   </div>
@@ -19,19 +19,20 @@
 <section class="principles section-pad container" data-cursor-theme="theme">
   <p class="section-number">HOW I WORK</p>
   <div class="principle-grid">
-    <article data-reveal><span>01</span><h2>Ask the useful questions.</h2><p>Who clicks this? What should happen next? Why are we copying that into another spreadsheet? The good stuff starts there.</p></article>
-    <article data-reveal><span>02</span><h2>Make the pieces get along.</h2><p>The screen, the API and the database should be on speaking terms. I work on all three.</p></article>
-    <article data-reveal><span>03</span><h2>Test the weird clicks.</h2><p>Someone will press that button twice. Someone will leave the field empty. I try to meet those people before launch.</p></article>
+    <article data-reveal><h2>Ask the useful questions.</h2><p>Who uses this? What should happen next? Start with the workflow before choosing the tools.</p></article>
+    <article data-reveal><h2>Connect the pieces.</h2><p>The interface, API and database should agree. I work across those boundaries.</p></article>
+    <article data-reveal><h2>Test the weird clicks.</h2><p>Someone will press that button twice. I try to meet that person before launch.</p></article>
   </div>
 </section>
 <section class="about-details section-pad" data-cursor-theme="theme">
-  <div class="container split-heading"><p class="section-number">EXPERIENCE / TOOLS</p><h2>Built through<br>practice.</h2></div>
+  <div class="container split-heading"><p class="section-number">EXPERIENCE / EDUCATION / TOOLS</p><h2>Where I’ve<br>been building.</h2></div>
   <div class="container about-columns">
     <div class="timeline mini">
-      {% for item in experiences %}<article data-reveal><p>{{ item.start_date }} — {{ item.end_date or 'Present' }}</p><div><h3>{{ item.position }}</h3><h4>{{ item.company }}</h4><p>{{ item.description }}</p></div></article>{% endfor %}
+      {% for item in experiences %}<article data-reveal><p>{{ item.start_date }}{% if item.end_date %} — {{ item.end_date }}{% elif item.current %} — Present{% endif %}</p><div><h3>{{ item.position }}</h3><h4>{{ item.company }}</h4><p>{{ item.description }}</p></div></article>{% endfor %}
     </div>
     <div class="tech-groups">
-      {% for category, technologies in technology_groups.items() %}<div data-reveal><h3>{{ category }}</h3><p>{% for tech in technologies %}<span>{{ tech.name }}</span>{% endfor %}</p></div>{% endfor %}
+      {% for category, technologies in technology_groups.items() %}<div data-reveal><h3>{{ category }}</h3><p>{% for tech in technologies %}{% if tech.name == 'PostGIS' %}{% if 'falcon-eye' in service_projects %}<span><a href="{{ url_for('projects.detail', slug='falcon-eye') }}">PostGIS, in Falcon Eye</a></span>{% endif %}{% else %}<span>{{ tech.name }}</span>{% endif %}{% endfor %}</p></div>{% endfor %}
+      <div class="reported-credentials"><h3>Learning & achievements</h3><p>{{ site.qualification }}</p><p>{{ site.achievement }}</p><small>Resume-reported background. Credential documents are shown separately when provided.</small></div>
     </div>
   </div>
 </section>

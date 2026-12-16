@@ -1,0 +1,6 @@
+{# Decorative, bounded CSS layers. No network, canvas or animation loop. #}
+<div class="running-grid" aria-hidden="true">
+  <div class="running-grid-lines"></div>
+  <div class="running-grid-glow"></div>
+  <div class="running-grid-nodes">{% for x, y in [(8,2),(91,3),(43,7),(16,14),(84,22),(5,31),(96,40),(18,48),(79,57),(4,66),(92,74),(20,84)] %}<i style="--node-x:{{ x }}%;--node-y:{{ y }}%;--node-delay:-{{ loop.index * 3 }}s"></i>{% endfor %}</div>
+</div>

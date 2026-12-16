@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from flask import Response, current_app, flash, redirect, render_template, request, send_from_directory, url_for
 from sqlalchemy import or_
@@ -23,7 +24,7 @@ def index():
 @bp.get("/about")
 def about():
     experiences = Experience.query.order_by(Experience.display_order, Experience.id).all()
-    technologies = Technology.query.filter(Technology.projects.any()).order_by(Technology.category, Technology.name).all()
+    technologies = Technology.query.filter(Technology.projects.any(Project.published.is_(True))).order_by(Technology.category, Technology.name).all()
     grouped = {}
     for technology in technologies:
         grouped.setdefault(technology.category, []).append(technology)
@@ -68,8 +69,9 @@ def contact():
 @limiter.limit("30 per hour")
 def resume_download():
     resume_path = SiteSetting.get("resume_path")
-    if not resume_path:
-        flash("The latest résumé is being prepared. Please get in touch in the meantime.", "info")
+    resolved = safe_join(str(current_app.config["RESUME_FOLDER"]), resume_path) if resume_path else None
+    if not resolved or not Path(resolved).is_file():
+        flash("Résumé available on request. Please get in touch for the current version.", "info")
         return redirect(url_for("main.contact"))
     return send_from_directory(current_app.config["RESUME_FOLDER"], resume_path, as_attachment=True, download_name="Ravi_Kumar_Tiwari_Resume.pdf", mimetype="application/pdf")
 

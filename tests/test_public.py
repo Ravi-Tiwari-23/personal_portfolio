@@ -40,7 +40,7 @@ def test_public_identity_contact_and_footer(client):
     assert "Ravi Kumar Tiwari" in combined
     assert 'mailto:ravi.tiwari2303@gmail.com' in combined
     assert 'https://github.com/Ravi-Tiwari-23' in combined
-    assert 'https://linkedin.com/in/ravi-tiwari-a49259359' in combined
+    assert 'https://www.linkedin.com/in/ravi-tiwari-a49259359' in combined
     assert 'rel="noopener noreferrer"' in combined
     assert 'data-footer' in combined
     assert "Back to top" in combined
@@ -51,8 +51,8 @@ def test_home_exposes_persistent_accessible_theme_controls(client):
     response = client.get("/")
     markup = response.data.decode()
     assert response.status_code == 200
-    assert '<html lang="en" data-theme="dark">' in markup
+    assert '<html lang="en" data-theme="light">' in markup
     assert 'js/theme-init.js' in markup
     assert 'data-theme-toggle' in markup
-    assert 'aria-label="Switch to light theme"' in markup
+    assert 'aria-label="Switch to dark theme"' in markup
     assert 'data-cursor-theme="theme"' in markup

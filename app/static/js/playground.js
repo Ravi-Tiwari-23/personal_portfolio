@@ -1,10 +1,34 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  const behavior = () => reduced.matches ? 'instant' : 'smooth';
+  const motionPaused = () => document.documentElement.dataset.motion !== 'running';
+  const behavior = () => reduced.matches || motionPaused() ? 'instant' : 'smooth';
+  const motionButtons = [...document.querySelectorAll('[data-motion-toggle]')];
+  let userPaused = false;
+  try { userPaused = localStorage.getItem('portfolio-motion') === 'paused'; } catch { /* Optional preference storage. */ }
+  const syncMotion = () => {
+    const paused = userPaused || reduced.matches;
+    document.documentElement.dataset.motion = paused || document.hidden ? 'paused' : 'running';
+    motionButtons.forEach(button => {
+      button.hidden = false;
+      button.disabled = reduced.matches;
+      button.setAttribute('aria-pressed', String(paused));
+      button.setAttribute('aria-label', reduced.matches ? 'Reduced motion enabled by your device' : paused ? 'Resume ambient motion' : 'Pause ambient motion');
+      button.querySelector('[data-motion-label]').textContent = reduced.matches ? 'Reduced motion' : paused ? 'Resume motion' : 'Pause motion';
+      button.querySelector('[data-motion-icon]').textContent = paused ? '▷' : 'Ⅱ';
+    });
+  };
+  motionButtons.forEach(button => button.addEventListener('click', () => {
+    userPaused = !userPaused;
+    try { localStorage.setItem('portfolio-motion', userPaused ? 'paused' : 'running'); } catch { /* Storage is not essential. */ }
+    syncMotion();
+  }));
+  reduced.addEventListener('change', syncMotion);
+  document.addEventListener('visibilitychange', syncMotion);
+  syncMotion();
   const shuffle = document.querySelector('[data-shuffle-pitch]');
   const pitch = document.querySelector('[data-pitch-line]');
-  const pitches = ['Your spreadsheet is already nervous.', 'Less copy-paste. More “oh, that’s handy.”', 'Yes, that daily task could probably be a button.', 'Powered by curiosity. Occasionally by snacks.'];
+  const pitches = ['My favorite exercise? Running migrations.', 'My code has trust issues. That’s why I test it.', 'I turn coffee into endpoints.'];
   let pitchIndex = 0;
   shuffle?.addEventListener('click', () => { pitchIndex = (pitchIndex + 1) % pitches.length; pitch.textContent = pitches[pitchIndex]; });
 
@@ -83,7 +107,7 @@
     help: 'Commands: about, stack, projects, contact, coffee, sudo, clear. No leetcode. You’re safe.',
     about: 'Ravi. Full-stack developer. Builds useful web apps, backends and automation tools. Collects browser tabs.',
     stack: 'Python · Django · React · Next.js · Node.js · PostgreSQL · MongoDB. Tools, not personality traits.',
-    coffee: '418: I’m a teapot. Snacks are also an acceptable dependency.',
+    coffee: 'Error 418: I’m a teapot. Please request coffee manually.',
     sudo: 'Nice try. This portfolio has trust issues and zero root access.',
     hello: 'Hey! Have a look around. The buttons are friendly.',
   };
@@ -155,9 +179,25 @@
 
   // A small pointer response gives the lab depth without hijacking the cursor.
   lab?.addEventListener('pointermove', event => {
-    if (reduced.matches || !finePointer.matches) return;
+    if (reduced.matches || motionPaused() || !finePointer.matches) return;
     const box = lab.getBoundingClientRect();
     lab.style.setProperty('--lab-x', `${(event.clientX - box.left) / box.width * 100}%`);
     lab.style.setProperty('--lab-y', `${(event.clientY - box.top) / box.height * 100}%`);
   }, { passive: true });
+  // One coalesced frame per pointer event, never a continuous animation loop.
+  let pointerFrame = 0;
+  const grid = document.querySelector('.running-grid');
+  document.addEventListener('pointermove', event => {
+    if (!grid || motionPaused() || !finePointer.matches || document.hidden || pointerFrame) return;
+    const x = (event.clientX / innerWidth - .5) * 12;
+    const y = (event.clientY / innerHeight - .5) * 12;
+    pointerFrame = requestAnimationFrame(() => {
+      if (!motionPaused() && !document.hidden) {
+        grid.style.setProperty('--ambient-x', `${x.toFixed(1)}px`);
+        grid.style.setProperty('--ambient-y', `${y.toFixed(1)}px`);
+      }
+      pointerFrame = 0;
+    });
+  }, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && pointerFrame) { cancelAnimationFrame(pointerFrame); pointerFrame = 0; } });
 })();

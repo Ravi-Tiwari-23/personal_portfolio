@@ -3,14 +3,14 @@
 {% block description %}Selected software, data, automation, and product engineering work by {{ site.name }}.{% endblock %}
 {% block content %}
 <section class="page-hero work-hero container" data-cursor-theme="theme">
-  <p class="eyebrow" data-reveal>01 / WORK</p>
+  <p class="eyebrow" data-reveal>PROJECTS</p>
   <h1 data-reveal>The project<br><span class="outline">rabbit hole.</span></h1>
   <div class="page-hero-foot" data-reveal><p>Some shipped. Some still baking. All taught me something.</p><p>{{ projects|length }} things I’ve been building</p></div>
 </section>
 <section class="all-work container section-pad" data-cursor-theme="theme">
-  {% if categories %}<div class="filters" role="group" aria-label="Filter projects"><button class="active" data-filter="all" aria-pressed="true" type="button">All</button>{% for category in categories %}<button data-filter="{{ category|lower }}" aria-pressed="false" type="button">{{ category }}</button>{% endfor %}</div>{% endif %}
+  {% if categories %}<form class="filters" method="get" action="{{ url_for('projects.index') }}" aria-label="Filter projects"><button class="{{ 'active' if not active_category else '' }}" name="category" value="" data-filter="all" aria-pressed="{{ 'false' if active_category else 'true' }}" type="submit">All</button>{% for category in categories %}<button class="{{ 'active' if category|lower == active_category|lower else '' }}" name="category" value="{{ category }}" data-filter="{{ category|lower }}" aria-pressed="{{ 'true' if category|lower == active_category|lower else 'false' }}" type="submit">{{ category }}</button>{% endfor %}</form>{% endif %}
   <div class="project-list" id="project-list">
-    {% for project in projects %}{% include "_project_row.html" %}{% else %}<div class="empty-state"><h2>No published projects yet.</h2><p>New work will appear here soon.</p></div>{% endfor %}
+    {% for project in projects %}{% include "_project_row.html" %}{% else %}<div class="empty-state">{% if active_category %}<h2>No projects match this category.</h2><a href="{{ url_for('projects.index') }}">View all published projects</a>{% else %}<h2>No published projects yet.</h2><p>New work will appear here soon.</p>{% endif %}</div>{% endfor %}
   </div>
 </section>
 {% endblock %}

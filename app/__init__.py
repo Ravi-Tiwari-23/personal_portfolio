@@ -12,6 +12,7 @@ from .extensions import csrf, db, limiter, login_manager, migrate
 from .media_storage import image_url, responsive_image_url
 from .models import Experience, Project, SiteSetting, Technology, User
 from .portfolio_content import CLIENT_PROFILE, DELIVERY_STEPS, FAQS, PROJECT_NOTES, SERVICES
+from .portfolio_v2 import PROFILE as V2_PROFILE
 
 
 DEFAULT_SETTINGS = {
@@ -24,6 +25,7 @@ DEFAULT_SETTINGS = {
     "footer_text": "Built with Python + Flask",
     "resume_path": "",
     **CLIENT_PROFILE,
+    **V2_PROFILE,
 }
 
 
@@ -68,8 +70,14 @@ def register_context(app):
     @app.context_processor
     def inject_site():
         settings = {row.key: row.value for row in SiteSetting.query.all()}
+        site = {**DEFAULT_SETTINGS, **settings}
+        resume_name = site.get("resume_path", "")
+        resume_available = bool(resume_name and Path(resume_name).name == resume_name and (Path(app.config["RESUME_FOLDER"]) / resume_name).is_file())
         return {
-            "site": {**DEFAULT_SETTINGS, **settings},
+            "site": site,
+            "resume_available": resume_available,
+            "resume_label": "Download résumé" if resume_available else "Résumé available on request",
+            "service_projects": {project.slug: project for project in Project.query.filter_by(published=True).all()},
             "image_url": image_url,
             "responsive_image_url": responsive_image_url,
             "services": SERVICES,
@@ -99,6 +107,26 @@ def register_errors(app):
 
 
 def register_commands(app):
+    @app.cli.command("upgrade-portfolio-v2")
+    @click.option("--apply", "apply_changes", is_flag=True, help="Back up local content and apply the displayed eligible changes.")
+    def upgrade_portfolio_v2_command(apply_changes):
+        """Preview the approved PRD changes; owner-edited fields are preserved."""
+        import json
+        from .portfolio_v2 import apply_v2_update, plan_v2_update, snapshot_local_content
+        plan = plan_v2_update()
+        click.echo(json.dumps(plan, ensure_ascii=True, indent=2))
+        if not apply_changes or plan["already_applied"]:
+            click.echo("No content changed." if not apply_changes else "This edition is already applied. Later edits are preserved.")
+            return
+        try:
+            backup = snapshot_local_content()
+            if backup:
+                click.echo(f"Private local backup: {backup}")
+            count = apply_v2_update(plan)
+        except ValueError as error:
+            raise click.ClickException(str(error)) from error
+        click.echo(f"Applied {count} field changes. Preserved {len(plan['conflicts'])} owner-edited fields or ordering choices.")
+
     def backup_local_database():
         database_path = db.engine.url.database
         if db.engine.dialect.name == "sqlite" and database_path and database_path != ":memory:":

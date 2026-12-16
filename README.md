@@ -4,11 +4,13 @@ A production-oriented Flask portfolio with an editorial public experience and a 
 
 ## Public design
 
-The public portfolio uses a paper-and-ink notebook style with handwritten headings, red pencil accents, an interactive code notebook, a moving technology strip, expandable skill cards, and scroll reveals. Light mode is the default; the theme toggle remembers a visitor's preference. Motion respects `prefers-reduced-motion`, and the mobile navigation supports keyboard access. The public styles and interactions live in `app/static/css/notebook.css` and `app/static/js/notebook.js`; the private admin retains its own design.
+The public portfolio uses a cream/green/lime engineering workbench: local Space Grotesk typography, a subtle circuit-grid atmosphere, a three-hit bug game, a text-only terminal, service selection and a filtered project carousel. Light mode is the default. Theme and ambient-motion preferences persist locally; reduced-motion and hidden-tab states pause nonessential movement. The existing public section order and routes remain intact. The private admin retains its separate, utilitarian design.
 
 The client-facing edition adds services for businesses and startups, reviewed GitHub projects, a delivery process, FAQs and project-brief inquiries. Import the reviewed content once with `flask --app run.py import-client-portfolio`; subsequent content edits remain available in the CMS. See [the GitHub review](docs/github-review.md) for source links, project status and import behavior. Client-specific styles live in `app/static/css/client-portfolio.css`.
 
 The playful edition uses shorter copy, a keyboard-friendly bug game and terminal, a service picker, a filtered project carousel and expandable technical details. Its interaction and visual layer lives in `app/static/js/playground.js` and `app/static/css/playground.css`. Existing databases can receive the new profile copy once with `flask --app run.py refresh-portfolio-voice`; later CMS edits are preserved. The terminal is a local command toy, with no code execution or external requests.
+
+The **RAVI.EXE v2** edition follows the owner-supplied PRD dated 16 December 2026. It adds approved current role/experience data, the PrintEze founder case and truthful resume/certificate fallbacks. Preview local content changes with `flask --app run.py upgrade-portfolio-v2`; `--apply` first backs up SQLite and configured media privately. Owner-edited fields and custom feature order are preserved. No update runs at startup and no production database is modified by this command. See [the v2 handoff](docs/portfolio-v2-handoff.md) for exact files, validation, pending facts and rollback.
 
 ## What is included
 
@@ -72,6 +74,12 @@ gunicorn run:app
 
 ```powershell
 pytest -q
+```
+
+The v2 interaction checks also run without browser dependencies:
+
+```powershell
+node --test tests/playground-v2-unit.cjs
 ```
 
 ## Content notes

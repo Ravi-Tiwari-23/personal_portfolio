@@ -125,7 +125,9 @@ def test_certificate_anchor_and_navigation_remain_visible_without_records(client
     assert '<section class="certificates section-pad" id="certificates"' in markup
     assert 'class="certificate-drawer"' in markup
     assert 'class="certificate-empty"' in markup
-    assert '<small>04</small> Certificates' in markup
+    assert '>Certificates</a>' in markup
+    assert 'Credential showcase coming soon.' in markup
+    assert 'Collected a few' not in markup
 
 
 def test_invalid_certificate_image_is_rejected(app, client, auth):

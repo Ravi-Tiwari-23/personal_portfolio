@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,10 +10,13 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="{% block og_title %}{{ site.site_title }}{% endblock %}">
   <meta property="og:description" content="{{ self.description()|striptags|trim }}">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta property="og:image" content="{{ url_for('static', filename='images/ravi-exe-preview.png', _external=True) }}">
+  <meta property="og:image:alt" content="Ravi Kumar Tiwari, Software Developer. Full-stack engineering, backend APIs and cloud deployment.">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <link rel="canonical" href="{{ request.base_url }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/SpaceGrotesk.ttf') }}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
   {% block extra_styles %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-polish.css') }}">
@@ -25,7 +28,8 @@
   <script src="{{ url_for('static', filename='js/playground.js') }}" defer></script>
   {% block extra_scripts %}{% endblock %}
 </head>
-<body class="galaxy-site notebook-site {% block body_class %}{% endblock %}">
+<body class="galaxy-site notebook-site ravi-exe {% block body_class %}{% endblock %}">
+  {% include "_running_grid.html" %}
   <div class="reading-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
@@ -37,13 +41,14 @@
         <a href="{{ url_for('main.index') }}#projects">The work</a>
         <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}">Certificates</a>
         <a href="{{ url_for('main.index') }}#process">Process</a>
-        <a href="{{ url_for('main.about') }}">About</a>
-        <a class="nav-contact" href="{{ url_for('main.contact') }}">Got an idea? <span aria-hidden="true">↗</span></a>
+        <a href="{{ url_for('main.about') }}" {% if request.endpoint == 'main.about' %}aria-current="page"{% endif %}>About</a>
+        <a class="nav-contact" href="{{ url_for('main.contact') }}" {% if request.endpoint == 'main.contact' %}aria-current="page"{% endif %}>Let’s talk</a>
       </nav>
-      <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" data-theme-toggle>
-        <span class="theme-icon theme-icon-sun" aria-hidden="true">☼</span>
-        <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
-        <span class="sr-only" data-theme-label>Dark mode active</span>
+      <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause ambient motion" hidden><span data-motion-icon aria-hidden="true">Ⅱ</span><span class="motion-label" data-motion-label>Pause motion</span></button>
+      <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="true" data-theme-toggle>
+        <span class="theme-icon theme-icon-sun" aria-hidden="true">◐</span>
+        <span class="theme-icon theme-icon-moon" aria-hidden="true">◑</span>
+        <span class="sr-only" data-theme-label>Light mode active</span>
       </button>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"><span>Menu</span><i></i></button>
     </div>
@@ -51,13 +56,13 @@
 
   <div class="mobile-menu" id="mobile-menu" aria-hidden="true" inert>
     <nav aria-label="Mobile navigation">
-      <a href="{{ url_for('main.index') }}"><small>00</small> Home</a>
-      <a href="{{ url_for('main.about') }}"><small>01</small> About</a>
-      <a href="{{ url_for('main.index') }}#services"><small>02</small> Services</a>
-      <a href="{{ url_for('projects.index') }}"><small>03</small> Projects</a>
-      <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}"><small>04</small> Certificates</a>
-      <a href="{{ url_for('main.contact') }}"><small>05</small> Contact</a>
-      <a href="{{ url_for('main.resume_download') }}" data-cursor="DOWNLOAD ↓"><small>06</small> Résumé</a>
+      <a href="{{ url_for('main.index') }}">Home</a>
+      <a href="{{ url_for('main.about') }}">About</a>
+      <a href="{{ url_for('main.index') }}#services">Services</a>
+      <a href="{{ url_for('projects.index') }}" {% if request.blueprint == 'projects' %}aria-current="page"{% endif %}>Projects</a>
+      <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}">Certificates</a>
+      <a href="{{ url_for('main.contact') }}">Contact</a>
+      <a href="{{ url_for('main.resume_download') }}">{{ resume_label }}</a>
     </nav>
     <p>{{ site.email }} · {{ site.location }}</p>
   </div>
@@ -90,7 +95,7 @@
         <a href="mailto:{{ site.email }}" aria-label="Email Ravi Kumar Tiwari">Email <span aria-hidden="true">↗</span></a>
         {% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener noreferrer" aria-label="Ravi Kumar Tiwari on GitHub, opens in a new tab" data-cursor="OPEN ↗">GitHub <span aria-hidden="true">↗</span></a>{% endif %}
         {% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="Ravi Kumar Tiwari on LinkedIn, opens in a new tab" data-cursor="OPEN ↗">LinkedIn <span aria-hidden="true">↗</span></a>{% endif %}
-        <a href="{{ url_for('main.resume_download') }}" aria-label="Download Ravi Kumar Tiwari's résumé" data-cursor="DOWNLOAD ↓">Résumé <span aria-hidden="true">↓</span></a>
+        <a href="{{ url_for('main.resume_download') }}">{{ resume_label }}</a>
       </nav>
     </div>
     <div class="footer-bottom">

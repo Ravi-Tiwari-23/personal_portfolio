@@ -2,8 +2,6 @@
 {% block title %}{{ site.site_title }}{% endblock %}
 {% block body_class %}home-page{% endblock %}
 {% block extra_styles %}
-<link rel="preload" href="{{ url_for('static', filename='fonts/SpaceGrotesk.ttf') }}" as="font" type="font/ttf"
-  crossorigin>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/skills.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/certificates.css') }}">
 {% endblock %}
@@ -17,11 +15,10 @@
   <div class="container">
     <header class="project-intro">
       <div>
-        <p class="section-number">THINGS I MADE INSTEAD OF TOUCHING GRASS</p>
-        <p>Real projects. Different problems. A suspicious amount of debugging.</p>
+        <p class="section-number">SELECTED WORK</p>
+        <p>Real projects. Honest status labels.<br>Start with a case study.</p>
       </div>
-      <h2 class="chapter-heading"><span class="line-mask"><span>Less talking.</span></span><span
-          class="line-mask"><span class="sketch-underline">More clicking.</span></span></h2>
+      <h2 class="chapter-heading">Things I<br>actually built.</h2>
       <div class="project-progress" aria-hidden="true"><span data-project-current>01</span><i></i><span>{{
           '%02d'|format(projects|length) }}</span></div>
     </header>
@@ -37,14 +34,14 @@
   </div>
 </section>
 
-<section class="play-about container" id="about"><div><p class="section-number">THE HUMAN ATTACHED TO THIS LAPTOP</p><h2>A developer.<br>Also, <em>a person.</em></h2></div><div><p>I’m Ravi. I like turning “wouldn’t it be cool if…” into something you can actually click.</p><p class="play-about-small">CS student at SRM. Backend intern at GenVilla. Builder of document tools, dashboards and the occasional questionable side project.</p><a class="play-secondary" href="{{ url_for('main.about') }}">The slightly longer story <span aria-hidden="true">↗</span></a><div class="about-stickers"><span>Python enjoyer</span><span>API untangler</span><span>too many tabs open</span></div></div></section>
+<section class="play-about container" id="about"><div><p class="section-number">ABOUT</p><h2>Human behind<br>the commit.</h2></div><div><p>{{ site.positioning }}</p><p class="play-about-small">{{ site.about }}</p><a class="play-secondary" href="{{ url_for('main.about') }}">Experience and the longer story</a></div></section>
 {% include "_delivery_process.html" %}
 <details class="toolkit-drawer container"><summary>For the tech-curious <span>Open my toolbox +</span></summary>{% include "_skills.html" %}</details>
 <section class="certificates section-pad" id="certificates" data-cursor-theme="theme">
   <div class="container">
     <header class="certificate-intro">
-      <p class="section-number">SIDE QUESTS, COMPLETED</p>
-      <div><h2 class="chapter-heading"><span class="line-mask"><span>Collected a few</span></span><span class="line-mask"><span>side quests.</span></span></h2><p>Actual certificates. For when “trust me, I watched a tutorial” won’t do.</p></div>
+      <p class="section-number">CREDENTIALS</p>
+      <div><h2 class="chapter-heading">{{ 'Certificates & learning.' if certificates else 'Always learning.' }}</h2><p>{{ 'Credential details and supporting records.' if certificates else 'Credential showcase coming soon.' }}</p></div>
     </header>
     <details class="certificate-drawer"><summary>Show the certificates <span aria-hidden="true">+</span></summary><div class="certificate-grid">
       {% for certificate in certificates %}
@@ -67,7 +64,7 @@
         </div>
       </article>
       {% else %}
-      <div class="certificate-empty"><span class="hand-note">Still learning. Always building.</span><p>The certificate wall is getting a refresh. The projects have been keeping me busy.</p><a class="text-link" href="#projects">See the work <span aria-hidden="true">↑</span></a></div>
+      <div class="certificate-empty"><p>There are no published certificate records yet. Explore the projects for practical examples of my work.</p><a class="text-link" href="#projects">See the work</a></div>
       {% endfor %}
     </div></details>
   </div>
@@ -77,9 +74,7 @@
   <div class="container home-contact-grid">
     <p class="section-number">YOUR TURN.</p>
     <div>
-      <h2><span class="line-mask"><span>Your idea.</span></span><span
-          class="line-mask"><span>My open tabs.</span></span><span
-          class="line-mask"><span><em>Let’s make a thing.</em></span></span></h2>
+      <h2>Let’s build<br>something useful.</h2>
       <p>A website? An app? A task you never want to do by hand again? I’m listening.</p>
       <a class="sketch-button client-contact-primary" href="{{ url_for('main.contact') }}">Let’s talk about it <span aria-hidden="true">↗</span></a><div class="contact-actions">
         <a class="outline-button" href="mailto:{{ site.email }}" aria-label="Send Ravi Kumar Tiwari an email"
@@ -88,7 +83,7 @@
           rel="noopener noreferrer" data-cursor="OPEN ↗">GitHub ↗</a>{% endif %}
         {% if site.linkedin %}<a class="contact-text-link" href="{{ site.linkedin }}" target="_blank"
           rel="noopener noreferrer" data-cursor="OPEN ↗">LinkedIn ↗</a>{% endif %}
-        <a class="contact-text-link" href="{{ url_for('main.resume_download') }}" data-cursor="DOWNLOAD ↓">Résumé ↓</a>
+        <a class="contact-text-link" href="{{ url_for('main.resume_download') }}">{{ resume_label }}</a>
       </div>
     </div>
   </div>

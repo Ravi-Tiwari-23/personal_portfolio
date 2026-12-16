@@ -6,14 +6,14 @@
       <div class="project-meta"><span>{{ project.category }}</span><span>{{ project.year }}</span></div>
       {% if note %}<p class="project-status"><span></span>{{ note.status }}</p>{% endif %}
       <h3><a href="{{ project.destination_url or url_for('projects.detail', slug=project.slug) }}" {% if project.destination_url %}target="_blank" rel="noopener noreferrer"{% endif %} data-cursor="OPEN ↗" aria-label="{{ project.title }}{% if project.destination_url %}, opens in a new tab{% else %} case study{% endif %}">{{ project.title }}</a></h3>
-      <p>{{ note.get('teaser', project.short_description) }}</p>
+      <p>{{ project.short_description }}</p>
       {% if note.get('aside') %}<details class="project-peek"><summary>The nerdy bit <span aria-hidden="true">+</span></summary><p>{{ note.aside }}</p><ul>{% for feature in project.feature_list[:3] %}<li>{{ feature }}</li>{% endfor %}</ul></details>{% endif %}
       <ul aria-label="Technologies">
         {% for technology in project.technologies[:4] %}<li>{{ technology.name }}</li>{% endfor %}
       </ul>
       <div class="project-actions">
         {% include "_project_links.html" %}
-        <a class="project-action project-action-detail" href="{{ url_for('projects.detail', slug=project.slug) }}" aria-label="Read {{ project.title }} case study" data-cursor="READ ↗">Peek inside <span aria-hidden="true">→</span></a>
+        <a class="project-action project-action-detail" href="{{ url_for('projects.detail', slug=project.slug) }}" aria-label="Read {{ project.title }} case study">View case study</a>
       </div>
     </div>
     <a class="project-visual visual-{{ project.id % 3 }}" href="{{ project.destination_url or url_for('projects.detail', slug=project.slug) }}" {% if project.destination_url %}target="_blank" rel="noopener noreferrer"{% endif %} aria-label="Explore {{ project.title }}{% if project.destination_url %}, opens in a new tab{% endif %}" data-cursor="OPEN ↗">
