@@ -26,7 +26,11 @@ The production offer is gated by `WEBSITE_OFFER_ENABLED=1`. Before that flag is 
 
 ## Migration and rollback
 
+Vercel Git-triggered deployments are disabled for both the review branch and `main` in `vercel.json`. Merging this PR leaves the current live deployment serving traffic. Keep the `main` guard in place until a separately approved release. Manual deployments and production promotions are outside this Git guard and must also wait for the schema check.
+
 The nullable fields preserve existing records. The existing message body stores requirements, avoiding a second copy. The schema migration must run before deploying this code, even with the commercial flag off, because ORM reads use the new columns. Rehearse on a private staging database, back up Neon privately, and obtain approval before touching production. Apply revision `3f568eb4ce21` with `python -m flask --app run:app db upgrade` using the verified target and `AUTO_SEED=0`. Never run an automatic seed or reset.
+
+Before separately approving deployment or re-enabling automatic deployments on `main`, check `flask db current` against the intended database and confirm revision `3f568eb4ce21` and all five nullable columns are present. Keep the commercial flag off until the offer itself is approved. If the schema check fails, leave the deployment guard and the current live version in place.
 
 To stop new website inquiries without losing fields, turn the feature flag off and redeploy an approved version while retaining the additive schema. If reverting code, verify the old code against the additive table first. The migration offers `db downgrade c91a7f4d2b63` for staging rehearsal. It retains the message rows and read flags but drops the five V3 fields. Do not downgrade after collecting real inquiries without exporting those fields and approving the loss.
 

@@ -1,3 +1,5 @@
+import pytest
+
 from app.extensions import db
 from app.models import ContactMessage
 
@@ -66,3 +68,28 @@ def test_website_inquiry_rejects_invalid_data_and_honeypot(app, client):
     assert client.post(path, data=inquiry(website="spam")).status_code == 302
     with app.app_context():
         assert ContactMessage.query.count() == 0
+
+
+@pytest.mark.parametrize("url", [
+    "https://-invalid.example/", "https://bad-.example/", "https://has_underscore.example/",
+    "https://example..com/", "https://123.456.789.999/", "https://example.com:",
+    "https://[2001:db8::1]invalid/", "https://example.com:99999/",
+])
+def test_website_inquiry_rejects_malformed_website_hosts(app, client, url):
+    app.config["WEBSITE_OFFER_ENABLED"] = True
+    response = client.post("/contact?inquiry=website", data=inquiry(existing_url=url))
+    assert response.status_code == 200
+    assert 'href="#existing_url"' in response.text
+    with app.app_context():
+        assert ContactMessage.query.count() == 0
+
+
+@pytest.mark.parametrize("url", [
+    "", "https://www.example.com:8443/path", "https://bücher.example/",
+    "http://192.0.2.1/", "https://[2001:db8::1]:8443/",
+])
+def test_website_inquiry_accepts_valid_or_omitted_website_hosts(app, client, url):
+    app.config["WEBSITE_OFFER_ENABLED"] = True
+    assert client.post("/contact?inquiry=website", data=inquiry(existing_url=url)).status_code == 302
+    with app.app_context():
+        assert ContactMessage.query.one().existing_url == (url or None)
