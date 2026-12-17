@@ -144,14 +144,53 @@
     const position = section.querySelector('[data-deck-position]');
     const picks = [...section.querySelectorAll('[data-deck-pick]')];
     const empty = section.querySelector('[data-deck-empty]');
+    const interval = 6500;
+    let timer = 0, activeCard = null, entrance = null;
+    let inView = false, hovered = false, focused = false, touching = false;
     section.classList.add('deck-ready');
     section.querySelectorAll('[data-deck-controls]').forEach(control => { control.hidden = false; });
     const visibleCards = () => cards.filter(card => !card.hidden);
+    const popIn = card => {
+      entrance?.cancel();
+      if (!card || !inView || reduced.matches || motionPaused()) return;
+      entrance = card.querySelector('.project-card-body')?.animate?.([
+        { opacity: .5, transform: 'translateY(24px) scale(.94)' },
+        { opacity: 1, transform: 'translateY(-3px) scale(1.015)', offset: .7 },
+        { opacity: 1, transform: 'translateY(0) scale(1)' },
+      ], { duration: 650, easing: 'cubic-bezier(.2,.75,.25,1)' });
+    };
+    const centerOffset = card => {
+      const rect = card.getBoundingClientRect();
+      return rect.left - deck.getBoundingClientRect().left + (rect.width - deck.clientWidth) / 2;
+    };
+    const goTo = (card, wrap = false) => {
+      if (!card) return;
+      const left = centerOffset(card) + deck.scrollLeft;
+      // Wrapping straight to the first card avoids racing backwards past every project.
+      deck.scrollTo({ left, behavior: wrap ? 'instant' : behavior() });
+    };
+    const syncAutoplay = () => {
+      clearTimeout(timer);
+      const allowed = !reduced.matches && !motionPaused();
+      const multiple = visibleCards().length > 1;
+      const reading = Boolean(activeCard?.querySelector('details[open]'));
+      const playing = allowed && multiple && inView && !hovered && !focused && !touching && !reading && !document.hidden;
+      section.dataset.deckState = playing ? 'playing' : 'paused';
+      if (position) position.setAttribute('aria-live', playing ? 'off' : 'polite');
+
+      if (!allowed) entrance?.cancel();
+      if (playing) timer = setTimeout(() => {
+        const visible = visibleCards();
+        const index = visible.indexOf(activeCard);
+        const nextIndex = (index + 1) % visible.length;
+        goTo(visible[nextIndex], nextIndex === 0);
+        syncAutoplay();
+      }, interval);
+    };
     const updateDeck = () => {
       const visible = visibleCards();
-      const left = deck.getBoundingClientRect().left;
       let index = 0, distance = Infinity;
-      visible.forEach((card, i) => { const delta = Math.abs(card.getBoundingClientRect().left - left); if (delta < distance) { distance = delta; index = i; } });
+      visible.forEach((card, i) => { const delta = Math.abs(centerOffset(card)); if (delta < distance) { distance = delta; index = i; } });
       if (position) position.textContent = `${visible.length ? index + 1 : 0} / ${visible.length}`;
       if (previous) previous.disabled = deck.scrollLeft <= 2;
       if (next) next.disabled = deck.scrollLeft >= deck.scrollWidth - deck.clientWidth - 2;
@@ -160,35 +199,60 @@
         pick.hidden = !card || card.hidden;
         pick.setAttribute('aria-pressed', String(card === visible[index]));
       });
+      const current = visible[index] || null;
+      cards.forEach(card => { card.inert = card !== current; });
+      if (current !== activeCard) {
+        activeCard = current;
+        popIn(current);
+      }
+      section.dataset.singleProject = String(visible.length < 2);
       if (empty) empty.hidden = visible.length > 0;
     };
     const move = direction => {
       const visible = visibleCards();
-      const cardWidth = visible[0]?.getBoundingClientRect().width || deck.clientWidth;
-      deck.scrollBy({ left: direction * (cardWidth + 24), behavior: behavior() });
+      goTo(visible[visible.indexOf(activeCard) + direction]);
     };
-    previous?.addEventListener('click', () => move(-1));
-    next?.addEventListener('click', () => move(1));
+    previous?.addEventListener('click', () => { move(-1); syncAutoplay(); });
+    next?.addEventListener('click', () => { move(1); syncAutoplay(); });
     picks.forEach(pick => pick.addEventListener('click', () => {
       const card = cards[Number(pick.dataset.deckPick)];
       if (!card || card.hidden) return;
-      const left = card.getBoundingClientRect().left - deck.getBoundingClientRect().left + deck.scrollLeft;
-      deck.scrollTo({ left, behavior: behavior() });
+      goTo(card);
+      syncAutoplay();
     }));
     deck.addEventListener('keydown', event => {
       if (event.target !== deck) return;
-      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); move(event.key === 'ArrowRight' ? 1 : -1); }
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); move(event.key === 'ArrowRight' ? 1 : -1); syncAutoplay(); }
     });
     filters.forEach(filter => filter.addEventListener('click', () => {
       filters.forEach(button => button.setAttribute('aria-pressed', String(button === filter)));
       cards.forEach(card => { card.hidden = filter.dataset.playFilter !== 'all' && card.dataset.playCategory !== filter.dataset.playFilter; });
       deck.scrollTo({ left: 0, behavior: 'instant' });
       updateDeck();
+      syncAutoplay();
     }));
+    deck.addEventListener('pointerenter', () => { hovered = finePointer.matches; syncAutoplay(); });
+    deck.addEventListener('pointerleave', () => { hovered = false; syncAutoplay(); });
+    section.addEventListener('focusin', () => { focused = true; syncAutoplay(); });
+    section.addEventListener('focusout', event => { focused = section.contains(event.relatedTarget); syncAutoplay(); });
+    deck.addEventListener('pointerdown', () => { touching = true; syncAutoplay(); });
+    document.addEventListener('pointerup', () => { if (touching) { touching = false; syncAutoplay(); } });
+    document.addEventListener('pointercancel', () => { touching = false; syncAutoplay(); });
+    deck.addEventListener('toggle', syncAutoplay, true);
+    document.addEventListener('visibilitychange', syncAutoplay);
+    reduced.addEventListener('change', syncAutoplay);
+    motionButtons.forEach(button => button.addEventListener('click', syncAutoplay));
     deck.addEventListener('scroll', updateDeck, { passive: true });
     if ('ResizeObserver' in window) new ResizeObserver(updateDeck).observe(deck);
     else window.addEventListener('resize', updateDeck, { passive: true });
     updateDeck();
+    if ('IntersectionObserver' in window) new IntersectionObserver(entries => {
+      const visible = entries[0].isIntersecting && entries[0].intersectionRatio >= .25;
+      if (visible && !inView) { inView = true; popIn(activeCard); }
+      else inView = visible;
+      syncAutoplay();
+    }, { threshold: [0, .25] }).observe(deck);
+    else { inView = true; syncAutoplay(); }
   }
 
   // A small pointer response gives the lab depth without hijacking the cursor.

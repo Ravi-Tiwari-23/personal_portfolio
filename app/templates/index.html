@@ -14,20 +14,20 @@
         <p class="section-number">SELECTED WORK</p>
         <p>Different problems.<br>Software that does something about them.</p>
       </div>
-      <h2 class="chapter-heading">Less scrolling.<br> More “show me”.</h2>
+      <h2 class="chapter-heading"><span>Less scrolling.</span> <span>More “show me”.</span></h2>
       <div class="project-progress" aria-hidden="true"><span data-project-current>01</span><i></i><span>{{
           '%02d'|format(projects|length) }}</span></div>
     </header>
-    <div class="project-play-toolbar" data-deck-controls hidden><div role="group" aria-label="Filter featured projects"><button type="button" data-play-filter="all" aria-pressed="true">Everything</button><button type="button" data-play-filter="web" aria-pressed="false">Web apps</button><button type="button" data-play-filter="automation" aria-pressed="false">Automation</button><button type="button" data-play-filter="saas" aria-pressed="false">SaaS</button></div><span class="deck-hint">Pick a project. Take a closer look.</span></div>
+    <div class="project-play-toolbar" data-deck-controls hidden><div role="group" aria-label="Filter featured projects"><button type="button" data-play-filter="all" aria-pressed="true">Everything</button><button type="button" data-play-filter="web" aria-pressed="false">Web apps</button><button type="button" data-play-filter="automation" aria-pressed="false">Automation</button><button type="button" data-play-filter="saas" aria-pressed="false">SaaS</button></div></div>
     <div class="project-list project-stack" data-project-deck tabindex="0" aria-label="Featured project gallery">
       {% for project in projects %}{% include "_project_row.html" %}{% else %}<p class="empty-state">Selected work is
         being prepared.</p>{% endfor %}
     </div>
-    <div class="project-directory" data-deck-controls hidden role="group" aria-label="Choose a featured project">{% for project in projects %}<button type="button" data-deck-pick="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span>{{ project.title }}</span><small>{{ project.category }}</small></button>{% endfor %}</div>
+    <div class="project-dots" data-deck-controls hidden role="group" aria-label="Choose a featured project">{% for project in projects %}<button type="button" data-deck-pick="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="sr-only">{{ project.title }}</span></button>{% endfor %}</div>
     <p class="empty-state" data-deck-empty hidden>No featured projects in this category yet. Try Everything to see the full selection.</p>
     <div class="project-deck-footer">
       <a class="outline-button" href="{{ url_for('projects.index') }}">All projects & case studies</a>
-      <div class="deck-navigation" data-deck-controls hidden><button type="button" data-deck-prev aria-label="Previous projects">←</button><span data-deck-position aria-live="polite">1 / {{ projects|length }}</span><button type="button" data-deck-next aria-label="Next projects">→</button></div>
+      <div class="deck-navigation" data-deck-controls hidden><button type="button" data-deck-prev aria-label="Previous projects">←</button><span class="sr-only" data-deck-position aria-live="polite">1 / {{ projects|length }}</span><button type="button" data-deck-next aria-label="Next projects">→</button></div>
     </div>
   </div>
 </section>
