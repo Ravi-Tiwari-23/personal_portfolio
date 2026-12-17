@@ -7,28 +7,53 @@
 {% block content %}
 {% include "_playground_hero.html" %}
 {% include "_client_sections.html" %}
-<section class="work section-pad" id="projects" data-cursor-theme="theme">
+<section class="studio-work section-pad" id="projects" aria-labelledby="work-heading">
   <div class="container">
-    <header class="project-intro">
-      <div>
-        <p class="section-number">SELECTED WORK</p>
-        <p>Different problems.<br>Software that does something about them.</p>
-      </div>
-      <h2 class="chapter-heading"><span>Less scrolling.</span> <span>More “show me”.</span></h2>
-      <div class="project-progress" aria-hidden="true"><span data-project-current>01</span><i></i><span>{{
-          '%02d'|format(projects|length) }}</span></div>
+    <header class="studio-heading">
+      <h2 id="work-heading">Selected work<span>.</span></h2>
+      <a href="{{ url_for('projects.index') }}">All projects <span aria-hidden="true">↗</span></a>
     </header>
-    <div class="project-play-toolbar" data-deck-controls hidden><div role="group" aria-label="Filter featured projects"><button type="button" data-play-filter="all" aria-pressed="true">Everything</button><button type="button" data-play-filter="web" aria-pressed="false">Web apps</button><button type="button" data-play-filter="automation" aria-pressed="false">Automation</button><button type="button" data-play-filter="saas" aria-pressed="false">SaaS</button></div></div>
-    <div class="project-list project-stack" data-project-deck tabindex="0" aria-label="Featured project gallery">
-      {% for project in projects %}{% include "_project_row.html" %}{% else %}<p class="empty-state">Selected work is
-        being prepared.</p>{% endfor %}
+    <div class="studio-filters" role="group" aria-label="Filter featured projects" data-deck-controls hidden>
+      {% for value, label in [('all','Everything'), ('web','Web apps'), ('automation','Automation'), ('saas','SaaS')] %}
+        <button type="button" data-play-filter="{{ value }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+      {% endfor %}
     </div>
-    <div class="project-dots" data-deck-controls hidden role="group" aria-label="Choose a featured project">{% for project in projects %}<button type="button" data-deck-pick="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="sr-only">{{ project.title }}</span></button>{% endfor %}</div>
-    <p class="empty-state" data-deck-empty hidden>No featured projects in this category yet. Try Everything to see the full selection.</p>
-    <div class="project-deck-footer">
-      <a class="outline-button" href="{{ url_for('projects.index') }}">All projects & case studies</a>
-      <div class="deck-navigation" data-deck-controls hidden><button type="button" data-deck-prev aria-label="Previous projects">←</button><span class="sr-only" data-deck-position aria-live="polite">1 / {{ projects|length }}</span><button type="button" data-deck-next aria-label="Next projects">→</button></div>
+    <div class="studio-grid" data-project-deck tabindex="0" aria-label="Featured project slides">
+      {% for project in projects %}
+      {% set note = project_notes.get(project.slug, {}) %}
+      <article class="studio-card project-panel" data-play-category="{{ note.get('filter', 'other') }}">
+        <div class="studio-card-body project-card-body">
+        <a class="project-visual studio-poster poster-{{ note.get('kind','build') }}" href="{{ project.destination_url or url_for('projects.detail', slug=project.slug) }}" {% if project.destination_url %}target="_blank" rel="noopener noreferrer"{% endif %} aria-label="Explore {{ project.title }}{% if project.destination_url %}, opens in a new tab{% endif %}">
+          {% if project.thumbnail %}<img src="{{ image_url(project.thumbnail) }}" alt="" loading="lazy">{% else %}
+          <span class="studio-art" aria-hidden="true"><i></i><i></i><i></i></span>
+          <b aria-hidden="true">{{ project.title[:2]|upper }}</b>{% endif %}
+          <span class="poster-arrow" aria-hidden="true">↗</span>
+        </a>
+        <div class="studio-info">
+          <p class="studio-meta">{{ project.category }}{% if project.year %} · {{ project.year }}{% endif %}</p>
+          <h3><a href="{{ url_for('projects.detail', slug=project.slug) }}">{{ project.title }}</a></h3>
+          <p>{{ project.short_description }}</p>
+          <div class="project-actions"><a class="project-action project-action-detail" href="{{ url_for('projects.detail', slug=project.slug) }}">Case study</a>{% include "_project_links.html" %}</div>
+        </div>
+        </div>
+      </article>
+      {% else %}<p>Projects are being prepared.</p>{% endfor %}
     </div>
+    <p data-deck-empty role="status" hidden>No featured projects in this category yet.</p>
+    {% if projects %}
+    <div class="studio-navigation" data-deck-controls hidden>
+      <button type="button" data-deck-prev aria-label="Previous projects">←</button>
+      <div class="project-dots" role="group" aria-label="Choose a featured project">
+        {% for project in projects %}
+        <button type="button" data-deck-pick="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+          <span class="sr-only">{{ project.title }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <span class="sr-only" data-deck-position aria-live="polite"></span>
+      <button type="button" data-deck-next aria-label="Next projects">→</button>
+    </div>
+    {% endif %}
   </div>
 </section>
 
