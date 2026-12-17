@@ -1,18 +1,21 @@
 from datetime import UTC, datetime, timedelta
+from hashlib import sha256
 from pathlib import Path
 
-from flask import Response, current_app, flash, redirect, render_template, request, send_from_directory, url_for
-from sqlalchemy import or_
+from flask import Response, abort, current_app, flash, redirect, render_template, request, send_from_directory, url_for
+from sqlalchemy import text
 from werkzeug.utils import escape, safe_join
 
 from app.extensions import db, limiter
 from app import public_url
 from app.media_storage import cloud_resume_url
 from app.models import Certificate, ContactMessage, Experience, Project, SiteSetting, Technology, Skill
+from app.portfolio_content import SERVICES
+from app.website_services import PROJECT_ALIASES, PROJECT_TYPES, PROOF_PROJECTS, WEBSITE_SERVICES
 from config import BASE_DIR
 
 from . import bp
-from .forms import ContactForm
+from .forms import ContactForm, WebsiteInquiryForm
 
 
 @bp.get("/")
@@ -21,7 +24,24 @@ def index():
     experiences = Experience.query.order_by(Experience.display_order, Experience.id).all()
     skills = Skill.query.filter_by(is_active=True).order_by(Skill.display_order, Skill.id).all()
     certificates = Certificate.query.filter_by(is_active=True).order_by(Certificate.display_order, Certificate.issued_date.desc(), Certificate.id).all()
-    return render_template("index.html", projects=projects, experiences=experiences, skills=skills, certificates=certificates)
+    offer = current_app.config["WEBSITE_OFFER_ENABLED"]
+    return render_template("index.html", projects=projects, experiences=experiences, skills=skills,
+                           certificates=certificates, website_services=WEBSITE_SERVICES,
+                           website_proof=website_proof() if offer else [])
+
+
+def website_proof():
+    slugs = [slug for slug, _ in PROOF_PROJECTS]
+    projects = Project.query.filter(Project.published.is_(True), Project.slug.in_(slugs)).all()
+    found = {project.slug: project for project in projects}
+    return [(found[slug], contribution) for slug, contribution in PROOF_PROJECTS if slug in found]
+
+
+@bp.get("/services/web-development")
+def web_development():
+    if not current_app.config["WEBSITE_OFFER_ENABLED"]:
+        abort(404)
+    return render_template("web_development.html", website_services=WEBSITE_SERVICES, website_proof=website_proof())
 
 
 @bp.get("/about")
@@ -37,35 +57,61 @@ def about():
 @bp.route("/contact", methods=["GET", "POST"])
 @limiter.limit("5 per hour", methods=["POST"])
 def contact():
-    form = ContactForm()
-    inquiry_project = None
+    service_key = request.args.get("service", "")
+    inquiry_mode = request.args.get("inquiry")
+    website_mode = current_app.config["WEBSITE_OFFER_ENABLED"] and inquiry_mode != "general" and (
+        inquiry_mode == "website" or service_key in PROJECT_TYPES or service_key in PROJECT_ALIASES
+    )
+    form = WebsiteInquiryForm() if website_mode else ContactForm()
+    project_slug = request.args.get("project", "")
+    inquiry_project = Project.query.filter_by(slug=project_slug, published=True).first() if project_slug else None
+    service = next((item for item in SERVICES if item["id"] == service_key), None)
+    subject = f"A project like {inquiry_project.title}" if inquiry_project else (
+        service["subject"] if service else "I need a website or web application."
+    )
     if request.method == "GET":
-        from app.portfolio_content import SERVICES
-        service = next((item for item in SERVICES if item["id"] == request.args.get("service")), None)
-        if service:
-            form.subject.data = service["subject"]
-        project_slug = request.args.get("project", "")
-        if project_slug:
-            inquiry_project = Project.query.filter_by(slug=project_slug, published=True).first()
-            if inquiry_project:
-                form.subject.data = f"A project like {inquiry_project.title}"
+        if website_mode:
+            form.project_type.data = PROJECT_ALIASES.get(service_key, service_key if service_key in PROJECT_TYPES else "")
+        elif service or inquiry_project:
+            form.subject.data = subject
     if form.validate_on_submit():
         if form.website.data:
             return redirect(url_for("main.contact"))
+        email = form.email.data.strip().lower()
+        message = form.message.data.strip()
+        project_type = form.project_type.data if website_mode else None
+        if db.engine.dialect.name == "postgresql":
+            # Serialize identical submissions across Vercel instances for the duplicate check.
+            fingerprint = sha256(f"{email}\0{project_type}\0{message}".encode()).digest()
+            db.session.execute(text("SELECT pg_advisory_xact_lock(:key)"),
+                               {"key": int.from_bytes(fingerprint[:8], "big", signed=True)})
         cutoff = datetime.now(UTC).replace(tzinfo=None) - timedelta(minutes=2)
         duplicate = ContactMessage.query.filter(
-            ContactMessage.email == form.email.data.strip().lower(),
-            ContactMessage.message == form.message.data.strip(),
+            ContactMessage.email == email,
+            ContactMessage.message == message,
+            ContactMessage.project_type == project_type,
             ContactMessage.created_at >= cutoff,
         ).first()
         if duplicate:
             flash("That message was already received.", "info")
         else:
-            db.session.add(ContactMessage(name=form.name.data.strip(), email=form.email.data.strip().lower(), subject=form.subject.data.strip(), message=form.message.data.strip()))
+            details = {name: (form[name].data or "").strip() or None for name in
+                       ("business", "existing_url", "budget", "timeline")} if website_mode else {}
+            db.session.add(ContactMessage(name=form.name.data.strip(), email=email, message=message,
+                                          subject=subject[:200] if website_mode else form.subject.data.strip(),
+                                          project_type=project_type, **details))
             db.session.commit()
-            flash("Thanks — your message is in. I’ll get back to you soon.", "success")
-        return redirect(url_for("main.contact"))
-    return render_template("contact.html", form=form, inquiry_project=inquiry_project)
+            flash("Thanks! Your inquiry has been received. I’ll review your requirements and get back to you."
+                  if website_mode else "Thanks — your message is in. I’ll get back to you soon.", "success")
+        return redirect(url_for("main.contact", inquiry="website") if website_mode else url_for("main.contact"))
+    fields = [form.name, form.email]
+    if website_mode:
+        fields.extend([form.project_type, form.business, form.existing_url, form.budget, form.timeline])
+    else:
+        fields.append(form.subject)
+    fields.append(form.message)
+    return render_template("contact.html", form=form, fields=fields, website_mode=website_mode,
+                           inquiry_project=inquiry_project)
 
 
 @bp.get("/resume/download")
@@ -101,6 +147,8 @@ def robots():
 @bp.get("/sitemap.xml")
 def sitemap():
     pages = [public_url(endpoint) for endpoint in ("main.index", "projects.index", "main.about", "main.contact")]
+    if current_app.config["WEBSITE_OFFER_ENABLED"]:
+        pages.append(public_url("main.web_development"))
     pages.extend(public_url("projects.detail", slug=p.slug) for p in Project.query.filter_by(published=True).all())
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{escape(page)}</loc></url>" for page in pages) + "</urlset>"
     return Response(xml, mimetype="application/xml")

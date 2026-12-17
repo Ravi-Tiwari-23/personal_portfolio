@@ -99,6 +99,7 @@ def register_context(app):
             )
         )
         return {
+            "website_offer": app.config["WEBSITE_OFFER_ENABLED"],
             "canonical_url": app.config["CANONICAL_ORIGIN"] + request.path if app.config["CANONICAL_ORIGIN"] else request.base_url,
             "site": site,
             "resume_available": resume_available,

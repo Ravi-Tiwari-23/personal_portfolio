@@ -34,6 +34,7 @@
     <div class="header-actions">
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="{{ url_for('main.index') }}#services">Services</a>
+        {% if website_offer %}<a class="nav-website" href="{{ url_for('main.web_development') }}">Build a website</a>{% endif %}
         <a href="{{ url_for('main.index') }}#projects">The work</a>
         <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}">Certificates</a>
         <a href="{{ url_for('main.index') }}#process">Process</a>
@@ -54,6 +55,7 @@
       <a href="{{ url_for('main.index') }}">Home</a>
       <a href="{{ url_for('main.about') }}">About</a>
       <a href="{{ url_for('main.index') }}#services">Services</a>
+      {% if website_offer %}<a class="nav-website" href="{{ url_for('main.web_development') }}">Build a website</a>{% endif %}
       <a href="{{ url_for('projects.index') }}" {% if request.blueprint == 'projects' %}aria-current="page"{% endif %}>Projects</a>
       <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}">Certificates</a>
       <a href="{{ url_for('main.contact') }}">Contact</a>

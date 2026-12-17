@@ -9,6 +9,7 @@ from sqlalchemy import func
 from app.extensions import db
 from app.models import ContactMessage, Project, ProjectImage, SiteSetting, Technology
 from app.media_storage import delete_stored_image, store_image, store_resume
+from app.website_services import PROJECT_TYPES, TIMELINES
 
 from . import bp
 from .forms import ProjectForm, ResumeForm, SettingsForm
@@ -146,7 +147,9 @@ def message_detail(message_id):
     if not message.is_read:
         message.is_read = True
         db.session.commit()
-    return render_template("admin/message_detail.html", message=message)
+    return render_template("admin/message_detail.html", message=message,
+                           project_type_label=PROJECT_TYPES.get(message.project_type),
+                           timeline_label=TIMELINES.get(message.timeline))
 
 
 @bp.post("/messages/<int:message_id>/toggle")

@@ -173,6 +173,11 @@ class ContactMessage(db.Model):
     email = db.Column(db.String(255), nullable=False, index=True)
     subject = db.Column(db.String(200), nullable=False)
     message = db.Column(db.Text, nullable=False)
+    project_type = db.Column(db.String(32))
+    business = db.Column(db.String(160))
+    existing_url = db.Column(db.String(500))
+    budget = db.Column(db.String(80))
+    timeline = db.Column(db.String(24))
     is_read = db.Column(db.Boolean, default=False, nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False, index=True)
 

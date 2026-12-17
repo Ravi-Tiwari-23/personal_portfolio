@@ -54,6 +54,7 @@ elif database_url and database_url.startswith("postgresql://"):
 # ============================================================
 
 class Config:
+    WEBSITE_OFFER_ENABLED = os.getenv("WEBSITE_OFFER_ENABLED", "0") == "1"
     INSTANCE_PATH = INSTANCE_DIR
     REQUIRE_PERSISTENT_STORAGE = ON_VERCEL
     CANONICAL_ORIGIN = os.getenv(
