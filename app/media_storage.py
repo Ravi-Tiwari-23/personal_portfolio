@@ -84,10 +84,49 @@ def store_image(storage, folder):
         return StoredImage(secure_url, result.get("public_id"))
 
     filename = f"{uuid.uuid4().hex}{extension}"
+    if current_app.config["REQUIRE_PERSISTENT_STORAGE"]:
+        raise ValueError("Image uploads require Cloudinary on this deployment. The existing image was not changed.")
     target = Path(current_app.config["UPLOAD_FOLDER"]) / filename
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(image_bytes)
     return StoredImage(filename)
+
+
+def cloud_resume_url(location):
+    """Recognize public PDFs uploaded by this application."""
+    parsed = urlsplit(location or "")
+    cloud = current_app.config["CLOUDINARY_CLOUD_NAME"]
+    prefix = f"/{cloud}/raw/upload/"
+    if (
+        cloud and parsed.scheme == "https" and parsed.netloc == "res.cloudinary.com"
+        and parsed.path.startswith(prefix) and "/ravi-portfolio/resumes/" in parsed.path
+        and parsed.path.endswith(".pdf") and not parsed.query and not parsed.fragment
+    ):
+        return location
+    return None
+
+
+def store_resume(storage):
+    filename = f"resume-{uuid.uuid4().hex}.pdf"
+    if cloudinary_configured() and current_app.config["REQUIRE_PERSISTENT_STORAGE"]:
+        try:
+            _configure_cloudinary()
+            import cloudinary.uploader
+
+            result = cloudinary.uploader.upload(
+                storage.stream, folder="ravi-portfolio/resumes",
+                public_id=filename, resource_type="raw", overwrite=False,
+            )
+            url = cloud_resume_url(result.get("secure_url"))
+            if url:
+                return url
+        except Exception:
+            pass
+        raise ValueError("The PDF could not be stored in Cloudinary. The existing résumé was not changed.")
+    if current_app.config["REQUIRE_PERSISTENT_STORAGE"]:
+        raise ValueError("Résumé uploads require Cloudinary on this deployment.")
+    storage.save(Path(current_app.config["RESUME_FOLDER"]) / filename)
+    return filename
 
 
 def delete_stored_image(location, public_id=None):

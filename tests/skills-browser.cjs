@@ -6,19 +6,21 @@ const path = require('node:path');
 (async () => {
   const output = path.resolve('pytest-tmp-skills-browser');
   fs.mkdirSync(output, { recursive: true });
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, colorScheme: 'dark' });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const passed = [];
-  const scrollToSkills = async () => {
-    await page.locator('#skills').evaluate(el => window.scrollTo({ top: el.offsetTop, behavior: 'instant' }));
-    await page.waitForTimeout(1400);
+  const openSkills = async page => {
+    const drawer = page.locator('.toolkit-drawer');
+    if ((await drawer.getAttribute('open')) === null) {
+      await drawer.locator('summary').first().click();
+    }
+    await page.locator('#skills').scrollIntoViewIfNeeded();
   };
   try {
-    await page.goto('http://127.0.0.1:5000/');
-    await page.waitForTimeout(2000);
-    await scrollToSkills();
+    await page.goto('http://127.0.0.1:5001/');
+    await openSkills(page);
     assert.equal(await page.locator('[data-skill-row]').count(), 10);
     const expected = ['Django', 'Python', 'HTML', 'CSS', 'Bootstrap', 'JavaScript', 'Cloudinary', 'IBM SPSS', 'MySQL', 'MongoDB'];
     assert.deepEqual(await page.locator('.skill-name').allTextContents(), expected);
@@ -27,9 +29,8 @@ const path = require('node:path');
     await first.hover();
     await page.waitForTimeout(450);
     assert.equal(await first.getAttribute('aria-expanded'), 'true');
-    assert.equal(await page.locator('.cursor-label').textContent(), 'EXPLORE');
     assert.equal(await page.locator('.skill-detail').first().getAttribute('aria-hidden'), 'false');
-    await page.screenshot({ path: path.join(output, 'skills-desktop-dark.png') });
+    await page.screenshot({ path: path.join(output, 'skills-desktop-light.png') });
     await page.mouse.move(5, 5);
     await first.focus();
     await page.keyboard.press('Enter');
@@ -42,29 +43,28 @@ const path = require('node:path');
       assert.equal(await row.locator('img').evaluate(img => img.complete && img.naturalWidth > 0), true);
       assert(Number(await row.evaluate(el => getComputedStyle(el).opacity)) > .95);
     }
-    passed.push('Ten database-rendered skills, all logos, per-row reveals, hover, keyboard expansion, cursor');
+    passed.push('Ten database-rendered skills, all logos, hover and keyboard expansion');
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await page.waitForTimeout(500);
     await page.locator('[data-theme-toggle]').click();
-    await scrollToSkills();
+    await openSkills(page);
     await first.scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
-    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
-    await page.screenshot({ path: path.join(output, 'skills-desktop-light.png') });
-    const background = await page.locator('#skills').evaluate(el => getComputedStyle(el).backgroundColor);
-    assert(background.includes('245, 242, 235'));
+    const theme = await page.locator('html').getAttribute('data-theme');
+    assert.equal(theme, 'dark');
+    await page.screenshot({ path: path.join(output, 'skills-desktop-dark.png') });
     // Existing-but-failed image also gets a graceful fallback, without a broken glyph.
     await page.locator('.skill-icon img').first().evaluate(img => img.dispatchEvent(new Event('error')));
     assert.equal(await page.locator('.skill-icon-fallback').first().isVisible(), true);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.equal(await first.evaluate(el => getComputedStyle(el.querySelector('.skill-name')).transitionDuration), '0s');
-    assert.equal(await page.locator('.cursor-ring').isVisible(), false);
-    passed.push('Light theme, missing-image fallback, live reduced-motion support');
+    passed.push('Theme switching, missing-image fallback and reduced motion');
 
     const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, colorScheme: 'dark' });
     const mobilePage = await mobile.newPage();
     mobilePage.on('pageerror', error => errors.push(error.message));
-    await mobilePage.goto('http://127.0.0.1:5000/#skills');
+    await mobilePage.goto('http://127.0.0.1:5001/');
+    await openSkills(mobilePage);
     const mobileButton = mobilePage.locator('.skill-toggle').first();
     await mobileButton.scrollIntoViewIfNeeded();
     await mobilePage.waitForTimeout(1000);

@@ -8,7 +8,7 @@ from sqlalchemy import func
 
 from app.extensions import db
 from app.models import ContactMessage, Project, ProjectImage, SiteSetting, Technology
-from app.media_storage import delete_stored_image, store_image
+from app.media_storage import delete_stored_image, store_image, store_resume
 
 from . import bp
 from .forms import ProjectForm, ResumeForm, SettingsForm
@@ -194,13 +194,15 @@ def resume():
         if header != b"%PDF-":
             flash("That file is not a valid PDF.", "error")
             return render_template("admin/resume.html", form=form)
-        filename = f"resume-{uuid.uuid4().hex}.pdf"
-        target = Path(current_app.config["RESUME_FOLDER"]) / filename
-        storage.save(target)
+        try:
+            filename = store_resume(storage)
+        except ValueError as error:
+            flash(str(error), "error")
+            return render_template("admin/resume.html", form=form, current_resume=SiteSetting.get("resume_path"))
         old = SiteSetting.get("resume_path")
         SiteSetting.set("resume_path", filename)
         db.session.commit()
-        if old and old != filename:
+        if old and old != filename and Path(old).name == old:
             (Path(current_app.config["RESUME_FOLDER"]) / old).unlink(missing_ok=True)
         flash("Résumé updated successfully.", "success")
         return redirect(url_for("admin.resume"))

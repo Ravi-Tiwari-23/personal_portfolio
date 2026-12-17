@@ -6,7 +6,9 @@ from sqlalchemy import or_
 from werkzeug.utils import safe_join
 
 from app.extensions import db, limiter
+from app.media_storage import cloud_resume_url
 from app.models import Certificate, ContactMessage, Experience, Project, SiteSetting, Technology, Skill
+from config import BASE_DIR
 
 from . import bp
 from .forms import ContactForm
@@ -69,6 +71,9 @@ def contact():
 @limiter.limit("30 per hour")
 def resume_download():
     resume_path = SiteSetting.get("resume_path")
+    cloud_url = cloud_resume_url(resume_path)
+    if cloud_url:
+        return redirect(cloud_url)
     resolved = safe_join(str(current_app.config["RESUME_FOLDER"]), resume_path) if resume_path else None
     if not resolved or not Path(resolved).is_file():
         flash("Résumé available on request. Please get in touch for the current version.", "info")
@@ -78,8 +83,11 @@ def resume_download():
 
 @bp.get("/media/<path:filename>")
 def media(filename):
-    if safe_join(str(current_app.config["UPLOAD_FOLDER"]), filename) is None:
+    path = safe_join(str(current_app.config["UPLOAD_FOLDER"]), filename)
+    if path is None:
         return ("Not found", 404)
+    if current_app.config["REQUIRE_PERSISTENT_STORAGE"] and not Path(path).is_file():
+        return send_from_directory(BASE_DIR / "instance" / "uploads", filename, max_age=86400)
     return send_from_directory(current_app.config["UPLOAD_FOLDER"], filename, max_age=86400)
 
 

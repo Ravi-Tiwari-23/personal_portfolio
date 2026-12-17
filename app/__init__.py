@@ -3,13 +3,14 @@ from pathlib import Path
 
 import click
 from flask import Flask, render_template
+from sqlalchemy.engine import make_url
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash
 
 from config import Config
 
 from .extensions import csrf, db, limiter, login_manager, migrate
-from .media_storage import image_url, responsive_image_url
+from .media_storage import cloud_resume_url, image_url, responsive_image_url
 from .models import Experience, Project, SiteSetting, Technology, User
 from .portfolio_content import CLIENT_PROFILE, DELIVERY_STEPS, FAQS, PROJECT_NOTES, SERVICES
 from .portfolio_v2 import PROFILE as V2_PROFILE
@@ -30,8 +31,16 @@ DEFAULT_SETTINGS = {
 
 
 def create_app(config_class=Config):
-    app = Flask(__name__, instance_relative_config=True)
+    app = Flask(__name__, instance_relative_config=True, instance_path=str(config_class.INSTANCE_PATH))
     app.config.from_object(config_class)
+    if app.config["REQUIRE_PERSISTENT_STORAGE"]:
+        database_url = app.config["SQLALCHEMY_DATABASE_URI"]
+        if not database_url or make_url(database_url).get_backend_name() != "postgresql":
+            raise RuntimeError("Set DATABASE_URL to a PostgreSQL connection string on Vercel.")
+        if app.config["SECRET_KEY"] in ("", "dev-only-change-me", "replace-with-a-long-random-value"):
+            raise RuntimeError("Set a unique SECRET_KEY on Vercel.")
+        if app.config["AUTO_SEED"]:
+            raise RuntimeError("Run migrations and content imports separately and set AUTO_SEED=0 on Vercel.")
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
@@ -72,7 +81,12 @@ def register_context(app):
         settings = {row.key: row.value for row in SiteSetting.query.all()}
         site = {**DEFAULT_SETTINGS, **settings}
         resume_name = site.get("resume_path", "")
-        resume_available = bool(resume_name and Path(resume_name).name == resume_name and (Path(app.config["RESUME_FOLDER"]) / resume_name).is_file())
+        resume_available = bool(
+            cloud_resume_url(resume_name) or (
+                resume_name and Path(resume_name).name == resume_name
+                and (Path(app.config["RESUME_FOLDER"]) / resume_name).is_file()
+            )
+        )
         return {
             "site": site,
             "resume_available": resume_available,

@@ -1,4 +1,5 @@
 import os
+import tempfile
 from datetime import timedelta
 from pathlib import Path
 
@@ -9,26 +10,19 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 
-INSTANCE_DIR = BASE_DIR / "instance"
+ON_VERCEL = os.getenv("VERCEL") == "1"
+INSTANCE_DIR = (
+    Path(tempfile.gettempdir()) / "ravi-portfolio" if ON_VERCEL else BASE_DIR / "instance"
+).resolve()
 UPLOAD_DIR = INSTANCE_DIR / "uploads"
 RESUME_DIR = INSTANCE_DIR / "resume"
-
-
-# Create local runtime directories if they do not exist.
-# This is useful for local development.
-INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-RESUME_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # ============================================================
 # DATABASE URL
 # ============================================================
 
-database_url = os.getenv(
-    "DATABASE_URL",
-    f"sqlite:///{INSTANCE_DIR / 'portfolio.sqlite3'}",
-)
+database_url = os.getenv("DATABASE_URL") or (None if ON_VERCEL else f"sqlite:///{INSTANCE_DIR / 'portfolio.sqlite3'}")
 
 # Some hosting/database providers still return:
 #
@@ -40,14 +34,14 @@ database_url = os.getenv(
 #
 # postgresql+psycopg://...
 #
-if database_url.startswith("postgres://"):
+if database_url and database_url.startswith("postgres://"):
     database_url = database_url.replace(
         "postgres://",
         "postgresql+psycopg://",
         1,
     )
 
-elif database_url.startswith("postgresql://"):
+elif database_url and database_url.startswith("postgresql://"):
     database_url = database_url.replace(
         "postgresql://",
         "postgresql+psycopg://",
@@ -60,6 +54,8 @@ elif database_url.startswith("postgresql://"):
 # ============================================================
 
 class Config:
+    INSTANCE_PATH = INSTANCE_DIR
+    REQUIRE_PERSISTENT_STORAGE = ON_VERCEL
 
     # --------------------------------------------------------
     # SECURITY
@@ -127,7 +123,7 @@ class Config:
     SESSION_COOKIE_SECURE = (
         os.getenv(
             "SESSION_COOKIE_SECURE",
-            "0",
+            "1" if ON_VERCEL else "0",
         )
         == "1"
     )
@@ -145,7 +141,7 @@ class Config:
     REMEMBER_COOKIE_SECURE = (
         os.getenv(
             "SESSION_COOKIE_SECURE",
-            "0",
+            "1" if ON_VERCEL else "0",
         )
         == "1"
     )
@@ -172,7 +168,7 @@ class Config:
     AUTO_SEED = (
         os.getenv(
             "AUTO_SEED",
-            "1",
+            "0" if ON_VERCEL else "1",
         )
         == "1"
     )
@@ -232,6 +228,7 @@ class TestConfig(Config):
     SQLALCHEMY_ENGINE_OPTIONS = {}
 
     AUTO_SEED = False
+    REQUIRE_PERSISTENT_STORAGE = False
 
     SESSION_COOKIE_SECURE = False
 

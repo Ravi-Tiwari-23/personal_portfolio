@@ -6,11 +6,11 @@ A production-oriented Flask portfolio with an editorial public experience and a 
 
 The public portfolio uses a cream/green/lime engineering workbench: local Space Grotesk typography, animated SVG circuit contours and flowing signals, a three-hit bug game, a text-only terminal, service selection and a project showcase with direct selectors. Light mode is the default. Theme and background-animation preferences persist locally; reduced-motion and hidden-tab states pause nonessential movement. The animation setting lives in the footer. The existing public section order and routes remain intact. The private admin retains its separate, utilitarian design.
 
-The client-facing edition adds services for businesses and startups, reviewed GitHub projects, a delivery process, FAQs and project-brief inquiries. Import the reviewed content once with `flask --app run.py import-client-portfolio`; subsequent content edits remain available in the CMS. See [the GitHub review](docs/github-review.md) for source links, project status and import behavior. Client-specific styles live in `app/static/css/client-portfolio.css`.
+The client-facing edition adds services for businesses and startups, reviewed GitHub projects, a delivery process, FAQs and project-brief inquiries. Import the reviewed content once with `flask --app run.py import-client-portfolio`; subsequent content edits remain available in the CMS. See [the GitHub review](docs/github-review.md) for source links, project status and import behavior.
 
-The playful edition uses shorter copy, a keyboard-friendly bug game and terminal, a service picker, a filtered project showcase and expandable technical details. Public pages use one consolidated stylesheet, `app/static/css/workbench.css`, and interactions live in `app/static/js/playground.js`. Older public design stylesheets remain in the repository but are no longer loaded. Existing databases can receive the new profile copy once with `flask --app run.py refresh-portfolio-voice`; later CMS edits are preserved. The terminal is a local command toy, with no code execution or external requests.
+The playful edition uses shorter copy, a keyboard-friendly bug game and terminal, a service picker, a filtered project showcase and expandable technical details. Public pages use one consolidated stylesheet, `app/static/css/workbench.css`, and interactions live in `app/static/js/playground.js`. Existing databases can receive the new profile copy once with `flask --app run.py refresh-portfolio-voice`; later CMS edits are preserved. The terminal is a local command toy, with no code execution or external requests.
 
-The featured showcase automatically advances every 6.5 seconds while visible, with a slide and pop-in entrance and small navigation dots and faded neighboring cards. It loops back to the first project and supports manual selection, swipe and keyboard navigation. Autoplay pauses for hover, keyboard focus, touch gestures, expanded project details, hidden tabs, offscreen slides, reduced motion and the global motion setting. Single-project filters do not autoplay.
+The featured showcase automatically advances every 6.5 seconds while visible, with a slide and pop-in entrance and small navigation dots and faded neighboring cards. It loops back to the first project and supports manual selection, swipe and keyboard navigation. Autoplay pauses for hover, keyboard focus, touch gestures, hidden tabs, offscreen slides, reduced motion and the global motion setting. Single-project filters do not autoplay.
 
 The **RAVI.EXE v2** edition follows the owner-supplied PRD dated 16 December 2026. It adds approved current role/experience data, the PrintEze founder case and truthful resume/certificate fallbacks. Preview local content changes with `flask --app run.py upgrade-portfolio-v2`; `--apply` first backs up SQLite and configured media privately. Owner-edited fields and custom feature order are preserved. No update runs at startup and no production database is modified by this command. See [the v2 handoff](docs/portfolio-v2-handoff.md) for exact files, validation, pending facts and rollback.
 
@@ -71,6 +71,8 @@ When those variables are absent, validated images continue to use `instance/uplo
 ```text
 gunicorn run:app
 ```
+
+For Vercel, see the [deployment and data migration steps](docs/vercel-deployment.md).
 
 ## Tests
 

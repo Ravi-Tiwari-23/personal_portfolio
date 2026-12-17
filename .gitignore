@@ -14,6 +14,7 @@ __pycache__/
 # Pytest / testing
 .pytest_cache/
 pytest-tmp-*/
+.pytest-tmp-*/
 .pytest_tmp/
 .coverage
 htmlcov/
@@ -39,3 +40,8 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+/output/
+
+# Private local media
+instance/uploads/
+instance/resume/

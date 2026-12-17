@@ -100,7 +100,7 @@ Five unthrottled local HTML requests took 394.15, 99.64, 77.57, 73.80 and 75.08m
 | --- | --- |
 | Content and rendering context | `app/portfolio_v2.py`, `app/portfolio_content.py`, `app/__init__.py` |
 | Public routes | `app/main/routes.py` |
-| Public style and scripts | `app/static/css/workbench.css` (current public stylesheet), `app/static/css/playground.css` (original v2, no longer loaded), `app/static/js/theme-init.js`, `app/static/js/notebook.js`, `app/static/js/playground.js` |
+| Public style and scripts | `app/static/css/workbench.css` (current public stylesheet), `app/static/css/playground.css` (original v2, kept in Git history), `app/static/js/theme-init.js`, `app/static/js/notebook.js`, `app/static/js/playground.js` |
 | Identity assets | `app/static/images/favicon.svg`, `app/static/images/ravi-exe-preview.png` |
 | Shared public templates | `app/templates/base.html`, `app/templates/_running_grid.html`, `app/templates/_playground_hero.html`, `app/templates/_client_sections.html`, `app/templates/_delivery_process.html`, `app/templates/_project_row.html`, `app/templates/_project_cover.html`, `app/templates/_skills.html` |
 | Page templates | `app/templates/index.html`, `app/templates/about.html`, `app/templates/contact.html`, `app/templates/projects/index.html`, `app/templates/projects/detail.html`, `app/templates/errors/error.html` |
