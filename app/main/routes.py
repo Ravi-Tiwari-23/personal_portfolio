@@ -3,9 +3,10 @@ from pathlib import Path
 
 from flask import Response, current_app, flash, redirect, render_template, request, send_from_directory, url_for
 from sqlalchemy import or_
-from werkzeug.utils import safe_join
+from werkzeug.utils import escape, safe_join
 
 from app.extensions import db, limiter
+from app import public_url
 from app.media_storage import cloud_resume_url
 from app.models import Certificate, ContactMessage, Experience, Project, SiteSetting, Technology, Skill
 from config import BASE_DIR
@@ -93,13 +94,13 @@ def media(filename):
 
 @bp.get("/robots.txt")
 def robots():
-    body = f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {url_for('main.sitemap', _external=True)}\n"
+    body = f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {public_url('main.sitemap')}\n"
     return Response(body, mimetype="text/plain")
 
 
 @bp.get("/sitemap.xml")
 def sitemap():
-    pages = [url_for("main.index", _external=True), url_for("projects.index", _external=True), url_for("main.about", _external=True), url_for("main.contact", _external=True)]
-    pages.extend(url_for("projects.detail", slug=p.slug, _external=True) for p in Project.query.filter_by(published=True).all())
-    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{page}</loc></url>" for page in pages) + "</urlset>"
+    pages = [public_url(endpoint) for endpoint in ("main.index", "projects.index", "main.about", "main.contact")]
+    pages.extend(public_url("projects.detail", slug=p.slug) for p in Project.query.filter_by(published=True).all())
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{escape(page)}</loc></url>" for page in pages) + "</urlset>"
     return Response(xml, mimetype="application/xml")

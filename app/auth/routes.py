@@ -3,6 +3,7 @@ from urllib.parse import urljoin, urlparse
 
 from flask import flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_user, logout_user
+from sqlalchemy import func
 from werkzeug.security import check_password_hash
 
 from app.extensions import db, limiter
@@ -26,7 +27,7 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         identity = form.identity.data.strip().lower()
-        user = User.query.filter((User.username.ilike(identity)) | (User.email.ilike(identity))).first()
+        user = User.query.filter((func.lower(User.username) == identity) | (func.lower(User.email) == identity)).first()
         if user and check_password_hash(user.password_hash, form.password.data):
             session.clear()
             login_user(user, remember=form.remember.data, fresh=True)

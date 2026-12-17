@@ -2,8 +2,9 @@ import os
 from pathlib import Path
 
 import click
-from flask import Flask, render_template
+from flask import Flask, render_template, request, url_for
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import OperationalError
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash
 
@@ -67,12 +68,22 @@ def create_app(config_class=Config):
     register_context(app)
     register_errors(app)
     register_security_headers(app)
+    app.jinja_env.globals["public_url"] = public_url
 
     with app.app_context():
         if app.config.get("AUTO_SEED"):
             seed_defaults()
 
     return app
+
+
+def public_url(endpoint, **values):
+    from flask import current_app
+
+    origin = current_app.config["CANONICAL_ORIGIN"]
+    if origin:
+        return origin + url_for(endpoint, _external=False, **values)
+    return url_for(endpoint, _external=True, **values)
 
 
 def register_context(app):
@@ -88,10 +99,14 @@ def register_context(app):
             )
         )
         return {
+            "canonical_url": app.config["CANONICAL_ORIGIN"] + request.path if app.config["CANONICAL_ORIGIN"] else request.base_url,
             "site": site,
             "resume_available": resume_available,
             "resume_label": "Download résumé" if resume_available else "Résumé available on request",
-            "service_projects": {project.slug: project for project in Project.query.filter_by(published=True).all()},
+            "service_projects": (
+                {project.slug: project for project in Project.query.filter_by(published=True).all()}
+                if request.endpoint in {"main.index", "main.about"} else {}
+            ),
             "image_url": image_url,
             "responsive_image_url": responsive_image_url,
             "services": SERVICES,
@@ -104,6 +119,9 @@ def register_context(app):
 def register_security_headers(app):
     @app.after_request
     def add_headers(response):
+        if request.blueprint in {"admin", "auth"}:
+            response.headers["X-Robots-Tag"] = "noindex"
+            response.headers["Cache-Control"] = "no-store"
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -116,8 +134,18 @@ def register_security_headers(app):
 
 
 def register_errors(app):
-    for code in (400, 403, 404, 429, 500):
+    for code in (400, 403, 404, 429):
         app.register_error_handler(code, lambda error, code=code: (render_template("errors/error.html", code=code), code))
+
+    @app.errorhandler(OperationalError)
+    def database_unavailable(error):
+        app.logger.warning("Database operation unavailable (%s)", type(error.orig).__name__)
+        # A regular template render invokes the database-backed context processor again.
+        return app.jinja_env.get_template("errors/unavailable.html").render(), 503, {"Cache-Control": "no-store"}
+
+    @app.errorhandler(500)
+    def server_error(_error):
+        return app.jinja_env.get_template("errors/unavailable.html").render(), 500, {"Cache-Control": "no-store"}
 
 
 def register_commands(app):

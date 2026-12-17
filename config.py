@@ -56,6 +56,10 @@ elif database_url and database_url.startswith("postgresql://"):
 class Config:
     INSTANCE_PATH = INSTANCE_DIR
     REQUIRE_PERSISTENT_STORAGE = ON_VERCEL
+    CANONICAL_ORIGIN = os.getenv(
+        "CANONICAL_ORIGIN",
+        "https://ravi.printeze.in" if ON_VERCEL and os.getenv("VERCEL_ENV") == "production" else "",
+    ).rstrip("/")
 
     # --------------------------------------------------------
     # SECURITY

@@ -1,0 +1,19 @@
+# Bug tracker
+
+Priorities follow the PRD. Local fixes require deployment approval before they can affect production.
+
+| ID / priority / status | Environment and route | Reproduction or evidence | Expected behavior, cause and next action |
+| --- | --- | --- | --- |
+| QA-01 / P3 / verified locally | Production alternate host, public SEO | Fetch both homepages and compare their canonical tags. Each identifies itself before fix. | Both hosts should identify the preferred portfolio origin. Use configured origin in metadata, robots and sitemap. Config, base template, Flask routes; regression checks alternate host output. |
+| QA-02 / P2 / verified locally | Flask admin login | Isolated login test shows pattern-like identities are now rejected; case-insensitive exact identity still succeeds. Source used SQL wildcard matching. | Compare normalized identities for equality. auth/routes.py; fixture login regression. |
+| QA-03 / P2 / verified locally | Rendering during database failure | Inject a local OperationalError during the database-backed template context. The original error template used the same context processor. | Return a usable 503 without additional database reads or diagnostics in the page. Flask error handlers and standalone template; simulated outage regression. |
+| QA-04 / P3 / verified locally | Admin and login | Admin response paths originally lacked explicit noindex and no-store directives. | Protect indexing and caching through response headers. app/__init__.py; route header regression. |
+| QA-05 / P2 / open | Distributed rate limiting | The configured fallback is process memory. Production backing store was not inspected. | Verify shared storage across function instances, then test limits on staging. config.py and app/extensions.py. |
+| QA-06 / P2 / open | Experience CMS | Blueprint route inventory has no experience editor. Experience appears publicly. | Provide owner-approved editing workflow if experience CRUD is required. A new admin feature is outside the low-risk fixes. |
+| QA-07 / P2 / open | Cloudinary uploads and résumé replacement | Project and résumé code retains URL references without a consistent managed deletion lifecycle; PDF checks use the file signature. | Define replacement cleanup and structural PDF validation for owner review. app/media_storage.py and app/admin/routes.py. Production asset deletion has not been attempted. |
+| QA-08 / P2 / open | Operational migration | The standalone migrate_to_neon.py uses the application-configured destination and overlaps the guarded scripts utility. | Standardize on the explicit read-only-preview workflow and retire the alternate script only after confirming operational usage. No migration was applied to production. |
+
+| QA-09 / P1 / verified locally; live update pending | Declared deployment dependencies | Baseline pip-audit reported 80 advisory rows, 61 unique IDs across Flask, Pillow and python-dotenv. Applicability to each route was not confirmed. | Updated both manifests. The resolved dependency rescan reported no known vulnerabilities, and regression passed with fresh versions. See security audit. |
+| QA-10 / P3 / verified locally | Home, animated ticker | Production Lighthouse reported prohibited ARIA on the generic marquee container. | Give the named element a group role without changing visuals. Local Lighthouse passed that specific audit. |
+| QA-11 / P3 / open | Header, playground, project cards and footer | Lighthouse found controls whose names do not contain their visible wording. | Align accessible names with visible labels while retaining action context and test speech navigation. |
+| QA-12 / P2 / open | Production homepage load | Lighthouse mobile performance 59 and total blocking time 8,340 ms. Largest task was unattributed. | Profile repeated traces under stable conditions and attribute long tasks; the performance goal remains unmet. |
