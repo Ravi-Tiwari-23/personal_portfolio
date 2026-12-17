@@ -255,6 +255,18 @@
     else { inView = true; syncAutoplay(); }
   }
 
+  const revealItems = document.querySelectorAll('[data-v3-reveal]');
+  if (revealItems.length && 'IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        reveal.unobserve(entry.target);
+        if (!motionPaused()) entry.target.classList.add('v3-arrived');
+      }
+    }, { threshold: .15 });
+    revealItems.forEach(item => reveal.observe(item));
+  }
+
   // A small pointer response gives the lab depth without hijacking the cursor.
   lab?.addEventListener('pointermove', event => {
     if (reduced.matches || motionPaused() || !finePointer.matches) return;
@@ -267,8 +279,8 @@
   const grid = document.querySelector('.running-grid');
   document.addEventListener('pointermove', event => {
     if (!grid || motionPaused() || !finePointer.matches || document.hidden || pointerFrame) return;
-    const x = (event.clientX / innerWidth - .5) * 12;
-    const y = (event.clientY / innerHeight - .5) * 12;
+    const x = (event.clientX / innerWidth - .5) * 16;
+    const y = (event.clientY / innerHeight - .5) * 16;
     pointerFrame = requestAnimationFrame(() => {
       if (!motionPaused() && !document.hidden) {
         grid.style.setProperty('--ambient-x', `${x.toFixed(1)}px`);

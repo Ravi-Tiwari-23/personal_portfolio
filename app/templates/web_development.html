@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Website Development Services | {{ site.name }}{% endblock %}
+{% block og_title %}Website Development Services | {{ site.name }}{% endblock %}
+{% block description %}Discuss a custom website or web application with Ravi Kumar Tiwari, a software developer in Bengaluru. Explore responsive design, dashboards and backend integrations.{% endblock %}
+{% block extra_scripts %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org", "@type": "Service", "name": "Website Development Services",
+  "url": canonical_url, "serviceType": "Website and web application development",
+  "provider": {"@type": "Person", "name": site.name, "jobTitle": "Software Developer", "url": public_url("main.index")}
+}|tojson }}</script>
+{% endblock %}
+{% block content %}
+<section class="container website-offer website-landing">
+  <div class="website-offer-intro">
+    <div>
+      <h1>Website Development Services</h1>
+      <p>I’m Ravi, a software developer in Bengaluru. Tell me what your site needs to do. We can scope the design, mobile layout, integrations and deployment around that.</p>
+      <div class="website-actions"><a class="website-cta" href="{{ url_for('main.contact', service='web-apps') }}">Discuss my website</a><a href="{{ url_for('projects.index') }}">See all projects ↗</a></div>
+    </div>
+  </div>
+  {% include "_website_services.html" %}
+</section>
+<section class="container website-delivery">
+  <h2>How we’ll get started</h2>
+  <ol>
+    <li>Describe the problem, audience and features you have in mind.</li>
+    <li>We’ll discuss scope, integrations and what a first release should cover.</li>
+    <li>Once we agree on the work, we can plan implementation, review and handover.</li>
+  </ol>
+  <h2>Common questions</h2>
+  <details><summary>Can we improve a site I already have?</summary><p>Yes. Share the public URL and what isn’t working for you, such as mobile layouts or a confusing workflow.</p></details>
+  <details><summary>Do I need a design or a fixed budget?</summary><p>No. A short description is enough to start. You can ask for an estimate after we discuss the scope.</p></details>
+  <details><summary>Can you help with deployment?</summary><p>Include your current hosting setup if you have one. We can discuss domain setup, deployment and handover as part of the scope.</p></details>
+</section>
+{% endblock %}

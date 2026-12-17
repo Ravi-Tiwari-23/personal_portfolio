@@ -1,0 +1,22 @@
+<section class="container website-offer" id="website-development" aria-labelledby="website-offer-heading">
+  <div class="website-offer-intro">
+    <div>
+      <p class="website-kicker">WEBSITE DEVELOPMENT</p>
+      <h2 id="website-offer-heading">You have a business. Let’s give it a website.</h2>
+      <p>From your first landing page to a full-stack web application, I build websites that look good, work properly and make life easier.</p>
+      <div class="website-actions">
+        <a class="website-cta" href="{{ url_for('main.contact', service='web-apps') }}">Let’s build your website</a>
+        <a href="{{ url_for('main.web_development') }}">See website services <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <figure class="website-illustration">
+      <div class="website-window" aria-hidden="true">
+        <div class="website-window-bar"><span></span><span></span><span></span></div>
+        <div class="website-window-content"><i></i><i></i><i></i></div>
+      </div>
+      <figcaption>Responsive layout illustration</figcaption>
+    </figure>
+  </div>
+  {% include "_website_services.html" %}
+  <a class="website-catalogue" href="{{ url_for('projects.index') }}">See my work <span aria-hidden="true">↗</span></a>
+</section>

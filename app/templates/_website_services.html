@@ -1,0 +1,19 @@
+<div class="website-grid">
+  {% for key, title, description, icon in website_services %}
+  <a class="website-service" href="{{ url_for('main.contact', inquiry='website', service=key) }}" data-v3-reveal>
+    <span class="website-icon" aria-hidden="true">{{ icon }}</span>
+    <h3>{{ title }}</h3>
+    <p>{{ description }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% if website_proof %}
+<div class="website-proof">
+  <h3>See how I build</h3>
+  <ul>
+  {% for project, contribution in website_proof %}
+    <li><a href="{{ url_for('projects.detail', slug=project.slug) }}">{{ project.title }} <span aria-hidden="true">↗</span></a><small>{{ contribution }}</small></li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
