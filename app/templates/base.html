@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{% block description %}{{ site.seo_description }}{% endblock %}">
-  <meta name="theme-color" content="#0b0b0b">
-  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <meta name="theme-color" content="#F7F9FF">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}" defer></script>
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{% block og_title %}{{ site.site_title }}{% endblock %}">
@@ -19,28 +19,28 @@
   <link rel="preload" href="{{ url_for('static', filename='fonts/SpaceGrotesk.ttf') }}" as="font" type="font/ttf" crossorigin>
   {% block extra_styles %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/workbench.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-v5.css') }}">
+  <noscript><link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-v5-static.css') }}"></noscript>
   <title>{% block title %}{{ site.site_title }}{% endblock %}</title>
   <script src="{{ url_for('static', filename='js/notebook.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='js/playground.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/portfolio-v5.js') }}" defer></script>
   {% block extra_scripts %}{% endblock %}
 </head>
 <body class="galaxy-site notebook-site ravi-exe {% block body_class %}{% endblock %}">
-  {% include "_running_grid.html" %}
+  {# Circuit art is scoped to the homepage and its final CTA. #}
   <div class="reading-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
-    <a class="brand" href="{{ url_for('main.index') }}" aria-label="Ravi Kumar Tiwari, home"><span class="brand-terminal" aria-hidden="true">&gt;_</span> Ravi Tiwari<span class="brand-mark">.</span></a>
+    <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-terminal" aria-hidden="true">RT</span> Ravi Tiwari</a>
     <div class="header-actions">
       <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="{{ url_for('main.index') }}#projects">Work</a>
         <a href="{{ url_for('main.index') }}#services">Services</a>
-        {% if website_offer %}<a class="nav-website" href="{{ url_for('main.web_development') }}">Build a website</a>{% endif %}
-        <a href="{{ url_for('main.index') }}#projects">The work</a>
-        <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}">Certificates</a>
-        <a href="{{ url_for('main.index') }}#process">Process</a>
         <a href="{{ url_for('main.about') }}" {% if request.endpoint == 'main.about' %}aria-current="page"{% endif %}>About</a>
-        <a class="nav-contact" href="{{ url_for('main.contact') }}" {% if request.endpoint == 'main.contact' %}aria-current="page"{% endif %}>Let’s talk</a>
+        <a href="{{ url_for('main.contact') }}" {% if request.endpoint == 'main.contact' %}aria-current="page"{% endif %}>Contact</a>
       </nav>
+      <a class="v5-button v5-hire" href="{{ url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') }}">Hire my keyboard <span aria-hidden="true">↗</span></a>
       <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="true" data-theme-toggle>
         <span class="theme-icon theme-icon-sun" aria-hidden="true">◐</span>
         <span class="theme-icon theme-icon-moon" aria-hidden="true">◑</span>
@@ -55,7 +55,7 @@
       <a href="{{ url_for('main.index') }}">Home</a>
       <a href="{{ url_for('main.about') }}">About</a>
       <a href="{{ url_for('main.index') }}#services">Services</a>
-      {% if website_offer %}<a class="nav-website" href="{{ url_for('main.web_development') }}">Build a website</a>{% endif %}
+      <a class="nav-website" href="{{ url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') }}">Hire my keyboard</a>
       <a href="{{ url_for('projects.index') }}" {% if request.blueprint == 'projects' %}aria-current="page"{% endif %}>Projects</a>
       <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}">Certificates</a>
       <a href="{{ url_for('main.contact') }}">Contact</a>
@@ -75,7 +75,7 @@
     <div class="footer-grid">
       <div class="footer-lead">
         <p>Got an idea?<br>I’ve got an editor<br>and too many open tabs.</p>
-        <a href="mailto:{{ site.email }}" aria-label="Send Ravi Kumar Tiwari an email">Send me an email <span aria-hidden="true">↗</span></a>
+        <a href="mailto:{{ site.email }}">Send me an email <span aria-hidden="true">↗</span></a>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">
         <h2>Navigation</h2>
@@ -98,8 +98,8 @@
     <div class="footer-bottom">
       <p>© 2026 {{ site.name }}</p>
       <p>{{ site.footer_text }}</p>
-      <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause background animation" hidden><span data-motion-label>Background animation</span><span data-motion-icon aria-hidden="true">On</span></button>
-      <button class="back-to-top" type="button" aria-label="Back to the top of the page">Back to top <span aria-hidden="true">↑</span></button>
+      <button class="motion-toggle" type="button" data-motion-toggle data-motion-owner="v5" aria-pressed="true" hidden><span data-motion-label>Motion</span><span data-motion-icon aria-hidden="true">On</span></button>
+      <button class="back-to-top" type="button">Back to top <span aria-hidden="true">↑</span></button>
     </div>
   </footer>
 

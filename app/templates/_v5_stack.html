@@ -1,0 +1,20 @@
+<section class="v5-section v5-stack" id="skills" aria-labelledby="skills-heading">
+  <div class="container">
+    <header class="v5-heading" data-v5-reveal><h2 id="skills-heading">My stack<span>.</span></h2></header>
+    {% if stack.values()|select|list %}
+    <div class="v5-stack-grid">
+      {% for group, entries in stack.items() if entries %}
+      <article class="v5-stack-card" data-v5-reveal data-ambient>
+        <h3>{{ group }}</h3>
+        <ul>{% for skill in entries %}<li>
+          {% if skill.icon_filename %}<img src="{{ url_for('static', filename=skill.icon_filename) }}" alt="" loading="lazy" width="22" height="22">{% endif %}
+          <span>{{ skill.name }}</span>
+        </li>{% endfor %}</ul>
+        <details><summary>Tool details</summary><dl>{% for skill in entries %}<dt>{{ skill.name }}</dt><dd>{{ skill.description or 'Part of my development toolkit.' }}</dd>{% endfor %}</dl></details>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <details class="v5-stack-more"><summary>Explore all skills</summary>{% include "_skills.html" %}</details>
+  </div>
+</section>

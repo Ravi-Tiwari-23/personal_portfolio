@@ -114,9 +114,9 @@ def test_public_v2_is_progressive_and_resume_fallback_is_truthful(app, client):
         prepare_baseline()
         apply_v2_update(plan_v2_update())
     home = client.get("/").text
-    for text in ["Avgova Solutions", "PrintEze", "Bengaluru", "Explore my work", "Résumé available on request", "data-motion-toggle", 'aria-hidden="true"', 'class="running-grid"']:
+    for text in ["PrintEze", "See my work", "Résumé available on request", "data-motion-toggle", 'aria-hidden="true"', 'class="v5-circuit"']:
         assert text in home
-    order = ['id="home"', 'id="services"', 'id="projects"', 'id="about"', 'id="process"', 'aria-label="Project questions"', 'id="skills"', 'id="certificates"', 'id="contact"']
+    order = ['class="v5-hero"', 'id="services"', 'id="projects"', 'id="about"', 'id="skills"', 'id="process"', 'id="faq"', 'id="certificates"', 'id="contact"']
     assert [home.index(item) for item in order] == sorted(home.index(item) for item in order)
     assert 'https://fonts.googleapis.com' not in home
     assert 'js/hero-3d.js' not in home
@@ -147,9 +147,9 @@ def test_service_references_exclude_drafts_and_contact_errors_are_linked(app, cl
         prepare_baseline()
         Project.query.filter_by(slug="bookloom").one().published = False
         db.session.commit()
-    services = client.get("/").text.split('id="services"', 1)[1].split('id="projects"', 1)[0]
-    assert '/projects/bookloom' not in services
-    assert '/projects/printeze' in services
+    projects = client.get("/").text.split('id="projects"', 1)[1].split('id="about"', 1)[0]
+    assert '/projects/bookloom' not in projects
+    assert '/projects/printeze' in projects
     response = client.post('/contact?service=automation', data={'name':'', 'email':'bad', 'subject':'My own brief', 'message':'short'})
     assert 'role="alert"' in response.text
     assert 'aria-invalid="true"' in response.text

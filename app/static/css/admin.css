@@ -19,3 +19,4 @@
   .inquiry-details dl { grid-template-columns: 1fr; }
   .inquiry-details dd { margin-bottom: 8px; }
 }
+.inquiry-filters,.inquiry-followup{padding:20px;margin-block:16px}.inquiry-filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.inquiry-followup form{display:grid;gap:10px;max-width:620px;margin-top:12px}.inquiry-followup button{justify-self:start}
