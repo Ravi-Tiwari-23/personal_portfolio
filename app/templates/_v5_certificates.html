@@ -1,0 +1,32 @@
+<section class="certificates section-pad" id="certificates" data-cursor-theme="theme">
+  <div class="container">
+    <header class="certificate-intro">
+      <p class="section-number">CREDENTIALS</p>
+      <div><h2 class="chapter-heading">{{ 'Certificates & learning.' if certificates else 'Always learning.' }}</h2><p>{{ 'Credential details and supporting records.' if certificates else 'Credential showcase coming soon.' }}</p></div>
+    </header>
+    <details class="certificate-drawer"><summary>Show the certificates <span aria-hidden="true">+</span></summary><div class="certificate-grid">
+      {% for certificate in certificates %}
+      <article class="certificate-card{% if certificate.is_featured %} is-featured{% endif %}" data-reveal>
+        <div class="certificate-image image-frame">
+          {% if certificate.image_url %}
+            {% if certificate.safe_credential_url %}<a href="{{ certificate.safe_credential_url }}" target="_blank" rel="noopener noreferrer" aria-label="View credential for {{ certificate.title }}, opens in a new tab" data-cursor="VIEW ↗">{% endif %}
+            <img src="{{ responsive_image_url(certificate.image_url, 960) }}" srcset="{{ responsive_image_url(certificate.image_url, 480) }} 480w, {{ responsive_image_url(certificate.image_url, 800) }} 800w, {{ responsive_image_url(certificate.image_url, 1200) }} 1200w" sizes="(max-width: 700px) calc(100vw - 2rem), (max-width: 960px) calc(100vw - 4rem), 50vw" alt="{{ certificate.title }}" loading="lazy" width="1200" height="800" data-image-fallback>
+            <div class="certificate-image-fallback image-placeholder" data-image-placeholder aria-hidden="true"><span>{{ certificate.title[0] }}</span><small>{{ certificate.issuer }}</small></div>
+            {% if certificate.safe_credential_url %}</a>{% endif %}
+          {% else %}<div class="certificate-image-fallback"><span>{{ certificate.title[0] }}</span><small>{{ certificate.issuer }}</small></div>{% endif %}
+        </div>
+        <div class="certificate-copy">
+          <div class="certificate-meta"><span>{{ certificate.issuer }}</span>{% if certificate.is_featured %}<span>Featured</span>{% endif %}</div>
+          <h3>{{ certificate.title }}</h3>
+          <p class="certificate-date">Issued {{ certificate.issued_date.strftime('%B %Y') }}{% if certificate.expiry_date %} · Expires {{ certificate.expiry_date.strftime('%B %Y') }}{% endif %}</p>
+          {% if certificate.credential_id %}<p class="certificate-id">Credential ID: {{ certificate.credential_id }}</p>{% endif %}
+          {% if certificate.description %}<p class="certificate-description">{{ certificate.description }}</p>{% endif %}
+          {% if certificate.safe_credential_url %}<a class="certificate-link" href="{{ certificate.safe_credential_url }}" target="_blank" rel="noopener noreferrer" data-cursor="VIEW ↗">View credential <span aria-hidden="true">↗</span></a>{% endif %}
+        </div>
+      </article>
+      {% else %}
+      <div class="certificate-empty"><p>There are no published certificate records yet. Explore the projects for practical examples of my work.</p><a class="text-link" href="#projects">See the work</a></div>
+      {% endfor %}
+    </div></details>
+  </div>
+</section>

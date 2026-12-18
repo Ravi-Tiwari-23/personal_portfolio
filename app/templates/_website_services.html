@@ -1,15 +1,15 @@
-<div class="website-grid">
+<div class="v5-service-grid v5-landing-grid">
   {% for key, title, description, icon in website_services %}
-  <a class="website-service" href="{{ url_for('main.contact', inquiry='website', service=key) }}" data-v3-reveal>
-    <span class="website-icon" aria-hidden="true">{{ icon }}</span>
-    <h3>{{ title }}</h3>
-    <p>{{ description }}</p>
+  <a class="v5-service" href="{{ url_for('main.contact', inquiry='website', service=key) }}" data-ambient data-v5-reveal>
+    {% with key='business' if key == 'ecommerce' else key %}{% include "_v5_service_art.html" %}{% endwith %}
+    <div><h2>{{ title }}</h2><p>{{ description }}</p></div>
+    <span class="v5-service-arrow" aria-hidden="true">↗</span>
   </a>
   {% endfor %}
 </div>
 {% if website_proof %}
 <div class="website-proof">
-  <h3>See how I build</h3>
+  <h2>See how I build</h2>
   <ul>
   {% for project, contribution in website_proof %}
     <li><a href="{{ url_for('projects.detail', slug=project.slug) }}">{{ project.title }} <span aria-hidden="true">↗</span></a><small>{{ contribution }}</small></li>

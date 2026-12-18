@@ -1,0 +1,20 @@
+      <article class="studio-card project-panel" data-v5-category="{{ project.category }}" data-v5-reveal>
+        <div class="studio-card-body project-card-body">
+        {% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
+        <div class="project-visual studio-poster poster-{{ note.get('kind','build') }}">
+          <a class="project-visual-link" href="{{ project.destination_url or url_for('projects.detail', slug=project.slug) }}" {% if project.destination_url %}target="_blank" rel="noopener noreferrer"{% endif %} aria-label="Explore {{ project.title }}{% if project.destination_url %}, opens in a new tab{% endif %}"></a>
+          {% if media %}<img src="{{ responsive_image_url(media, 800) }}" srcset="{{ responsive_image_url(media, 400) }} 400w, {{ responsive_image_url(media, 800) }} 800w" sizes="(max-width: 640px) 80vw, 360px" width="800" height="450" alt="{{ project.images[0].alt_text if not project.thumbnail and project.images else project.title ~ ' project screenshot' }}" loading="lazy" decoding="async">{% else %}
+          <span class="studio-art" aria-hidden="true"><i></i><i></i><i></i></span>
+          <b aria-hidden="true">{{ project.title[:2]|upper }}</b><span class="studio-illustration-label">Illustrated cover</span>{% endif %}
+          <span class="poster-arrow" aria-hidden="true">↗</span>
+        </div>
+        <div class="studio-info">
+          <p class="studio-meta">{{ project.category }}{% if project.year %} · {{ project.year }}{% endif %}</p>
+          <h3><a href="{{ url_for('projects.detail', slug=project.slug) }}">{{ project.title }}</a></h3>
+          <p>{{ project.short_description }}</p>
+          {% if note.get('status') %}<p class="studio-status">{{ note.status }}</p>{% endif %}
+          {% if project.technologies %}<ul class="studio-stack" aria-label="Technologies">{% for technology in project.technologies[:3] %}<li>{{ technology.name }}</li>{% endfor %}</ul>{% endif %}
+          <div class="project-actions"><a class="project-action project-action-detail" href="{{ url_for('projects.detail', slug=project.slug) }}">Case study</a>{% include "_project_links.html" %}</div>
+        </div>
+        </div>
+      </article>

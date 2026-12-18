@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
-      "feature/portfolio-v3-client-acquisition": false
+      "feature/portfolio-v3-client-acquisition": false,
+      "codex/portfolio-v5-playful-developer": false
     }
   }
 }

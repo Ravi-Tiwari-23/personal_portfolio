@@ -18,14 +18,16 @@
       button.querySelector('[data-motion-icon]').textContent = paused ? 'Off' : 'On';
     });
   };
-  motionButtons.forEach(button => button.addEventListener('click', () => {
-    userPaused = !userPaused;
-    try { localStorage.setItem('portfolio-motion', userPaused ? 'paused' : 'running'); } catch { /* Storage is not essential. */ }
+  if (!document.querySelector('[data-motion-owner="v5"]')) {
+    motionButtons.forEach(button => button.addEventListener('click', () => {
+      userPaused = !userPaused;
+      try { localStorage.setItem('portfolio-motion', userPaused ? 'paused' : 'running'); } catch { /* Storage is not essential. */ }
+      syncMotion();
+    }));
+    reduced.addEventListener('change', syncMotion);
+    document.addEventListener('visibilitychange', syncMotion);
     syncMotion();
-  }));
-  reduced.addEventListener('change', syncMotion);
-  document.addEventListener('visibilitychange', syncMotion);
-  syncMotion();
+  }
   const shuffle = document.querySelector('[data-shuffle-pitch]');
   const pitch = document.querySelector('[data-pitch-line]');
   const pitches = ['My favorite exercise? Running migrations.', 'My code has trust issues. That’s why I test it.', 'I turn coffee into endpoints.'];

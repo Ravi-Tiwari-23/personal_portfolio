@@ -8,7 +8,7 @@
     <h1 data-reveal>Let’s build<br><span class="outline">something useful.</span></h1>
     <div class="contact-direct" data-reveal>
       <p>A rough idea works. A messy sketch works. “This thing is driving me nuts” also works.</p>
-      <a href="mailto:{{ site.email }}" aria-label="Send Ravi Kumar Tiwari an email">Send me an email ↗</a>
+      <a href="mailto:{{ site.email }}">Send me an email ↗</a>
       <small>{{ site.email }}</small>
       <div class="contact-socials">
         {% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener noreferrer" aria-label="Ravi Kumar Tiwari on GitHub, opens in a new tab" data-cursor="OPEN ↗">GitHub ↗</a>{% endif %}
@@ -19,13 +19,25 @@
     </div>
     <details class="brief-guide"><summary>Not sure what to write? <span aria-hidden="true">+</span></summary><ul><li>What are we building or fixing?</li><li>Who needs it, and what should it do?</li><li>Got a link or an existing app?</li><li>Any timeline or budget in mind?</li></ul><p>Bullet points count. This isn’t an essay competition.</p></details>
   </div>
-  <form class="contact-form" method="post" novalidate data-reveal>
+  <form class="contact-form" method="post" novalidate data-reveal{% if website_mode %} data-v5-wizard{% endif %}>
     {{ form.hidden_tag() }}
     <div class="project-brief-heading"><h2 class="hand-note">{{ "Website project" if website_mode else "What are we making?" }}</h2><p>{{ "Tell me what you need. A budget and timeline are optional." if website_mode else "A few lines now. The interesting questions later." }}</p>{% if inquiry_project %}<p class="inquiry-context">Inspired by <a href="{{ url_for('projects.detail', slug=inquiry_project.slug) }}">{{ inquiry_project.title }} ↗</a></p>{% endif %}</div>
     {% if website_offer %}<p class="contact-mode-link">{% if website_mode %}<a href="{{ url_for('main.contact', inquiry='general') }}">General contact instead</a>{% else %}<a href="{{ url_for('main.contact', inquiry='website') }}">Start a website inquiry</a>{% endif %}</p>{% endif %}
     {% if not website_mode %}<fieldset class="inquiry-types"><legend>What can I help with?</legend>{% for service in services %}<button type="button" data-inquiry-subject="{{ service.subject }}" aria-pressed="{{ 'true' if form.subject.data == service.subject else 'false' }}">{{ service.title }}</button>{% endfor %}</fieldset>{% endif %}
     {% if form.errors %}<div class="form-errors" role="alert" tabindex="-1"><h2>Check these fields</h2><ul>{% for field in fields %}{% for error in field.errors %}<li><a href="#{{ field.id }}">{{ field.label.text }}: {{ error }}</a></li>{% endfor %}{% endfor %}{% if form.csrf_token is defined %}{% for error in form.csrf_token.errors %}<li>{{ error }}</li>{% endfor %}{% endif %}</ul></div>{% endif %}
-    {% for field in fields %}<div class="field">{{ field.label }}{% if field.name == 'message' %}{{ field(rows=5, placeholder="What does your business do, who will use the site, and what should it do?" if website_mode else "What are you building or improving? Who will use it?", aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-error' if field.errors else 'inquiry-privacy') }}{% elif field.name in ['project_type', 'timeline'] %}{{ field(aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-error' if field.errors else '') }}{% elif field.name == 'budget' %}{{ field(placeholder='Need an estimate', aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-error' if field.errors else '') }}{% else %}{{ field(autocomplete='name' if field.name == 'name' else 'email' if field.name == 'email' else 'off', aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-error' if field.errors else '') }}{% endif %}{% if field.errors %}<small class="field-error" id="{{ field.id }}-error">{{ field.errors|join(' ') }}</small>{% endif %}</div>{% endfor %}
+    {% macro render_field(field) %}<div class="field">{{ field.label }}{% if field.name == 'message' %}{{ field(rows=5, placeholder="What does your business do, who will use the site, and what should it do?" if website_mode else "What are you building or improving? Who will use it?", aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-error' if field.errors else 'inquiry-privacy') }}{% elif field.name in ['project_type', 'timeline'] %}{{ field(aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-error' if field.errors else '') }}{% elif field.name == 'budget' %}{{ field(placeholder='Need an estimate', aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-error' if field.errors else '') }}{% else %}{{ field(autocomplete='name' if field.name == 'name' else 'email' if field.name == 'email' else 'off', aria_invalid='true' if field.errors else 'false', aria_describedby=field.id ~ '-error' if field.errors else '') }}{% endif %}{% if field.errors %}<small class="field-error" id="{{ field.id }}-error">{{ field.errors|join(' ') }}</small>{% endif %}</div>{% endmacro %}
+    {% if website_mode %}
+    <p class="v5-wizard-progress" aria-live="polite" hidden></p>
+    <fieldset data-v5-step><legend tabindex="-1">What are we building?</legend>{{ render_field(form.project_type) }}</fieldset>
+    <fieldset data-v5-step><legend tabindex="-1">Tell me about it.</legend>
+      {% for field in [form.business, form.existing_url, form.budget, form.timeline, form.message] %}{{ render_field(field) }}{% endfor %}
+    </fieldset>
+    <fieldset data-v5-step><legend tabindex="-1">How can I reach you?</legend>{{ render_field(form.name) }}{{ render_field(form.email) }}</fieldset>
+    <div class="v5-wizard-controls" hidden>
+      <button class="v5-button v5-outline" type="button" data-v5-back>Back</button>
+      <button class="v5-button" type="button" data-v5-continue>Continue →</button>
+    </div>
+    {% else %}{% for field in fields %}{{ render_field(field) }}{% endfor %}{% endif %}
     <p class="inquiry-privacy" id="inquiry-privacy">I use your details to respond to your inquiry. Please don’t send confidential documents here. You can <a href="mailto:{{ site.email }}">email me to request deletion</a>.</p>
     <button class="circle-link form-submit" type="submit"><span>{{ "Send project inquiry" if website_mode else "Send my idea" }}</span></button>
   </form>

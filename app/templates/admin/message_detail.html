@@ -16,5 +16,17 @@
 {% endif %}
 
 <section class="panel message-detail"><div class="sender"><span>{{ message.name[0]|upper }}</span><div><h2>{{ message.name }}</h2><a href="mailto:{{ message.email }}">{{ message.email }}</a></div></div><div class="message-body">{{ message.message|e|replace('\n', '<br>')|safe }}</div><div class="message-actions"><form method="post" action="{{ url_for('admin.message_toggle', message_id=message.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="admin-button">Mark as {{ 'unread' if message.is_read else 'read' }}</button></form><form method="post" action="{{ url_for('admin.message_delete', message_id=message.id) }}" data-confirm="Delete this message?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="admin-button danger">Delete</button></form></div></section>
+{% if message.project_type %}
+<section class="panel inquiry-followup">
+  <h2>Private follow-up</h2>
+  <form method="post" action="{{ url_for('admin.update_inquiry', message_id=message.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="inquiry-status">Inquiry status</label>
+    <select id="inquiry-status" name="status" required>{% for key, label in inquiry_statuses.items() %}<option value="{{ key }}"{% if key == message.inquiry_status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <label for="inquiry-notes">Private notes</label>
+    <textarea id="inquiry-notes" name="notes" maxlength="5000" rows="5">{{ message.followup_notes or '' }}</textarea>
+    <button class="admin-button primary" type="submit">Save follow-up</button>
+  </form>
+</section>
+{% endif %}
 {% endblock %}
-

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from flask import Response, abort, current_app, flash, redirect, render_template, request, send_from_directory, url_for
 from sqlalchemy import text
+from sqlalchemy.orm import selectinload
 from werkzeug.utils import escape, safe_join
 
 from app.extensions import db, limiter
@@ -11,7 +12,7 @@ from app import public_url
 from app.media_storage import cloud_resume_url
 from app.models import Certificate, ContactMessage, Experience, Project, SiteSetting, Technology, Skill
 from app.portfolio_content import SERVICES
-from app.website_services import PROJECT_ALIASES, PROJECT_TYPES, PROOF_PROJECTS, WEBSITE_SERVICES
+from app.website_services import PROJECT_ALIASES, PROJECT_TYPES, PROOF_PROJECTS, V5_SERVICES, WEBSITE_SERVICES
 from config import BASE_DIR
 
 from . import bp
@@ -20,14 +21,21 @@ from .forms import ContactForm, WebsiteInquiryForm
 
 @bp.get("/")
 def index():
-    projects = Project.query.filter_by(published=True, featured=True).order_by(Project.display_order, Project.created_at.desc()).limit(6).all()
-    experiences = Experience.query.order_by(Experience.display_order, Experience.id).all()
+    projects = (Project.query.filter_by(published=True, featured=True)
+                .options(selectinload(Project.technologies), selectinload(Project.images))
+                .order_by(Project.display_order, Project.created_at.desc(), Project.id).all())
     skills = Skill.query.filter_by(is_active=True).order_by(Skill.display_order, Skill.id).all()
     certificates = Certificate.query.filter_by(is_active=True).order_by(Certificate.display_order, Certificate.issued_date.desc(), Certificate.id).all()
-    offer = current_app.config["WEBSITE_OFFER_ENABLED"]
-    return render_template("index.html", projects=projects, experiences=experiences, skills=skills,
-                           certificates=certificates, website_services=WEBSITE_SERVICES,
-                           website_proof=website_proof() if offer else [])
+    stack_names = {
+        "Backend": {"python", "django", "flask", "fastapi", "django rest framework"},
+        "Frontend": {"react", "javascript", "html", "html5", "css", "css3", "tailwind css", "next.js"},
+        "Database": {"postgresql", "sql", "sqlite", "mysql", "mongodb"},
+        "Cloud": {"aws", "aws & deployment", "vercel", "docker", "cloudinary", "cloudflare", "github actions"},
+    }
+    stack = {group: [skill for skill in skills if skill.name.casefold() in names] for group, names in stack_names.items()}
+    return render_template("index.html", projects=projects, skills=skills, stack=stack,
+                           project_categories=sorted({project.category for project in projects}),
+                           certificates=certificates, v5_services=V5_SERVICES)
 
 
 def website_proof():
@@ -74,6 +82,8 @@ def contact():
             form.project_type.data = PROJECT_ALIASES.get(service_key, service_key if service_key in PROJECT_TYPES else "")
         elif service or inquiry_project:
             form.subject.data = subject
+        elif service_key in PROJECT_TYPES:
+            form.subject.data = f"I’d like to discuss {PROJECT_TYPES[service_key].lower()}."
     if form.validate_on_submit():
         if form.website.data:
             return redirect(url_for("main.contact"))
@@ -101,7 +111,7 @@ def contact():
                                           subject=subject[:200] if website_mode else form.subject.data.strip(),
                                           project_type=project_type, **details))
             db.session.commit()
-            flash("Thanks! Your inquiry has been received. I’ll review your requirements and get back to you."
+            flash("Message shipped. No bugs attached."
                   if website_mode else "Thanks — your message is in. I’ll get back to you soon.", "success")
         return redirect(url_for("main.contact", inquiry="website") if website_mode else url_for("main.contact"))
     fields = [form.name, form.email]

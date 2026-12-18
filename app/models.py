@@ -178,6 +178,8 @@ class ContactMessage(db.Model):
     existing_url = db.Column(db.String(500))
     budget = db.Column(db.String(80))
     timeline = db.Column(db.String(24))
+    inquiry_status = db.Column(db.String(24), nullable=False, server_default="new")
+    followup_notes = db.Column(db.Text)
     is_read = db.Column(db.Boolean, default=False, nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False, index=True)
 

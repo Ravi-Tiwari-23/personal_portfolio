@@ -9,7 +9,7 @@ from sqlalchemy import func
 from app.extensions import db
 from app.models import ContactMessage, Project, ProjectImage, SiteSetting, Technology
 from app.media_storage import delete_stored_image, store_image, store_resume
-from app.website_services import PROJECT_TYPES, TIMELINES
+from app.website_services import INQUIRY_STATUSES, PROJECT_TYPES, TIMELINES
 
 from . import bp
 from .forms import ProjectForm, ResumeForm, SettingsForm
@@ -136,8 +136,16 @@ def project_toggle(project_id):
 @bp.get("/messages")
 @login_required
 def messages():
-    items = ContactMessage.query.order_by(ContactMessage.created_at.desc()).all()
-    return render_template("admin/messages.html", messages=items)
+    service = request.args.get("service", "")
+    status = request.args.get("status", "")
+    query = ContactMessage.query
+    if service in PROJECT_TYPES:
+        query = query.filter_by(project_type=service)
+    if status in INQUIRY_STATUSES:
+        query = query.filter(ContactMessage.project_type.is_not(None), ContactMessage.inquiry_status == status)
+    items = query.order_by(ContactMessage.created_at.desc()).all()
+    return render_template("admin/messages.html", messages=items, project_types=PROJECT_TYPES,
+                           inquiry_statuses=INQUIRY_STATUSES, selected_service=service, selected_status=status)
 
 
 @bp.get("/messages/<int:message_id>")
@@ -148,8 +156,26 @@ def message_detail(message_id):
         message.is_read = True
         db.session.commit()
     return render_template("admin/message_detail.html", message=message,
+                           inquiry_statuses=INQUIRY_STATUSES,
                            project_type_label=PROJECT_TYPES.get(message.project_type),
                            timeline_label=TIMELINES.get(message.timeline))
+
+
+@bp.post("/messages/<int:message_id>/follow-up")
+@login_required
+def update_inquiry(message_id):
+    message = db.get_or_404(ContactMessage, message_id)
+    if not message.project_type:
+        abort(404)
+    status = request.form.get("status", "")
+    notes = request.form.get("notes", "").strip()
+    if status not in INQUIRY_STATUSES or len(notes) > 5000:
+        abort(400)
+    message.inquiry_status = status
+    message.followup_notes = notes or None
+    db.session.commit()
+    flash("Inquiry follow-up saved.", "success")
+    return redirect(url_for("admin.message_detail", message_id=message_id))
 
 
 @bp.post("/messages/<int:message_id>/toggle")

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}About — {{ site.name }}{% endblock %}
 {% block description %}About {{ site.name }}, {{ site.professional_title }}.{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static', filename='js/playground.js') }}" defer></script>{% endblock %}
 {% block content %}
 <section class="page-hero container" data-cursor-theme="theme">
   <p class="eyebrow" data-reveal>ABOUT RAVI</p>
@@ -36,4 +37,8 @@
     </div>
   </div>
 </section>
+<details class="container v5-about-lab">
+  <summary>Developer playground</summary>
+  {% include "_developer_lab.html" %}
+</details>
 {% endblock %}
