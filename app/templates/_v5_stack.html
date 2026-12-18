@@ -1,20 +1,52 @@
 <section class="v5-section v5-stack" id="skills" aria-labelledby="skills-heading">
   <div class="container">
-    <header class="v5-heading" data-v5-reveal><h2 id="skills-heading">My stack<span>.</span></h2></header>
-    {% if stack.values()|select|list %}
-    <div class="v5-stack-grid">
-      {% for group, entries in stack.items() if entries %}
-      <article class="v5-stack-card" data-v5-reveal data-ambient>
-        <h3>{{ group }}</h3>
-        <ul>{% for skill in entries %}<li>
-          {% if skill.icon_filename %}<img src="{{ url_for('static', filename=skill.icon_filename) }}" alt="" loading="lazy" width="22" height="22">{% endif %}
-          <span>{{ skill.name }}</span>
-        </li>{% endfor %}</ul>
-        <details><summary>Tool details</summary><dl>{% for skill in entries %}<dt>{{ skill.name }}</dt><dd>{{ skill.description or 'Part of my development toolkit.' }}</dd>{% endfor %}</dl></details>
+    <header class="v5-heading v5-stack-heading" data-v5-reveal>
+      <div><h2 id="skills-heading">My stack<span>.</span></h2><p>Tools I use to build, debug and ship.</p></div>
+      {% if stack %}<p class="v5-stack-count">{{ stack_count }} tools across {{ stack|length }} categories</p>{% endif %}
+    </header>
+    {% if stack %}
+    <div class="v5-stack-filters" role="group" aria-label="Filter tools by category" hidden>
+      <button type="button" data-stack-filter="all" aria-pressed="true" aria-controls="stack-categories">All tools</button>
+      {% for key, title, _, _, _ in stack %}
+      <button type="button" data-stack-filter="{{ key }}" aria-pressed="false" aria-controls="stack-categories">{{ title }}</button>
+      {% endfor %}
+    </div>
+    <p class="sr-only" data-stack-results role="status"></p>
+    <div class="v5-stack-grid" id="stack-categories">
+      {% for key, title, description, mark, entries in stack %}
+      <article class="v5-stack-card" data-stack-category="{{ key }}" data-v5-reveal>
+        <div class="v5-stack-card-top">
+          <span class="v5-stack-symbol" aria-hidden="true">{{ mark }}</span>
+          <span class="v5-stack-category-count">{{ entries|length }} {{ 'tool' if entries|length == 1 else 'tools' }}</span>
+        </div>
+        <h3>{{ title }}</h3>
+        <p>{{ description }}</p>
+        <ul class="v5-stack-tools" aria-label="{{ title }} tools">
+          {% for tool in entries %}
+          <li>
+            {% if tool.icon_filename %}<img src="{{ url_for('static', filename=tool.icon_filename) }}" alt="" loading="lazy" decoding="async" width="16" height="16">{% endif %}
+            {{ tool.name }}
+          </li>
+          {% endfor %}
+        </ul>
+        {% set examples = entries|selectattr('project_slug')|list + entries|rejectattr('project_slug')|selectattr('on_this_site')|list %}
+        {% if examples %}
+        <details class="v5-stack-examples">
+          <summary>Where I used these <span aria-hidden="true">+</span></summary>
+          <dl>
+            {% for tool in examples %}
+            <div>
+              <dt>{{ tool.name }}</dt>
+              <dd>{% if tool.project_slug %}<a href="{{ url_for('projects.detail', slug=tool.project_slug) }}">{{ tool.project_title }} <span aria-hidden="true">↗</span></a>{% else %}This portfolio{% endif %}</dd>
+            </div>
+            {% endfor %}
+          </dl>
+        </details>
+        {% endif %}
       </article>
       {% endfor %}
     </div>
     {% endif %}
-    <details class="v5-stack-more"><summary>Explore all skills</summary>{% include "_skills.html" %}</details>
+    <details class="v5-stack-more"><summary>Skills and background notes</summary>{% include "_skills.html" %}</details>
   </div>
 </section>

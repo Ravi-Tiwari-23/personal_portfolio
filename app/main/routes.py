@@ -12,6 +12,7 @@ from app import public_url
 from app.media_storage import cloud_resume_url
 from app.models import Certificate, ContactMessage, Experience, Project, SiteSetting, Technology, Skill
 from app.portfolio_content import SERVICES
+from app.portfolio_stack import portfolio_stack
 from app.website_services import PROJECT_ALIASES, PROJECT_TYPES, PROOF_PROJECTS, V5_SERVICES, WEBSITE_SERVICES
 from config import BASE_DIR
 
@@ -24,16 +25,11 @@ def index():
     projects = (Project.query.filter_by(published=True, featured=True)
                 .options(selectinload(Project.technologies), selectinload(Project.images))
                 .order_by(Project.display_order, Project.created_at.desc(), Project.id).all())
-    skills = Skill.query.filter_by(is_active=True).order_by(Skill.display_order, Skill.id).all()
+    skills = Skill.query.order_by(Skill.display_order, Skill.id).all()
     certificates = Certificate.query.filter_by(is_active=True).order_by(Certificate.display_order, Certificate.issued_date.desc(), Certificate.id).all()
-    stack_names = {
-        "Backend": {"python", "django", "flask", "fastapi", "django rest framework"},
-        "Frontend": {"react", "javascript", "html", "html5", "css", "css3", "tailwind css", "next.js"},
-        "Database": {"postgresql", "sql", "sqlite", "mysql", "mongodb"},
-        "Cloud": {"aws", "aws & deployment", "vercel", "docker", "cloudinary", "cloudflare", "github actions"},
-    }
-    stack = {group: [skill for skill in skills if skill.name.casefold() in names] for group, names in stack_names.items()}
-    return render_template("index.html", projects=projects, skills=skills, stack=stack,
+    stack = portfolio_stack(skills)
+    return render_template("index.html", projects=projects, skills=[skill for skill in skills if skill.is_active],
+                           stack=stack, stack_count=sum(len(entries) for *_, entries in stack),
                            project_categories=sorted({project.category for project in projects}),
                            certificates=certificates, v5_services=V5_SERVICES)
 

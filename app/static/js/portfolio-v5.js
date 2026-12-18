@@ -210,6 +210,30 @@
     }));
   }
 
+  const stackFilters = document.querySelector('.v5-stack-filters');
+  if (stackFilters) {
+    const buttons = [...stackFilters.querySelectorAll('[data-stack-filter]')];
+    const cards = [...document.querySelectorAll('[data-stack-category]')];
+    const status = document.querySelector('[data-stack-results]');
+    stackFilters.hidden = false;
+    stackFilters.addEventListener('click', event => {
+      const button = event.target.closest('[data-stack-filter]');
+      if (!button || button.getAttribute('aria-pressed') === 'true') return;
+      const category = button.dataset.stackFilter;
+      let shown = 0;
+      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      cards.forEach(card => {
+        card.hidden = category !== 'all' && card.dataset.stackCategory !== category;
+        if (card.hidden) return;
+        shown += 1;
+        if (canAnimate()) card.animate([{ opacity: .45 }, { opacity: 1 }], 230);
+      });
+      status.textContent = category === 'all'
+        ? `Showing all ${shown} stack categories.`
+        : `Showing ${button.textContent.trim()}.`;
+    });
+  }
+
   const form = document.querySelector('[data-v5-wizard]');
   if (form) {
     const steps = [...form.querySelectorAll('[data-v5-step]')];
