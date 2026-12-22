@@ -13,6 +13,7 @@ WEBSITE_SERVICES = (
 V5_SERVICES = (
     ("business", "Business websites", "First impressions matter.", "business"),
     ("portfolio", "Portfolios", "Show your best work.", "portfolio"),
+    ("ecommerce", "E-commerce", "Make checkout the easy part.", "ecommerce"),
     ("redesign", "Redesigns", "Goodbye, 2012.", "redesign"),
     ("custom_web_app", "Web apps", "Ship it.", "custom_web_app"),
     ("api_automation", "APIs & automation", "Less copy-paste.", "api_automation"),

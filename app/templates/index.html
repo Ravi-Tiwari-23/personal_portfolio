@@ -9,41 +9,16 @@
     <div class="v5-intro">
       <p class="v5-label">Ravi Kumar Tiwari · Software Developer</p>
       <h1><span>I build websites.</span><span>Not headaches<span class="v5-period">.</span></span></h1>
-      <p class="v5-lead">Full-stack apps, websites &amp; backend systems.</p>
-      <div class="v5-actions"><a class="v5-button" data-magnetic href="{{ inquiry }}">Build my website <span aria-hidden="true">↗</span></a><a class="v5-button v5-outline" href="#projects">See my work <span aria-hidden="true">↓</span></a></div>
+      <p class="v5-lead">Full-stack applications, digital experiences &amp; backend systems.</p>
+      <div class="v5-actions"><a class="v5-button" data-magnetic href="{{ inquiry }}">Build my website <span aria-hidden="true">↗</span></a><a class="v5-button v5-outline" href="#projects">Explore my work <span aria-hidden="true">↓</span></a></div>
       <p class="v5-caption"><span class="v5-joke-node" aria-hidden="true"></span> <span data-v5-joke>Bugs fear me. Mostly.</span></p>
     </div>
-    {% if projects %}
-    <div class="v5-carousel" data-v5-carousel role="region" aria-roledescription="carousel" aria-label="Featured projects">
-      <div class="v5-deck">
-        {% for project in projects %}
-        <article class="v5-slide" data-v5-slide data-state="{{ 'active' if loop.first else 'hidden' }}">
-          <div class="v5-slide-image">
-            {% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
-            {% if media %}
-            <img src="{{ responsive_image_url(media, 800) }}" srcset="{{ responsive_image_url(media, 400) }} 400w, {{ responsive_image_url(media, 800) }} 800w" sizes="(max-width: 850px) 86vw, 480px" decoding="async" loading="{{ 'eager' if loop.first else 'lazy' }}" alt="{{ project.images[0].alt_text if not project.thumbnail and project.images else project.title ~ ' project screenshot' }}" width="800" height="450">
-            {% else %}{% include "_project_cover.html" %}{% endif %}
-          </div>
-          <div class="v5-slide-copy">
-            <div><p>{{ project.category }}</p><h2>{{ project.title }}</h2><p>{{ 'Printing, minus the chaos.' if project.slug == 'printeze' else project.short_description }}</p></div>
-            <a href="{{ url_for('projects.detail', slug=project.slug) }}" aria-label="{{ project.title }} case study">Case study <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-      {% if projects|length > 1 %}
-      <div class="v5-carousel-controls" hidden>
-        <button type="button" data-v5-prev aria-label="Previous featured project">←</button>
-        <div class="v5-dots" role="group" aria-label="Choose a featured project">{% for project in projects %}<button type="button" data-v5-dot="{{ loop.index0 }}" aria-label="{{ project.title }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% endfor %}</div>
-        <button type="button" data-v5-next aria-label="Next featured project">→</button>
-        <button type="button" data-v5-rotation aria-label="Pause slideshow" aria-pressed="false">Ⅱ</button>
-      </div>
-      <p class="sr-only" data-v5-announcement aria-live="polite"></p>
-      {% endif %}
+    <div class="cinema-hero-object" data-core-anchor aria-hidden="true">
+      <span class="cinema-orbit-mark"></span>
+      <span class="cinema-mobile-core"></span>
+      <span class="cinema-mobile-trace" data-ambient><i></i></span>
+      <span class="cinema-mobile-trace cinema-mobile-trace-return" data-ambient><i></i></span>
     </div>
-    {% else %}
-    <div class="v5-empty-hero">{% include "_v5_character.html" %}<a class="v5-button v5-outline" href="{{ url_for('projects.index') }}">View projects ↗</a></div>
-    {% endif %}
   </div>
 </section>
 {% if website_offer %}<div id="website-development" class="v5-service-link container"><a href="{{ url_for('main.web_development') }}">Website development details ↗</a></div>{% endif %}
@@ -62,6 +37,7 @@
 <section class="v5-section v5-work" id="projects">
   <div class="container">
     <header class="v5-heading v5-heading-split" data-v5-reveal><h2>Proof, not promises<span>.</span></h2><a href="{{ url_for('projects.index') }}">View all projects <span aria-hidden="true">↗</span></a></header>
+    {% include "_cinematic_showcase.html" %}
     {% if project_categories|length > 1 %}
     <div class="v5-filters" role="group" aria-label="Filter selected projects" hidden>
       <button data-v5-filter="" aria-pressed="true">All</button>

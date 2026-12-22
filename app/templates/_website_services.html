@@ -1,7 +1,7 @@
 <div class="v5-service-grid v5-landing-grid">
   {% for key, title, description, icon in website_services %}
   <a class="v5-service" href="{{ url_for('main.contact', inquiry='website', service=key) }}" data-ambient data-v5-reveal>
-    {% with key='business' if key == 'ecommerce' else key %}{% include "_v5_service_art.html" %}{% endwith %}
+    {% include "_v5_service_art.html" %}
     <div><h2>{{ title }}</h2><p>{{ description }}</p></div>
     <span class="v5-service-arrow" aria-hidden="true">↗</span>
   </a>

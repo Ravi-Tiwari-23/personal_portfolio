@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark" data-motion-profile="off">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{% block description %}{{ site.seo_description }}{% endblock %}">
-  <meta name="theme-color" content="#F7F9FF">
+  <meta name="theme-color" content="#101019">
   <script src="{{ url_for('static', filename='js/theme-init.js') }}" defer></script>
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
   <meta property="og:type" content="website">
@@ -16,10 +16,11 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <link rel="canonical" href="{{ canonical_url }}">
-  <link rel="preload" href="{{ url_for('static', filename='fonts/SpaceGrotesk.ttf') }}" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/SpaceGrotesk.woff2') }}" as="font" type="font/woff2" crossorigin>
   {% block extra_styles %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/workbench.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-v5.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cinematic.css') }}">
   <noscript><link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-v5-static.css') }}"></noscript>
   <title>{% block title %}{{ site.site_title }}{% endblock %}</title>
   <script src="{{ url_for('static', filename='js/notebook.js') }}" defer></script>
@@ -27,7 +28,7 @@
   {% block extra_scripts %}{% endblock %}
 </head>
 <body class="galaxy-site notebook-site ravi-exe {% block body_class %}{% endblock %}">
-  {# Circuit art is scoped to the homepage and its final CTA. #}
+  <div class="cinema-backdrop" aria-hidden="true"><canvas data-cinema-scene data-renderer="{{ url_for('static', filename='js/cinematic-scene.js') }}"></canvas></div>
   <div class="reading-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
@@ -41,10 +42,18 @@
         <a href="{{ url_for('main.contact') }}" {% if request.endpoint == 'main.contact' %}aria-current="page"{% endif %}>Contact</a>
       </nav>
       <a class="v5-button v5-hire" href="{{ url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') }}">Hire my keyboard <span aria-hidden="true">↗</span></a>
-      <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="true" data-theme-toggle>
+      <label class="cinema-motion" data-motion-toggle data-motion-owner="v5" hidden>
+        <span class="sr-only">Motion mode</span>
+        <select data-motion-mode>
+          <option value="full">Full Motion</option>
+          <option value="reduced">Reduced Motion</option>
+          <option value="off">Motion Off</option>
+        </select>
+      </label>
+      <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" data-theme-toggle>
         <span class="theme-icon theme-icon-sun" aria-hidden="true">◐</span>
         <span class="theme-icon theme-icon-moon" aria-hidden="true">◑</span>
-        <span class="sr-only" data-theme-label>Light mode active</span>
+        <span class="sr-only" data-theme-label>Dark mode active</span>
       </button>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu"><span>Menu</span><i></i></button>
     </div>
@@ -98,7 +107,6 @@
     <div class="footer-bottom">
       <p>© 2026 {{ site.name }}</p>
       <p>{{ site.footer_text }}</p>
-      <button class="motion-toggle" type="button" data-motion-toggle data-motion-owner="v5" aria-pressed="true" hidden><span data-motion-label>Motion</span><span data-motion-icon aria-hidden="true">On</span></button>
       <button class="back-to-top" type="button">Back to top <span aria-hidden="true">↑</span></button>
     </div>
   </footer>

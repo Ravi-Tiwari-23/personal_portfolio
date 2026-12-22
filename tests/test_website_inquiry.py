@@ -28,7 +28,7 @@ def test_offer_page_and_server_side_prefill(app, client):
     app.config.update(WEBSITE_OFFER_ENABLED=True, CANONICAL_ORIGIN="https://ravi.printeze.in")
     home = client.get("/").text
     assert home.index('id="website-development"') < home.index('id="services"')
-    assert "See my work" in home and "Build my website" in home
+    assert "Explore my work" in home and "Build my website" in home
     landing = client.get("/services/web-development")
     assert landing.status_code == 200
     assert 'rel="canonical" href="https://ravi.printeze.in/services/web-development"' in landing.text

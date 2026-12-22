@@ -1,0 +1,29 @@
+    {% if projects %}
+    <div class="v5-carousel" data-v5-carousel role="region" aria-roledescription="carousel" aria-label="Featured projects">
+      <div class="v5-deck">
+        {% for project in projects %}
+        <article class="v5-slide" data-v5-slide data-project-tone="{{ loop.index0 % 6 }}" data-state="{{ 'active' if loop.first else 'hidden' }}">
+          <div class="v5-slide-image">
+            {% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
+            {% if media %}
+            <img src="{{ responsive_image_url(media, 800) }}" srcset="{{ responsive_image_url(media, 400) }} 400w, {{ responsive_image_url(media, 800) }} 800w" sizes="(max-width: 850px) 86vw, 480px" decoding="async" loading="{{ 'eager' if loop.first else 'lazy' }}" alt="{{ project.images[0].alt_text if not project.thumbnail and project.images else project.title ~ ' project screenshot' }}" width="800" height="450">
+            {% else %}{% include "_project_cover.html" %}{% endif %}
+          </div>
+          <div class="v5-slide-copy">
+            <div><p>{{ project.category }}</p><h3 data-slide-title>{{ project.title }}</h3><p>{{ 'Printing, minus the chaos.' if project.slug == 'printeze' else project.short_description }}</p></div>
+            <a href="{{ url_for('projects.detail', slug=project.slug) }}" aria-label="Case study for {{ project.title }}">Case study <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% if projects|length > 1 %}
+      <div class="v5-carousel-controls" hidden>
+        <button type="button" data-v5-prev aria-label="Previous featured project">←</button>
+        <div class="v5-dots" role="group" aria-label="Choose a featured project">{% for project in projects %}<button type="button" data-v5-dot="{{ loop.index0 }}" aria-label="{{ project.title }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% endfor %}</div>
+        <button type="button" data-v5-next aria-label="Next featured project">→</button>
+        <button type="button" data-v5-rotation aria-label="Pause slideshow" aria-pressed="false">Ⅱ</button>
+      </div>
+      <p class="sr-only" data-v5-announcement aria-live="polite"></p>
+      {% endif %}
+    </div>
+    {% endif %}

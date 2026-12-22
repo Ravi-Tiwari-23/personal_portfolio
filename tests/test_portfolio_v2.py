@@ -114,7 +114,7 @@ def test_public_v2_is_progressive_and_resume_fallback_is_truthful(app, client):
         prepare_baseline()
         apply_v2_update(plan_v2_update())
     home = client.get("/").text
-    for text in ["PrintEze", "See my work", "Résumé available on request", "data-motion-toggle", 'aria-hidden="true"', 'class="v5-circuit"']:
+    for text in ["PrintEze", "Explore my work", "Résumé available on request", "data-motion-toggle", 'aria-hidden="true"', 'class="v5-circuit"']:
         assert text in home
     order = ['class="v5-hero"', 'id="services"', 'id="projects"', 'id="about"', 'id="skills"', 'id="process"', 'id="faq"', 'id="certificates"', 'id="contact"']
     assert [home.index(item) for item in order] == sorted(home.index(item) for item in order)
