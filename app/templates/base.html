@@ -33,14 +33,16 @@
   <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
-    <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-terminal" aria-hidden="true">RT</span> Ravi Tiwari</a>
+    <a class="brand" href="{{ url_for('main.index') }}" aria-label="Ravi Tiwari"><span class="brand-terminal" aria-hidden="true">RT</span><span class="brand-name">Ravi Tiwari</span></a>
     <div class="header-actions">
       <nav class="desktop-nav" aria-label="Primary navigation">
         <a href="{{ url_for('main.index') }}#projects">Work</a>
         <a href="{{ url_for('main.index') }}#services">Services</a>
         <a href="{{ url_for('main.about') }}" {% if request.endpoint == 'main.about' %}aria-current="page"{% endif %}>About</a>
+        <a class="resume-nav-link" href="{{ url_for('main.resume') }}"{% if request.endpoint == 'main.resume' %} aria-current="page"{% endif %}>Résumé</a>
         <a href="{{ url_for('main.contact') }}" {% if request.endpoint == 'main.contact' %}aria-current="page"{% endif %}>Contact</a>
       </nav>
+      <a class="resume-quick-link" href="{{ url_for('main.resume') }}"{% if request.endpoint == 'main.resume' %} aria-current="page"{% endif %}>Résumé</a>
       <a class="v5-button v5-hire" href="{{ url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') }}">Hire my keyboard <span aria-hidden="true">↗</span></a>
       <label class="cinema-motion" data-motion-toggle data-motion-owner="v5" hidden>
         <span class="sr-only">Motion mode</span>
@@ -68,7 +70,7 @@
       <a href="{{ url_for('projects.index') }}" {% if request.blueprint == 'projects' %}aria-current="page"{% endif %}>Projects</a>
       <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}">Certificates</a>
       <a href="{{ url_for('main.contact') }}">Contact</a>
-      <a href="{{ url_for('main.resume_download') }}">{{ resume_label }}</a>
+      <a href="{{ url_for('main.resume') }}"{% if request.endpoint == 'main.resume' %} aria-current="page"{% endif %}>Résumé</a>
     </nav>
     <p>{{ site.email }} · {{ site.location }}</p>
   </div>
@@ -93,6 +95,7 @@
         <a href="{{ url_for('main.about') }}">About</a>
         <a href="{{ url_for('main.index') }}#skills">Skills</a>
         <a href="{{ url_for('projects.index') }}">Projects</a>
+        <a href="{{ url_for('main.resume') }}">Résumé</a>
         <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}">Certificates</a>
         <a href="{{ url_for('main.contact') }}">Contact</a>
       </nav>
@@ -101,7 +104,6 @@
         <a href="mailto:{{ site.email }}" aria-label="Email Ravi Kumar Tiwari">Email <span aria-hidden="true">↗</span></a>
         {% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener noreferrer" aria-label="Ravi Kumar Tiwari on GitHub, opens in a new tab" data-cursor="OPEN ↗">GitHub <span aria-hidden="true">↗</span></a>{% endif %}
         {% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="Ravi Kumar Tiwari on LinkedIn, opens in a new tab" data-cursor="OPEN ↗">LinkedIn <span aria-hidden="true">↗</span></a>{% endif %}
-        <a href="{{ url_for('main.resume_download') }}">{{ resume_label }}</a>
       </nav>
     </div>
     <div class="footer-bottom">

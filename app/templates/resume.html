@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Résumé | {{ site.name }}{% endblock %}
+{% block description %}View or download the résumé of {{ site.name }}, software developer.{% endblock %}
+{% block og_title %}Résumé | {{ site.name }}{% endblock %}
+{% block content %}
+<section class="resume-page container" aria-labelledby="resume-title">
+  <header class="resume-intro">
+    <div>
+      <p class="v5-label">Résumé</p>
+      <h1 id="resume-title">{{ site.name }}</h1>
+      <p class="resume-role">Full-stack software developer</p>
+    </div>
+    {% if resume_source %}
+    <div class="resume-actions">
+      <a class="v5-button" href="{{ url_for('main.resume_download') }}">Download PDF <span aria-hidden="true">↓</span></a>
+      <a class="v5-button v5-outline" href="{{ url_for('main.resume_pdf') }}" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></a>
+    </div>
+    {% endif %}
+  </header>
+  {% if bundled_resume %}
+  <figure class="resume-document">
+    <img src="{{ url_for('static', filename='resume/resume-v3-760.webp') }}"
+         srcset="{{ url_for('static', filename='resume/resume-v3-760.webp') }} 760w, {{ url_for('static', filename='resume/resume-v3-1500.webp') }} 1500w"
+         sizes="(max-width: 600px) calc(100vw - 32px), (max-width: 880px) calc(100vw - 48px), 790px"
+         width="760" height="1074" decoding="async"
+         alt="Résumé for {{ site.name }}. Open the PDF for selectable text and links.">
+  </figure>
+  {% elif resume_source and resume_source is not string %}
+  <iframe class="resume-pdf" src="{{ url_for('main.resume_pdf') }}" title="Résumé PDF for {{ site.name }}"></iframe>
+  {% elif resume_source %}
+  <p class="resume-note">Open the PDF to read the full résumé.</p>
+  {% else %}
+  <p class="resume-note">The résumé is available on request. <a href="{{ url_for('main.contact') }}">Get in touch <span aria-hidden="true">↗</span></a></p>
+  {% endif %}
+</section>
+{% endblock %}

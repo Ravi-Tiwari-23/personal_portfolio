@@ -109,37 +109,51 @@ def test_snapshot_refuses_nonlocal_database(app, monkeypatch):
             snapshot_local_content()
 
 
-def test_public_v2_is_progressive_and_resume_fallback_is_truthful(app, client):
+def test_public_v2_is_progressive(app, client):
     with app.app_context():
         prepare_baseline()
         apply_v2_update(plan_v2_update())
     home = client.get("/").text
-    for text in ["PrintEze", "Explore my work", "Résumé available on request", "data-motion-toggle", 'aria-hidden="true"', 'class="v5-circuit"']:
+    for text in ["PrintEze", "Explore my work", 'href="/resume"', "data-motion-toggle", 'aria-hidden="true"', 'class="v5-circuit"']:
         assert text in home
     order = ['class="v5-hero"', 'id="services"', 'id="projects"', 'id="about"', 'id="skills"', 'id="process"', 'id="faq"', 'id="certificates"', 'id="contact"']
     assert [home.index(item) for item in order] == sorted(home.index(item) for item in order)
     assert 'https://fonts.googleapis.com' not in home
     assert 'js/hero-3d.js' not in home
-    assert 'Download résumé' not in home
     assert "tel:" not in home and "7.27" not in home and "7.23" not in home
     assert not any(mark in home for mark in "✳✦✧★☆")
     about = client.get("/about").text
     for text in ["October 2026", "August 2026", "2027 (expected)", "Cloud Foundations", "Top 10 Team"]:
         assert text in about
-    response = client.get("/resume/download")
-    assert response.status_code == 302 and response.location.endswith("/contact")
-    # A configured name alone cannot falsely advertise a missing file.
+
+
+def test_public_resume_uses_bundled_pdf_and_preview_until_replaced(app, client):
+    page = client.get("/resume").text
+    assert 'href="/resume/download"' in page
+    assert 'href="/resume/pdf"' in page
+    assert "resume-v3-760.webp" in page
+    assert "<loc>http://localhost/resume</loc>" in client.get("/sitemap.xml").text
+    download = client.get("/resume/download")
+    assert download.mimetype == "application/pdf"
+    assert download.headers["Content-Disposition"].startswith("attachment;")
+    assert "Ravi_Kumar_Tiwari_Resume_V3.pdf" in download.headers["Content-Disposition"]
+    original = (Path(app.static_folder) / "resume" / "Ravi_Kumar_Tiwari_Resume_V3.pdf").read_bytes()
+    assert download.data == original
+    inline = client.get("/resume/pdf")
+    assert inline.headers["Content-Disposition"].startswith("inline;")
+    assert inline.data == original
     with app.app_context():
         SiteSetting.set("resume_path", "missing.pdf")
         db.session.commit()
-    assert 'Download résumé' not in client.get("/").text
+    assert client.get("/resume/download").data == original
     path = Path(app.config['RESUME_FOLDER']) / 'approved.pdf'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(b'%PDF-1.4 test')
     with app.app_context():
         SiteSetting.set("resume_path", "approved.pdf")
         db.session.commit()
-    assert 'Download résumé' in client.get("/").text
+    assert client.get("/resume/download").data == path.read_bytes()
+    assert "resume-v3-760.webp" not in client.get("/resume").text
 
 
 def test_service_references_exclude_drafts_and_contact_errors_are_linked(app, client):

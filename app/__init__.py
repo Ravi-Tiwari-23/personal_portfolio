@@ -11,7 +11,7 @@ from werkzeug.security import generate_password_hash
 from config import Config
 
 from .extensions import csrf, db, limiter, login_manager, migrate
-from .media_storage import cloud_resume_url, image_url, responsive_image_url
+from .media_storage import image_url, responsive_image_url
 from .models import Experience, Project, SiteSetting, Technology, User
 from .portfolio_content import CLIENT_PROFILE, DELIVERY_STEPS, FAQS, PROJECT_NOTES, SERVICES
 from .portfolio_v2 import PROFILE as V2_PROFILE
@@ -91,19 +91,10 @@ def register_context(app):
     def inject_site():
         settings = {row.key: row.value for row in SiteSetting.query.all()}
         site = {**DEFAULT_SETTINGS, **settings}
-        resume_name = site.get("resume_path", "")
-        resume_available = bool(
-            cloud_resume_url(resume_name) or (
-                resume_name and Path(resume_name).name == resume_name
-                and (Path(app.config["RESUME_FOLDER"]) / resume_name).is_file()
-            )
-        )
         return {
             "website_offer": app.config["WEBSITE_OFFER_ENABLED"],
             "canonical_url": app.config["CANONICAL_ORIGIN"] + request.path if app.config["CANONICAL_ORIGIN"] else request.base_url,
             "site": site,
-            "resume_available": resume_available,
-            "resume_label": "Download résumé" if resume_available else "Résumé available on request",
             "service_projects": (
                 {project.slug: project for project in Project.query.filter_by(published=True).all()}
                 if request.endpoint in {"main.index", "main.about"} else {}
