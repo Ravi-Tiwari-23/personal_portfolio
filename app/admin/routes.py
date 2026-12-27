@@ -8,7 +8,9 @@ from sqlalchemy import func
 
 from app.extensions import db
 from app.models import ContactMessage, Project, ProjectImage, SiteSetting, Technology
-from app.media_storage import delete_stored_image, store_image, store_resume
+from app.media_storage import (
+    BUNDLED_RESUME, RESUME_OVERRIDE_BUNDLE, delete_stored_image, public_resume_source, store_image, store_resume,
+)
 from app.website_services import INQUIRY_STATUSES, PROJECT_TYPES, TIMELINES
 
 from . import bp
@@ -216,26 +218,28 @@ def settings():
 @login_required
 def resume():
     form = ResumeForm()
+    current_resume = public_resume_source()
     if form.validate_on_submit():
         storage = form.resume.data
         header = storage.stream.read(5)
         storage.stream.seek(0)
         if header != b"%PDF-":
             flash("That file is not a valid PDF.", "error")
-            return render_template("admin/resume.html", form=form)
+            return render_template("admin/resume.html", form=form, current_resume=current_resume)
         try:
             filename = store_resume(storage)
         except ValueError as error:
             flash(str(error), "error")
-            return render_template("admin/resume.html", form=form, current_resume=SiteSetting.get("resume_path"))
+            return render_template("admin/resume.html", form=form, current_resume=current_resume)
         old = SiteSetting.get("resume_path")
         SiteSetting.set("resume_path", filename)
+        SiteSetting.set(RESUME_OVERRIDE_BUNDLE, BUNDLED_RESUME)
         db.session.commit()
         if old and old != filename and Path(old).name == old:
             (Path(current_app.config["RESUME_FOLDER"]) / old).unlink(missing_ok=True)
         flash("Résumé updated successfully.", "success")
         return redirect(url_for("admin.resume"))
-    return render_template("admin/resume.html", form=form, current_resume=SiteSetting.get("resume_path"))
+    return render_template("admin/resume.html", form=form, current_resume=current_resume)
 
 
 @bp.post("/images/<int:image_id>/delete")

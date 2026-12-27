@@ -10,10 +10,13 @@ from flask import current_app, url_for
 from PIL import Image, UnidentifiedImageError
 from werkzeug.utils import secure_filename
 
+from .models import SiteSetting
+
 
 ALLOWED_IMAGE_FORMATS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 BUNDLED_RESUME = "Ravi_Kumar_Tiwari_Resume_V3.pdf"
+RESUME_OVERRIDE_BUNDLE = "resume_override_bundle"
 
 
 @dataclass(frozen=True)
@@ -107,8 +110,14 @@ def cloud_resume_url(location):
     return None
 
 
-def public_resume_source(location) -> Path | str | None:
-    """Use a valid CMS replacement or the PDF shipped with the portfolio."""
+def public_resume_source() -> Path | str | None:
+    """Prefer the bundled release until an admin replaces that version."""
+    candidate = Path(current_app.static_folder) / "resume" / BUNDLED_RESUME
+    bundled = candidate if candidate.is_file() else None
+    if bundled and SiteSetting.get(RESUME_OVERRIDE_BUNDLE) != BUNDLED_RESUME:
+        return bundled
+
+    location = SiteSetting.get("resume_path")
     cloud_url = cloud_resume_url(location)
     if cloud_url:
         return cloud_url
@@ -116,8 +125,7 @@ def public_resume_source(location) -> Path | str | None:
         uploaded = Path(current_app.config["RESUME_FOLDER"]) / location
         if uploaded.is_file():
             return uploaded
-    bundled = Path(current_app.static_folder) / "resume" / BUNDLED_RESUME
-    return bundled if bundled.is_file() else None
+    return bundled
 
 
 def store_resume(storage):

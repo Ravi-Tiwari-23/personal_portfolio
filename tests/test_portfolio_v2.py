@@ -127,7 +127,16 @@ def test_public_v2_is_progressive(app, client):
         assert text in about
 
 
-def test_public_resume_uses_bundled_pdf_and_preview_until_replaced(app, client):
+@pytest.mark.parametrize("older_resume", [
+    "", "missing.pdf", "older-cms.pdf",
+    "https://res.cloudinary.com/demo/raw/upload/v1/ravi-portfolio/resumes/older-cms.pdf",
+])
+def test_public_resume_uses_v3_over_older_cms_files(app, client, older_resume):
+    app.config["CLOUDINARY_CLOUD_NAME"] = "demo"
+    (Path(app.config["RESUME_FOLDER"]) / "older-cms.pdf").write_bytes(b"%PDF-1.4 older resume")
+    with app.app_context():
+        SiteSetting.set("resume_path", older_resume)
+        db.session.commit()
     page = client.get("/resume").text
     assert 'href="/resume/download"' in page
     assert 'href="/resume/pdf"' in page
@@ -142,18 +151,6 @@ def test_public_resume_uses_bundled_pdf_and_preview_until_replaced(app, client):
     inline = client.get("/resume/pdf")
     assert inline.headers["Content-Disposition"].startswith("inline;")
     assert inline.data == original
-    with app.app_context():
-        SiteSetting.set("resume_path", "missing.pdf")
-        db.session.commit()
-    assert client.get("/resume/download").data == original
-    path = Path(app.config['RESUME_FOLDER']) / 'approved.pdf'
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b'%PDF-1.4 test')
-    with app.app_context():
-        SiteSetting.set("resume_path", "approved.pdf")
-        db.session.commit()
-    assert client.get("/resume/download").data == path.read_bytes()
-    assert "resume-v3-760.webp" not in client.get("/resume").text
 
 
 def test_service_references_exclude_drafts_and_contact_errors_are_linked(app, client):

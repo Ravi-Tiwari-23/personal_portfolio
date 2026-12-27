@@ -59,5 +59,8 @@ def test_resume_rejects_non_pdf_and_accepts_pdf(app, client, auth):
     download = client.get("/resume/download")
     assert download.status_code == 200
     assert "Ravi_Kumar_Tiwari_Resume.pdf" in download.headers["Content-Disposition"]
+    assert download.data == b"%PDF-1.4\n% test"
+    assert client.get("/resume/pdf").data == download.data
+    assert '<iframe class="resume-pdf"' in client.get("/resume").text
     with app.app_context():
         assert SiteSetting.get("resume_path").endswith(".pdf")

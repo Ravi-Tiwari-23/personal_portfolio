@@ -122,13 +122,13 @@ def contact():
 
 @bp.get("/resume")
 def resume():
-    source = public_resume_source(SiteSetting.get("resume_path"))
+    source = public_resume_source()
     bundled = isinstance(source, Path) and source.parent == Path(current_app.static_folder) / "resume"
     return render_template("resume.html", resume_source=source, bundled_resume=bundled)
 
 
 def serve_resume(attachment):
-    source = public_resume_source(SiteSetting.get("resume_path"))
+    source = public_resume_source()
     if isinstance(source, str):
         return redirect(source)
     if source is None:
