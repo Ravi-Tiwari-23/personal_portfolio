@@ -9,7 +9,7 @@ from werkzeug.utils import escape, safe_join
 
 from app.extensions import db, limiter
 from app import public_url
-from app.media_storage import cloud_resume_url
+from app.media_storage import BUNDLED_RESUME, public_resume_source
 from app.models import Certificate, ContactMessage, Experience, Project, SiteSetting, Technology, Skill
 from app.portfolio_content import SERVICES
 from app.portfolio_stack import portfolio_stack
@@ -120,18 +120,38 @@ def contact():
                            inquiry_project=inquiry_project)
 
 
+@bp.get("/resume")
+def resume():
+    source = public_resume_source()
+    bundled = isinstance(source, Path) and source.parent == Path(current_app.static_folder) / "resume"
+    return render_template("resume.html", resume_source=source, bundled_resume=bundled)
+
+
+def serve_resume(attachment):
+    source = public_resume_source()
+    if isinstance(source, str):
+        return redirect(source)
+    if source is None:
+        if not attachment:
+            abort(404)
+        flash("Résumé available on request. Please get in touch for the current version.", "info")
+        return redirect(url_for("main.contact"))
+    return send_from_directory(
+        source.parent, source.name, as_attachment=attachment,
+        download_name=BUNDLED_RESUME if source.name == BUNDLED_RESUME else "Ravi_Kumar_Tiwari_Resume.pdf",
+        mimetype="application/pdf",
+    )
+
+
+@bp.get("/resume/pdf")
+def resume_pdf():
+    return serve_resume(attachment=False)
+
+
 @bp.get("/resume/download")
 @limiter.limit("30 per hour")
 def resume_download():
-    resume_path = SiteSetting.get("resume_path")
-    cloud_url = cloud_resume_url(resume_path)
-    if cloud_url:
-        return redirect(cloud_url)
-    resolved = safe_join(str(current_app.config["RESUME_FOLDER"]), resume_path) if resume_path else None
-    if not resolved or not Path(resolved).is_file():
-        flash("Résumé available on request. Please get in touch for the current version.", "info")
-        return redirect(url_for("main.contact"))
-    return send_from_directory(current_app.config["RESUME_FOLDER"], resume_path, as_attachment=True, download_name="Ravi_Kumar_Tiwari_Resume.pdf", mimetype="application/pdf")
+    return serve_resume(attachment=True)
 
 
 @bp.get("/media/<path:filename>")
@@ -152,7 +172,7 @@ def robots():
 
 @bp.get("/sitemap.xml")
 def sitemap():
-    pages = [public_url(endpoint) for endpoint in ("main.index", "projects.index", "main.about", "main.contact")]
+    pages = [public_url(endpoint) for endpoint in ("main.index", "projects.index", "main.about", "main.resume", "main.contact")]
     if current_app.config["WEBSITE_OFFER_ENABLED"]:
         pages.append(public_url("main.web_development"))
     pages.extend(public_url("projects.detail", slug=p.slug) for p in Project.query.filter_by(published=True).all())

@@ -4,7 +4,8 @@
   const root = document.documentElement;
   const setTheme = (theme, persist = true) => {
     root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#F7F9FF' : '#101735');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f7f3ed' : '#101019');
+    document.dispatchEvent(new Event('portfolio:theme'));
     document.querySelectorAll('[data-theme-toggle]').forEach(button => {
       const light = theme === 'light';
       button.setAttribute('aria-label', `Switch to ${light ? 'dark' : 'light'} theme`);

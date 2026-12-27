@@ -2,30 +2,80 @@
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  let paused = false;
-  try { paused = localStorage.getItem('portfolio-motion') === 'paused'; } catch {}
-  const canAnimate = () => !paused && !reduced.matches && !document.hidden;
-  const motionControls = [...document.querySelectorAll('[data-motion-toggle]')];
+  const motionMode = document.querySelector('[data-motion-mode]');
+  let preference = 'full';
+  try {
+    const saved = localStorage.getItem('portfolio-motion');
+    if (['full', 'reduced', 'off'].includes(saved)) preference = saved;
+    if (saved === 'paused') preference = 'off';
+  } catch {}
+  const mode = () => reduced.matches && preference === 'full' ? 'reduced' : preference;
+  const canAnimate = () => mode() === 'full' && !document.hidden;
   function syncMotion() {
-    root.dataset.motion = paused || reduced.matches ? 'paused' : 'running';
+    root.dataset.motionProfile = mode();
+    root.dataset.motion = mode() === 'full' ? 'running' : 'paused';
     root.classList.toggle('v5-hidden', document.hidden);
-    motionControls.forEach(button => {
-      button.hidden = false;
-      button.disabled = reduced.matches;
-      button.setAttribute('aria-pressed', String(root.dataset.motion === 'running'));
-      button.title = reduced.matches ? 'Motion disabled by your system preference' : '';
-      button.querySelector('[data-motion-icon]').textContent = root.dataset.motion === 'paused' ? 'Off' : 'On';
-    });
+    if (motionMode) {
+      motionMode.closest('[data-motion-toggle]').hidden = false;
+      motionMode.value = mode();
+      motionMode.querySelector('option[value=full]').disabled = reduced.matches;
+    }
     document.dispatchEvent(new Event('portfolio:motion'));
   }
-  motionControls.forEach(button => button.addEventListener('click', () => {
-    paused = !paused;
-    try { localStorage.setItem('portfolio-motion', paused ? 'paused' : 'running'); } catch {}
+  motionMode?.addEventListener('change', () => {
+    preference = motionMode.value;
+    try { localStorage.setItem('portfolio-motion', preference); } catch {}
     syncMotion();
-  }));
+  });
   reduced.addEventListener('change', syncMotion);
   document.addEventListener('visibilitychange', syncMotion);
   syncMotion();
+
+  const desktopScene = matchMedia('(min-width: 720px)');
+  const sceneCanvas = document.querySelector('[data-cinema-scene]');
+  let sceneLoaded = false;
+  function loadDesktopScene() {
+    if (sceneLoaded || !desktopScene.matches || !sceneCanvas?.dataset.renderer) return;
+    sceneLoaded = true;
+    import(sceneCanvas.dataset.renderer).catch(() => { sceneLoaded = false; });
+  }
+  desktopScene.addEventListener('change', loadDesktopScene);
+  loadDesktopScene();
+
+  const mobileCore = document.querySelector('.cinema-mobile-core');
+  if (mobileCore) {
+    let coreFrame = 0;
+    let coreVisible = true;
+    const updateCore = () => {
+      coreFrame = 0;
+      if (!canAnimate() || desktopScene.matches) {
+        mobileCore.style.removeProperty('--core-drift');
+        mobileCore.style.removeProperty('--core-turn');
+        return;
+      }
+      const progress = Math.min(scrollY / innerHeight, 1);
+      mobileCore.style.setProperty('--core-drift', `${progress * -23}px`);
+      mobileCore.style.setProperty('--core-turn', `${progress * 9}deg`);
+    };
+    window.addEventListener('scroll', () => {
+      if (coreVisible && !coreFrame && canAnimate() && !desktopScene.matches) coreFrame = requestAnimationFrame(updateCore);
+    }, { passive: true });
+    document.addEventListener('portfolio:motion', updateCore);
+    desktopScene.addEventListener('change', updateCore);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        coreVisible = entry.isIntersecting;
+        if (coreVisible) updateCore();
+      }).observe(mobileCore.parentElement);
+      const chapterObserver = new IntersectionObserver(entries => {
+        if (desktopScene.matches) return;
+        const active = entries.findLast(entry => entry.isIntersecting);
+        if (active) root.dataset.cinemaChapter = active.target.id;
+      }, { rootMargin: '-16% 0px -62% 0px' });
+      document.querySelectorAll('.v5-hero, #services, #projects, #about, #skills, #process, #contact').forEach(section => chapterObserver.observe(section));
+    }
+    updateCore();
+  }
 
   if ('IntersectionObserver' in window) {
     root.classList.add('v5-enhanced');
@@ -61,6 +111,7 @@
           : index === wrap(active + 2) ? 'far' : 'hidden';
         slide.inert = index !== active;
       });
+      carousel.dataset.projectTone = slides[active].dataset.projectTone;
       dots.forEach((dot, index) => dot.setAttribute('aria-pressed', String(active === index)));
     }
     function schedule() {
@@ -78,7 +129,7 @@
         clearTimeout(exitTimer);
         draw(previous, direction);
         exitTimer = setTimeout(draw, 620);
-        if (manual) announcement.textContent = `${slides[active].querySelector('h2').textContent}, ${active + 1} of ${slides.length}`;
+        if (manual && announcement) announcement.textContent = `${slides[active].querySelector('[data-slide-title]').textContent}, ${active + 1} of ${slides.length}`;
       }
       schedule();
     }
@@ -87,7 +138,7 @@
     dots.forEach((dot, index) => dot.addEventListener('click', () => move(index, index < active ? -1 : 1, true)));
     function syncRotation() {
       if (rotate) {
-        rotate.disabled = paused || reduced.matches;
+        rotate.disabled = mode() !== 'full';
         rotate.textContent = requestedPause || rotate.disabled ? '▶' : 'Ⅱ';
         rotate.setAttribute('aria-label', requestedPause || rotate.disabled ? 'Resume slideshow' : 'Pause slideshow');
         rotate.setAttribute('aria-pressed', String(requestedPause || rotate.disabled));
@@ -103,12 +154,24 @@
     carousel.addEventListener('focusin', schedule);
     carousel.addEventListener('focusout', () => setTimeout(schedule, 0));
     carousel.addEventListener('keydown', event => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if (slides.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
       event.preventDefault();
       const direction = event.key === 'ArrowRight' ? 1 : -1;
       move(active + direction, direction, true);
     });
     const deck = carousel.querySelector('.v5-deck');
+    const clearTilt = () => {
+      deck.style.removeProperty('--card-tilt-x');
+      deck.style.removeProperty('--card-tilt-y');
+    };
+    deck.addEventListener('pointermove', event => {
+      if (!fine.matches || !canAnimate() || event.pointerType !== 'mouse') return;
+      const bounds = deck.getBoundingClientRect();
+      deck.style.setProperty('--card-tilt-x', `${(0.5 - (event.clientY - bounds.top) / bounds.height) * 8}deg`);
+      deck.style.setProperty('--card-tilt-y', `${((event.clientX - bounds.left) / bounds.width - 0.5) * 10}deg`);
+    }, { passive: true });
+    deck.addEventListener('pointerleave', clearTilt);
+    document.addEventListener('portfolio:motion', clearTilt);
     deck.addEventListener('pointerdown', event => {
       if (slides.length < 2 || event.pointerType === 'mouse' || !event.isPrimary) return;
       start = { x: event.clientX, y: event.clientY, id: event.pointerId };
@@ -192,6 +255,15 @@
     button.addEventListener('focus', signal);
     button.addEventListener('pointerleave', () => section?.classList.remove('v5-signal-response'));
     button.addEventListener('blur', () => section?.classList.remove('v5-signal-response'));
+  });
+
+  document.querySelectorAll('.v5-service').forEach(card => {
+    card.addEventListener('pointermove', event => {
+      if (!canAnimate() || !fine.matches) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--service-spot-x', `${event.clientX - rect.left}px`);
+      card.style.setProperty('--service-spot-y', `${event.clientY - rect.top}px`);
+    }, { passive: true });
   });
 
   const filters = document.querySelector('.v5-filters');

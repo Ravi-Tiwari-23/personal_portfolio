@@ -1,6 +1,6 @@
 /* Public portfolio only. This replaces the accumulated public design layers;
    the private CMS keeps its existing styles. */
-@font-face{font-family:Space Grotesk;src:url('../fonts/SpaceGrotesk.ttf') format('truetype');font-weight:300 700;font-display:swap}
+@font-face{font-family:Space Grotesk;src:url('../fonts/SpaceGrotesk.woff2') format('woff2');font-weight:300 700;font-display:swap}
 :root{--bg:#F7F6EE;--surface:#fff;--soft:#eef1e7;--ink:#193d2f;--text:var(--ink);--muted:#56665b;--accent:#406d45;--pop:#c9f36b;--line:#d5ddd0;--control:#81947d;--mono:ui-monospace,Consolas,monospace;--sans:'Space Grotesk',system-ui,sans-serif;--container:min(1180px,calc(100% - 80px));color-scheme:light}
 html[data-theme=dark]{--bg:#101b16;--surface:#192a20;--soft:#203328;--ink:#edf5e9;--muted:#b0c2b3;--accent:#c9f36b;--line:#354d3c;--control:#749078;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}

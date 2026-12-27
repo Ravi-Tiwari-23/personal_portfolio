@@ -8,11 +8,14 @@ const path = require('node:path');
   fs.mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, colorScheme: 'dark' });
+  await page.addInitScript(() => {
+    if (localStorage.getItem('portfolio-theme') === null) localStorage.setItem('portfolio-theme', 'light');
+  });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const passed = [];
   const openSkills = async page => {
-    const drawer = page.locator('.toolkit-drawer');
+    const drawer = page.locator('.v5-stack-more');
     if ((await drawer.getAttribute('open')) === null) {
       await drawer.locator('summary').first().click();
     }

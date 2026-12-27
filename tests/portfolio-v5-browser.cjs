@@ -6,7 +6,8 @@ const { createInterface } = require('node:readline');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const origin = 'http://127.0.0.1:5025';
-const output = path.resolve('output/portfolio-v5');
+const output = path.resolve(process.env.PORTFOLIO_QA_OUTPUT || 'output/portfolio-cinematic');
+fs.mkdirSync(output, { recursive: true });
 const routes = ['/', '/projects', '/projects/printeze', '/about', '/contact?service=business', '/services/web-development', '/missing-v5-page'];
 
 (async () => {
@@ -57,8 +58,16 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/contact?serv
           await page.locator('html').evaluate((root, value) => { root.dataset.theme = value; }, theme);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, [width, theme, route].join(' '));
           matrix.push({ width, theme, route });
-          if (route === '/' && theme === 'light' && [390, 1440].includes(width)) {
-            await page.screenshot({ path: path.join(output, `home-${width}.png`), fullPage: true });
+          if (route === '/' && theme === 'dark' && [390, 1440].includes(width)) {
+            if (width >= 720) await page.waitForFunction(() => document.documentElement.classList.contains('cinema-rendered'));
+            else await page.waitForFunction(async () => {
+              const asset = new Image();
+              asset.src = getComputedStyle(document.querySelector('.cinema-mobile-core')).backgroundImage.slice(5, -2);
+              await asset.decode();
+              return asset.naturalWidth > 0;
+            });
+            await page.screenshot({ path: path.join(output, `home-${width}.png`), fullPage: true, style: '.home-page main * { content-visibility:visible!important; }' });
+            await page.screenshot({ path: path.join(output, `hero-${width}.png`) });
           }
         }
       }
@@ -85,14 +94,23 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/contact?serv
       }).observe({ type: 'event', durationThreshold: 16, buffered: true });
     });
     await page.goto(origin);
-    const title = () => page.locator('[data-v5-slide][data-state=active] h2').textContent();
-    const first = await title();
-    await page.waitForFunction(first => document.querySelector('[data-v5-slide][data-state=active] h2')?.textContent !== first, first);
+    const title = () => page.locator('[data-v5-slide][data-state=active] [data-slide-title]').textContent();
+    const scene = page.locator('[data-cinema-scene]');
+    await page.waitForFunction(() => document.documentElement.classList.contains('cinema-rendered'));
+    const firstScene = await scene.evaluate(canvas => canvas.toDataURL());
+    await page.mouse.move(965, 250, { steps: 12 });
+    await page.waitForTimeout(800);
+    assert.notEqual(await scene.evaluate(canvas => canvas.toDataURL()), firstScene);
     const circuit = page.locator('.v5-hero .v5-packets path').first();
     const position = () => circuit.evaluate(node => getComputedStyle(node).strokeDashoffset);
     const signalStart = await position();
     await page.waitForTimeout(200);
     assert.notEqual(await position(), signalStart);
+    await page.mouse.move(2, 2);
+    await page.evaluate(() => window.scrollTo({ top: document.querySelector('#projects').offsetTop - 75, behavior: 'smooth' }));
+    await page.locator('.v5-carousel-controls').scrollIntoViewIfNeeded();
+    const first = await title();
+    await page.waitForFunction(first => document.querySelector('[data-v5-slide][data-state=active] [data-slide-title]')?.textContent !== first, first);
     await page.getByRole('button', { name: 'Pause slideshow' }).click();
     const pausedTitle = await title();
     await page.mouse.move(1, 1);
@@ -107,7 +125,7 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/contact?serv
     await page.keyboard.press('Tab');
     await page.mouse.move(1, 1);
     const resumed = await title();
-    await page.waitForFunction(previous => document.querySelector('[data-v5-slide][data-state=active] h2')?.textContent !== previous, resumed);
+    await page.waitForFunction(previous => document.querySelector('[data-v5-slide][data-state=active] [data-slide-title]')?.textContent !== previous, resumed);
     await page.evaluate(() => window.scrollTo({ top: document.querySelector('#services').offsetTop - 90, behavior: 'smooth' }));
     await page.waitForTimeout(1700);
     const movingArt = page.locator('#services .v5-art-main').first();
@@ -122,7 +140,19 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/contact?serv
 
     const mobile = await browserContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const phone = await mobile.newPage();
+    const mobileRequests = [];
+    phone.on('request', request => mobileRequests.push(request.url()));
     await phone.goto(origin);
+    await phone.locator('.cinema-hero-object').scrollIntoViewIfNeeded();
+    assert(mobileRequests.some(url => url.endsWith('/circuit-core-mobile.webp')));
+    assert(!mobileRequests.some(url => url.endsWith('/cinematic-scene.js')));
+    const mobileSignal = phone.locator('.cinema-mobile-trace i').first();
+    const mobileOffset = await mobileSignal.evaluate(signal => getComputedStyle(signal).transform);
+    await phone.waitForFunction(offset => getComputedStyle(document.querySelector('.cinema-mobile-trace i')).transform !== offset, mobileOffset);
+    const mobileCore = phone.locator('.cinema-mobile-core');
+    const mobileFrame = await mobileCore.evaluate(core => getComputedStyle(core).transform);
+    await phone.evaluate(() => window.scrollBy({ top: 120, behavior: 'instant' }));
+    await phone.waitForFunction(frame => getComputedStyle(document.querySelector('.cinema-mobile-core')).transform !== frame, mobileFrame);
     await phone.locator('.menu-toggle').click();
     await phone.keyboard.press('Escape');
     assert.equal(await phone.locator('.menu-toggle').getAttribute('aria-expanded'), 'false');
@@ -131,11 +161,11 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/contact?serv
     const box = await deck.boundingBox();
     const session = await mobile.newCDPSession(phone);
     const x = Math.round(box.x + box.width * .72), y = Math.round(box.y + box.height * .45);
-    const before = await deck.locator('[data-state=active] h2').textContent();
+    const before = await deck.locator('[data-state=active] [data-slide-title]').textContent();
     await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
     await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 100, y }] });
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    assert.notEqual(await deck.locator('[data-state=active] h2').textContent(), before);
+    assert.notEqual(await deck.locator('[data-state=active] [data-slide-title]').textContent(), before);
     await phone.getByRole('link', { name: /Business websites/ }).click();
     assert.equal(await phone.getByLabel('Project type').inputValue(), 'business');
     await phone.getByRole('button', { name: 'Continue' }).click();
@@ -160,8 +190,37 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/contact?serv
     const reduced = await reducedContext.newPage();
     await reduced.goto(origin);
     assert.equal(await reduced.locator('[data-v5-rotation]').isDisabled(), true);
+    assert.equal(await reduced.getByLabel('Motion mode').inputValue(), 'reduced');
+    assert.equal(await reduced.getByLabel('Motion mode').locator('option[value=full]').evaluate(option => option.disabled), true);
     assert.equal(await reduced.locator('.v5-hero .v5-packets path').first().evaluate(node => getComputedStyle(node).animationName), 'none');
+    await reduced.getByLabel('Motion mode').selectOption('off');
+    await reduced.reload();
+    assert.equal(await reduced.getByLabel('Motion mode').inputValue(), 'off');
+    await reduced.waitForFunction(() => document.documentElement.classList.contains('cinema-rendered'));
+    const still = await reduced.locator('[data-cinema-scene]').evaluate(canvas => canvas.toDataURL());
+    await reduced.waitForTimeout(250);
+    assert.equal(await reduced.locator('[data-cinema-scene]').evaluate(canvas => canvas.toDataURL()), still);
     await reducedContext.close();
+    const sweepContext = await browserContext({ reducedMotion: 'reduce' });
+    const sweep = await sweepContext.newPage();
+    await sweep.goto(origin);
+    const services = await sweep.locator('#services .v5-service').evaluateAll(links =>
+      links.map(link => new URL(link.href).searchParams.get('service')));
+    assert.deepEqual(services, ['business', 'portfolio', 'ecommerce', 'redesign', 'custom_web_app', 'api_automation', 'hosting']);
+    for (const service of services) {
+      await sweep.goto(origin);
+      await sweep.locator(`#services .v5-service[href*="service=${service}"]`).click();
+      assert.equal(await sweep.getByLabel('Project type').inputValue(), service);
+    }
+    await sweep.goto(origin + '/#skills');
+    const stack = sweep.locator('#skills');
+    await stack.getByRole('button', { name: 'Document automation', exact: true }).click();
+    assert.equal(await stack.locator('.v5-stack-card:visible').count(), 1);
+    await stack.getByRole('button', { name: 'All tools' }).click();
+    assert(await stack.locator('.v5-stack-card:visible').count() > 1);
+    await sweep.locator('#faq summary').first().click();
+    assert(await sweep.locator('#faq details').first().evaluate(details => details.open));
+    await sweepContext.close();
     const noScriptContext = await browserContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const noScript = await noScriptContext.newPage();
     await noScript.goto(origin + '/contact?service=business');

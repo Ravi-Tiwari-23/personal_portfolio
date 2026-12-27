@@ -51,8 +51,8 @@ def test_home_exposes_persistent_accessible_theme_controls(client):
     response = client.get("/")
     markup = response.data.decode()
     assert response.status_code == 200
-    assert '<html lang="en" data-theme="light">' in markup
+    assert '<html lang="en" data-theme="dark" data-motion-profile="off">' in markup
     assert 'js/theme-init.js' in markup
     assert 'data-theme-toggle' in markup
-    assert 'aria-label="Switch to dark theme"' in markup
+    assert 'aria-label="Switch to light theme"' in markup
     assert 'data-cursor-theme="theme"' in markup
