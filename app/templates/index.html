@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block body_class %}home-page{% endblock %}
+{% block extra_styles %}<link rel="preload" as="image" media="(max-width: 719px)" href="{{ url_for('static', filename='images/circuit-core-mobile.webp') }}">{% endblock %}
 {% block extra_scripts %}<script src="{{ url_for('static', filename='js/skills.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% set inquiry = url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') %}
@@ -7,10 +8,11 @@
   {% include "_v5_circuit.html" %}
   <div class="container v5-hero-grid">
     <div class="v5-intro">
-      <p class="v5-label">Ravi Kumar Tiwari · Software Developer</p>
+      <p class="v5-label">Ravi Kumar Tiwari · Full-stack developer</p>
       <h1><span>I build websites.</span><span>Not headaches<span class="v5-period">.</span></span></h1>
-      <p class="v5-lead">Full-stack applications, digital experiences &amp; backend systems.</p>
-      <div class="v5-actions"><a class="v5-button" data-magnetic href="{{ inquiry }}">Build my website <span aria-hidden="true">↗</span></a><a class="v5-button v5-outline" href="#projects">Explore my work <span aria-hidden="true">↓</span></a></div>
+      <p class="v5-lead">Software developer in Bengaluru, founder of PrintEze. I build full-stack apps and the APIs behind them.</p>
+      <div class="v5-actions"><a class="v5-button" href="#projects">Explore my work <span aria-hidden="true">↓</span></a><a class="v5-button v5-outline" href="{{ url_for('main.resume_download') }}">Download résumé <span aria-hidden="true">↓</span></a><a class="hero-contact" href="{{ inquiry }}">Build my website <span aria-hidden="true">↗</span></a></div>
+      <p class="hero-stack">Python · Django · React · Next.js · PostgreSQL · AWS</p>
       <p class="v5-caption"><span class="v5-joke-node" aria-hidden="true"></span> <span data-v5-joke>Bugs fear me. Mostly.</span></p>
     </div>
     <div class="cinema-hero-object" data-core-anchor aria-hidden="true">
@@ -21,42 +23,57 @@
     </div>
   </div>
 </section>
-{% if website_offer %}<div id="website-development" class="v5-service-link container"><a href="{{ url_for('main.web_development') }}">Website development details ↗</a></div>{% endif %}
-<section class="v5-section container" id="services">
-  <header class="v5-heading" data-v5-reveal><h2>Your idea. My keyboard<span>.</span></h2><p>Websites that earn their tab.</p></header>
-  <div class="v5-service-grid">
-    {% for key, title, caption, fallback in v5_services %}
-    <a class="v5-service" href="{{ url_for('main.contact', inquiry='website', service=key) if website_offer else url_for('main.contact', service=fallback) }}" data-v5-reveal data-ambient>
-      {% include "_v5_service_art.html" %}
-      <div><h3>{{ title }}</h3><p>{{ caption }}</p></div><span class="v5-service-arrow" aria-hidden="true">↗</span>
-    </a>
-    {% endfor %}
-  </div>
-  <a class="v5-button v5-section-action" href="{{ inquiry }}">Let’s build it <span aria-hidden="true">→</span></a>
-</section>
 <section class="v5-section v5-work" id="projects">
   <div class="container">
-    <header class="v5-heading v5-heading-split" data-v5-reveal><h2>Proof, not promises<span>.</span></h2><a href="{{ url_for('projects.index') }}">View all projects <span aria-hidden="true">↗</span></a></header>
-    {% include "_cinematic_showcase.html" %}
+    <header class="v5-heading v5-heading-split"><h2>Featured work<span>.</span></h2><a href="{{ url_for('projects.index') }}">View all projects <span aria-hidden="true">↗</span></a></header>
     {% if project_categories|length > 1 %}
     <div class="v5-filters" role="group" aria-label="Filter selected projects" hidden>
       <button data-v5-filter="" aria-pressed="true">All</button>
       {% for category in project_categories %}<button data-v5-filter="{{ category }}" aria-pressed="false">{{ category }}</button>{% endfor %}
     </div>
     {% endif %}
-    <div class="studio-grid v5-project-grid">
+    <div class="studio-grid v5-project-grid" id="featured-grid">
       {% for project in projects %}
         {% set note = project_notes.get(project.slug, {}) %}
+        {% set extra_project = loop.index > 4 %}
         {% include "_v5_project_card.html" %}
       {% else %}<p>No featured projects yet. <a href="{{ url_for('projects.index') }}">Browse the catalogue</a>.</p>{% endfor %}
     </div>
+    <p class="sr-only" role="status" data-featured-status></p>
+    {% if projects|length > 4 %}<button class="v5-button v5-outline featured-more" type="button" data-featured-more aria-controls="featured-grid" aria-expanded="false" hidden>Show more featured projects</button>{% endif %}
+    {% if projects %}<h3 class="featured-carousel-heading">Project slideshow</h3>{% endif %}
+    {% include "_cinematic_showcase.html" %}
+  </div>
+</section>
+<section class="v5-section container" id="experience" aria-labelledby="experience-title">
+  <header class="v5-heading v5-heading-split"><h2 id="experience-title">Experience<span>.</span></h2><a href="{{ url_for('main.about') }}#experience">Full timeline &amp; education <span aria-hidden="true">↗</span></a></header>
+  <div class="experience-summary">
+    <article><h3>Avgova Solutions</h3><p>Software Developer</p></article>
+    <article><h3>PrintEze</h3><p>Founder &amp; Software Developer</p></article>
+    <article><h3>GenVilla.in</h3><p>Backend Developer Intern / Web Contributor</p></article>
+  </div>
+</section>
+{% include "_v5_stack.html" %}
+<section class="v5-section container" id="services">
+  <header class="v5-heading"><h2>Web development services<span>.</span></h2><p>Your idea. My keyboard.</p></header>
+  <div class="v5-service-grid">
+    {% set service_names = {'portfolio': 'Personal portfolios', 'ecommerce': 'E-commerce websites', 'redesign': 'Website redesign', 'custom_web_app': 'Custom web applications'} %}
+    {% for key, title, caption, fallback in v5_services %}
+    <a class="v5-service" href="{{ url_for('main.contact', inquiry='website', service=key) if website_offer else url_for('main.contact', service=fallback) }}" data-ambient>
+      {% include "_v5_service_art.html" %}
+      <div><h3>{{ service_names.get(key, title) }}</h3><p>{{ caption }}</p></div><span class="v5-service-arrow" aria-hidden="true">↗</span>
+    </a>
+    {% endfor %}
+  </div>
+  <div class="v5-actions">
+    <a class="v5-button" href="{{ inquiry }}">Let’s build it <span aria-hidden="true">→</span></a>
+    {% if website_offer %}<a id="website-development" class="hero-contact" href="{{ url_for('main.web_development') }}">Website development details ↗</a>{% endif %}
   </div>
 </section>
 <section class="v5-section container v5-about" id="about">
   <div data-ambient>{% include "_v5_character.html" %}</div>
   <div class="v5-heading" data-v5-reveal><h2>Human.<br>Mostly caffeinated<span>.</span></h2><h3>Ravi Kumar Tiwari</h3><p>Software Developer, Founder of PrintEze.</p><p>Python, full-stack systems, and the occasional stubborn bug.</p><a class="v5-button v5-outline" href="{{ url_for('main.about') }}">More about me <span aria-hidden="true">↗</span></a></div>
 </section>
-{% include "_v5_stack.html" %}
 <section class="v5-section container" id="process">
   <header class="v5-heading" data-v5-reveal><h2>No mystery. Just commits<span>.</span></h2></header>
   <ol class="v5-process" data-ambient>
@@ -81,6 +98,6 @@
 {% include "_v5_certificates.html" %}
 <section class="v5-section v5-final" id="contact">
   {% include "_v5_circuit.html" %}
-  <div class="container v5-final-copy"><h2>Got an idea?<br>Let’s make it click<span>.</span></h2><a class="v5-button" data-magnetic href="{{ inquiry }}">Start a project <span aria-hidden="true">→</span></a></div>
+  <div class="container v5-final-copy"><h2>Got an idea?<br>Let’s make it click<span>.</span></h2><a class="v5-button" data-magnetic href="{{ inquiry }}">Start a project <span aria-hidden="true">→</span></a><a class="recruiter-link" href="{{ url_for('main.contact', inquiry='general') }}">Talk to me about a role</a></div>
 </section>
 {% endblock %}

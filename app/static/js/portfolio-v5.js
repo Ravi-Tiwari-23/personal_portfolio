@@ -267,19 +267,34 @@
   });
 
   const filters = document.querySelector('.v5-filters');
-  if (filters) {
-    filters.hidden = false;
-    const buttons = [...filters.querySelectorAll('button')];
+  const moreProjects = document.querySelector('[data-featured-more]');
+  if (filters || moreProjects) {
+    if (filters) filters.hidden = false;
+    const buttons = [...(filters?.querySelectorAll('button') ?? [])];
     const projects = [...document.querySelectorAll('[data-v5-category]')];
+    const status = document.querySelector('[data-featured-status]');
+    let category = '';
+    let expanded = false;
+    const updateProjects = (announce = true) => {
+      let count = 0;
+      projects.forEach(project => {
+        project.hidden = category ? project.dataset.v5Category !== category : !expanded && project.hasAttribute('data-extra-project');
+        if (!project.hidden) count += 1;
+      });
+      if (moreProjects) {
+        moreProjects.hidden = Boolean(category);
+        moreProjects.textContent = expanded ? 'Show fewer featured projects' : 'Show more featured projects';
+        moreProjects.setAttribute('aria-expanded', String(expanded));
+      }
+      if (announce) status.textContent = `${count} featured ${count === 1 ? 'project' : 'projects'} shown.`;
+    };
     buttons.forEach(button => button.addEventListener('click', () => {
       buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      projects.forEach(project => {
-        project.hidden = Boolean(button.dataset.v5Filter && project.dataset.v5Category !== button.dataset.v5Filter);
-        if (!project.hidden && canAnimate()) {
-          project.animate([{ opacity: .35, translate: '0 6px' }, { opacity: 1, translate: 'none' }], 260);
-        }
-      });
+      category = button.dataset.v5Filter;
+      updateProjects();
     }));
+    moreProjects?.addEventListener('click', () => { expanded = !expanded; updateProjects(); });
+    updateProjects(false);
   }
 
   const stackFilters = document.querySelector('.v5-stack-filters');

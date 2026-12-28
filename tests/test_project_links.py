@@ -26,12 +26,12 @@ class Links(HTMLParser):
             self.anchor_depth -= 1
 
 
-@pytest.mark.parametrize("live,github,primary", [
-    ("https://demo.example.com", "https://github.com/ravi/demo", "https://demo.example.com"),
-    ("", "github.com/ravi/demo", "https://github.com/ravi/demo"),
-    ("", "", "/projects/published-work"),
+@pytest.mark.parametrize("live,github", [
+    ("https://demo.example.com", "https://github.com/ravi/demo"),
+    ("", "github.com/ravi/demo"),
+    ("", ""),
 ])
-def test_project_card_destinations(app, client, live, github, primary):
+def test_project_card_destinations(app, client, live, github):
     with app.app_context():
         project = Project.query.filter_by(slug="published-work").one()
         project.live_url, project.github_url = live, github
@@ -46,7 +46,8 @@ def test_project_card_destinations(app, client, live, github, primary):
             assert "opens in a new tab" in link["aria-label"]
         if path != "/projects/published-work":
             visual = next(link for link in links.anchors if "project-visual" in link.get("class", ""))
-            assert visual["href"] == primary
+            assert visual["href"] == "/projects/published-work"
+            assert "target" not in visual
             assert any(link.get("href") == "/projects/published-work" and "project-action-detail" in link.get("class", "") for link in links.anchors)
 
 

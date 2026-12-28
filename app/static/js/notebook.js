@@ -18,7 +18,7 @@
   document.querySelectorAll('[data-theme-toggle]').forEach(button => button.addEventListener('click', () => setTheme(root.dataset.theme === 'light' ? 'dark' : 'light')));
 
   // The page is readable before JS, and animation is an optional enhancement.
-  const reveals = document.querySelectorAll('[data-reveal], .about-content, .section-number, .skills-intro, .skill-row-v2, .exposure-item, .project-panel, .project-intro, .certificate-intro');
+  const reveals = document.querySelectorAll('.about-content, .section-number, .skills-intro, .exposure-item, .project-intro, .certificate-intro');
   let revealObserver;
   if (!motion.matches && 'IntersectionObserver' in window) {
     revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -44,7 +44,13 @@
     if (open) menu?.querySelector('a')?.focus();
   };
   menuButton?.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
-  menu?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
+  menu?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    setMenu(false);
+    if (link.pathname !== location.pathname || !link.hash) return;
+    const destination = document.getElementById(link.hash.slice(1));
+    destination?.setAttribute('tabindex', '-1');
+    destination?.focus({ preventScroll: true });
+  }));
   document.addEventListener('keydown', event => {
     if (menuButton?.getAttribute('aria-expanded') !== 'true') return;
     if (event.key === 'Escape') { setMenu(false); menuButton.focus(); }
@@ -64,7 +70,6 @@
     image.addEventListener('error', fallback);
     if (image.complete && !image.naturalWidth) fallback();
   });
-  const filters = document.querySelectorAll('[data-filter]');
   const inquiryTypes = document.querySelectorAll('[data-inquiry-subject]');
   const subject = document.querySelector('#subject');
   const syncInquiryTypes = () => inquiryTypes.forEach(button => button.setAttribute('aria-pressed', String(subject?.value === button.dataset.inquirySubject)));
@@ -74,10 +79,6 @@
     syncInquiryTypes();
   }));
   subject?.addEventListener('input', syncInquiryTypes);
-  filters.forEach(filter => filter.addEventListener('click', () => {
-    filters.forEach(item => { item.classList.toggle('active', item === filter); item.setAttribute('aria-pressed', String(item === filter)); });
-    document.querySelectorAll('.project-row[data-category]').forEach(project => project.classList.toggle('hidden', filter.dataset.filter !== 'all' && project.dataset.category !== filter.dataset.filter));
-  }));
   const time = document.querySelector('#local-time');
   const updateTime = () => { if (time) time.textContent = `IST — ${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())}`; };
   updateTime();
@@ -92,17 +93,53 @@
   };
   window.addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(updateScroll); } }, { passive: true });
   updateScroll();
-  const sectionLinks = [...document.querySelectorAll('.desktop-nav a[href*="#"]')];
-  if (location.pathname === '/' && 'IntersectionObserver' in window) {
-    const activeSections = new IntersectionObserver(entries => {
-      entries.filter(entry => entry.isIntersecting).forEach(entry => {
-        sectionLinks.forEach(link => {
-          if (link.hash === `#${entry.target.id}`) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
-        });
+  if (document.body.classList.contains('home-page')) {
+    const sectionLinks = [...document.querySelectorAll('[data-home-section]')];
+    const sections = [...document.querySelectorAll('main section[id]')];
+    const syncLocation = () => {
+      const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      const headerEdge = Math.max(header?.getBoundingClientRect().bottom ?? 0, offset) + 8;
+      let current;
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > headerEdge) break;
+        current = section.id;
+      }
+      sectionLinks.forEach(link => {
+        if (link.dataset.homeSection === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       });
-    }, { rootMargin: '-12% 0px -65% 0px' });
-    sectionLinks.forEach(link => { const section = document.querySelector(link.hash); if (section) activeSections.observe(section); });
+    };
+    let scrollFrame;
+    const scheduleLocation = () => {
+      if (scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; syncLocation(); });
+    };
+    window.addEventListener('scroll', scheduleLocation, { passive: true });
+    window.addEventListener('hashchange', scheduleLocation);
+    window.addEventListener('pageshow', scheduleLocation);
+    syncLocation();
+  }
+
+  const contact = document.querySelector('.contact-form');
+  if (contact) {
+    const submitButton = contact.querySelector('button[type=submit]');
+    const status = contact.querySelector('[data-submit-status]');
+    let submitting = false;
+    const resetSubmission = () => {
+      submitting = false;
+      submitButton.removeAttribute('aria-disabled');
+      status.textContent = '';
+    };
+    window.addEventListener('submit', event => {
+      if (event.target !== contact || event.defaultPrevented) return;
+      if (submitting) { event.preventDefault(); return; }
+      // The wizard handles validation on the form before the event reaches window.
+      submitting = true;
+      submitButton.setAttribute('aria-disabled', 'true');
+      status.textContent = 'Sending your inquiry…';
+    });
+    window.addEventListener('pageshow', resetSubmission);
+    contact.querySelector('.form-errors')?.focus();
   }
 
   const run = document.querySelector('[data-run-code]');

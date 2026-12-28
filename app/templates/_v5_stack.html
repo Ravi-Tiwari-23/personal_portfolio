@@ -1,8 +1,13 @@
+{% set stack_order = ['Python', 'Django', 'React', 'Next.js', 'PostgreSQL', 'AWS EC2'] %}
+{% set names = stack|map(attribute=4)|sum(start=[])|map(attribute='name')|map('lower')|list %}
+{% set aliases = {'node.js': 'node.js / express', 'express': 'node.js / express'} %}
+{% set count = namespace(tools=0) %}
+{% for name in names %}{% if aliases.get(name) not in names %}{% set count.tools = count.tools + 1 %}{% endif %}{% endfor %}
 <section class="v5-section v5-stack" id="skills" aria-labelledby="skills-heading">
   <div class="container">
     <header class="v5-heading v5-stack-heading" data-v5-reveal>
       <div><h2 id="skills-heading">My stack<span>.</span></h2><p>Tools I use to build, debug and ship.</p></div>
-      {% if stack %}<p class="v5-stack-count">{{ stack_count }} tools across {{ stack|length }} categories</p>{% endif %}
+      {% if stack %}<p class="v5-stack-count">{{ count.tools }} {{ 'tool' if count.tools == 1 else 'tools' }} across {{ stack|length }} {{ 'category' if stack|length == 1 else 'categories' }}</p>{% endif %}
     </header>
     {% if stack %}
     <div class="v5-stack-filters" role="group" aria-label="Filter tools by category" hidden>
@@ -14,18 +19,24 @@
     <p class="sr-only" data-stack-results role="status"></p>
     <div class="v5-stack-grid" id="stack-categories">
       {% for key, title, description, mark, entries in stack %}
+      {% set shown = namespace(primary=[], supporting=[]) %}
+      {% for name in stack_order %}{% set shown.primary = shown.primary + (entries|selectattr('name', 'equalto', name)|list) %}{% endfor %}
+      {% for tool in entries %}
+        {% if aliases.get(tool.name|lower) not in names and tool not in shown.primary %}{% set shown.supporting = shown.supporting + [tool] %}{% endif %}
+      {% endfor %}
+      {% set display_tools = shown.primary + shown.supporting %}
       <article class="v5-stack-card" data-stack-category="{{ key }}" data-v5-reveal>
         <div class="v5-stack-card-top">
           <span class="v5-stack-symbol" aria-hidden="true">{{ mark }}</span>
-          <span class="v5-stack-category-count">{{ entries|length }} {{ 'tool' if entries|length == 1 else 'tools' }}</span>
+          <span class="v5-stack-category-count">{{ display_tools|length }} {{ 'tool' if display_tools|length == 1 else 'tools' }}</span>
         </div>
         <h3>{{ title }}</h3>
         <p>{{ description }}</p>
         <ul class="v5-stack-tools" aria-label="{{ title }} tools">
-          {% for tool in entries %}
+          {% for tool in display_tools %}
           <li>
             {% if tool.icon_filename %}<img src="{{ url_for('static', filename=tool.icon_filename) }}" alt="" loading="lazy" decoding="async" width="16" height="16">{% endif %}
-            {{ tool.name }}
+            {{ 'AWS deployment practices' if tool.name|lower == 'aws & deployment' and 'aws ec2' in names else tool.name }}
           </li>
           {% endfor %}
         </ul>

@@ -122,10 +122,9 @@ def test_certificate_anchor_and_navigation_remain_visible_without_records(client
     footer = markup.split('aria-label="Footer navigation"', 1)[1].split("</nav>", 1)[0]
     assert 'href="#certificates">Certificates</a>' in footer
     assert '<section class="certificates section-pad" id="certificates"' in markup
-    assert 'class="certificate-drawer"' in markup
-    assert 'class="certificate-empty"' in markup
+    assert 'class="certificate-drawer"' not in markup
     assert '>Certificates</a>' in markup
-    assert 'Credential showcase coming soon.' in markup
+    assert 'There are no published certificate records yet.' in markup
     assert 'Collected a few' not in markup
 
 

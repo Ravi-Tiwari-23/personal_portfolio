@@ -8,7 +8,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const origin = 'http://127.0.0.1:5025';
 const output = path.resolve(process.env.PORTFOLIO_QA_OUTPUT || 'output/portfolio-cinematic');
 fs.mkdirSync(output, { recursive: true });
-const routes = ['/', '/projects', '/projects/printeze', '/about', '/contact?service=business', '/services/web-development', '/missing-v5-page'];
+const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/contact?service=business', '/services/web-development', '/missing-v5-page'];
 
 (async () => {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
@@ -46,7 +46,7 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/contact?serv
   }
   const matrix = [];
   try {
-    for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+    for (const width of [320, 360, 390, 414, 768, 1024, 1280, 1440]) {
       const context = await browserContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       const errors = [];
@@ -178,12 +178,15 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/contact?serv
     await phone.getByRole('button', { name: 'Continue' }).click();
     await phone.getByLabel('Full name').fill('V5 Browser QA');
     await phone.getByLabel('Email address').fill('v5-browser@example.com');
+    let contactPosts = 0;
+    phone.on('request', request => { if (request.method() === 'POST') contactPosts += 1; });
     const [submission] = await Promise.all([
       phone.waitForResponse(response => response.request().method() === 'POST'),
-      phone.getByRole('button', { name: 'Send project inquiry' }).click(),
+      phone.locator('.contact-form').evaluate(form => { form.requestSubmit(); form.requestSubmit(); }),
     ]);
     assert.equal(submission.status(), 302, submission.status() === 302 ? '' : (await submission.text()).match(/<div class="form-errors"[^>]*>(.*?)<\/div>|<h1>(.*?)<\/h1>/s)?.[0]);
     await phone.getByText('Message shipped. No bugs attached.').waitFor();
+    assert.equal(contactPosts, 1);
     await mobile.close();
 
     const reducedContext = await browserContext({ reducedMotion: 'reduce' });
@@ -221,25 +224,105 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/contact?serv
     await sweep.locator('#faq summary').first().click();
     assert(await sweep.locator('#faq details').first().evaluate(details => details.open));
     await sweepContext.close();
+
+    for (const mode of ['full', 'reduced', 'off']) {
+      const galleryContext = await browserContext({ viewport: { width: 1363, height: 936 } });
+      await galleryContext.addInitScript(value => localStorage.setItem('portfolio-motion', value), mode);
+      const gallery = await galleryContext.newPage();
+      await gallery.goto(origin + '/projects');
+      const filters = gallery.locator('.filters');
+      const category = filters.getByRole('button', { name: 'Geospatial analytics', exact: true });
+      const caseLink = gallery.getByRole('link', { name: 'View case study for Falcon Eye', exact: true });
+      for (const keyboard of [false, true]) {
+        if (keyboard) await category.press('Enter');
+        else await category.click();
+        await gallery.waitForURL(url => url.searchParams.get('category') === 'Geospatial analytics');
+        assert.equal(await category.getAttribute('aria-pressed'), 'true');
+        assert.equal(await gallery.locator('.catalogue-count').textContent(), '1 project');
+        if (keyboard) await caseLink.press('Enter');
+        else await caseLink.click();
+        await gallery.waitForURL('**/projects/falcon-eye');
+        assert.equal(await gallery.locator('.desktop-nav').getByRole('link', { name: 'Work' }).getAttribute('aria-current'), 'location');
+        await gallery.goBack();
+        assert.equal(await gallery.locator('.catalogue-count').textContent(), '1 project');
+        await gallery.reload();
+        assert.equal(await category.getAttribute('aria-pressed'), 'true');
+        await filters.getByRole('button', { name: 'All', exact: true }).click();
+        await gallery.waitForURL(url => !url.searchParams.get('category'));
+        assert.match(await gallery.locator('.catalogue-count').textContent(), /^\d+ projects$/);
+      }
+      await gallery.goto(origin + '/projects?category=missing-test-category');
+      assert.equal(await gallery.locator('.catalogue-count').textContent(), 'No projects');
+      await gallery.goto(origin + '/#projects');
+      await gallery.waitForFunction(() => document.querySelector('.desktop-nav a[data-home-section=projects]')?.getAttribute('aria-current') === 'location');
+      await gallery.locator('.desktop-nav').getByRole('link', { name: 'Résumé' }).click();
+      await gallery.waitForURL('**/resume');
+      assert.equal(await gallery.locator('main .project-panel').count(), 0);
+      assert.equal(await gallery.locator('main h1').count(), 1);
+      await gallery.locator('.desktop-nav').getByRole('link', { name: 'About' }).click();
+      await gallery.waitForURL('**/about');
+      await gallery.locator('.desktop-nav').getByRole('link', { name: 'Contact' }).click();
+      await gallery.waitForURL('**/contact');
+      assert.equal(await gallery.getByLabel('Email', { exact: true }).getAttribute('type'), 'email');
+      await gallery.goBack();
+      await gallery.waitForURL('**/about');
+      assert.equal(await gallery.locator('.desktop-nav').getByRole('link', { name: 'About' }).getAttribute('aria-current'), 'page');
+      await galleryContext.close();
+    }
+
+    const catalogContext = await browserContext({ reducedMotion: 'reduce' });
+    const catalog = await catalogContext.newPage();
+    await catalog.goto(origin + '/projects');
+    const categories = await catalog.locator('.filters button:not([data-filter=all])').evaluateAll(buttons => buttons.map(button => button.value));
+    const cases = await catalog.locator('.catalogue-project-title a').evaluateAll(links => links.map(link => link.href));
+    for (const category of categories) {
+      await catalog.getByRole('button', { name: category, exact: true }).click();
+      await catalog.waitForURL(url => url.searchParams.get('category') === category);
+      const cards = catalog.locator('#project-list .project-row');
+      assert((await cards.count()) > 0);
+      assert((await cards.evaluateAll(rows => rows.map(row => row.dataset.category))).every(value => value === category.toLowerCase()));
+    }
+    for (const destination of cases) {
+      assert.equal((await catalog.goto(destination)).status(), 200);
+      assert.equal(await catalog.locator('.case-nav a').count(), 2);
+      const disclosure = catalog.locator('.case-study details').first();
+      if (await disclosure.count()) {
+        const open = await disclosure.evaluate(node => node.open);
+        await disclosure.locator('summary').click();
+        assert.equal(await disclosure.evaluate(node => node.open), !open);
+      }
+    }
+    await catalogContext.close();
+
     const noScriptContext = await browserContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const noScript = await noScriptContext.newPage();
     await noScript.goto(origin + '/contact?service=business');
     assert.equal(await noScript.getByLabel('Project type').inputValue(), 'business');
     for (const label of ['Project requirements', 'Full name', 'Email address']) assert.equal(await noScript.getByLabel(label).isVisible(), true);
+    await noScript.goto(origin + '/projects');
+    await noScript.getByRole('button', { name: 'Geospatial analytics', exact: true }).click();
+    assert.equal(await noScript.locator('.catalogue-count').textContent(), '1 project');
+    await noScript.getByRole('link', { name: 'View case study for Falcon Eye', exact: true }).click();
+    await noScript.waitForURL('**/projects/falcon-eye');
+    await noScript.goto(origin + '/resume');
+    assert.equal(await noScript.locator('.resume-document img').isVisible(), true);
     await noScriptContext.close();
     const accessibility = {};
     if (process.env.PORTFOLIO_QA_AXE) {
       const auditContext = await browserContext({ reducedMotion: 'reduce' });
       const auditPage = await auditContext.newPage();
-      for (const route of ['/', '/projects', '/about', '/contact?service=business', '/services/web-development']) {
+      for (const route of ['/', '/projects', '/about', '/resume', '/contact?service=business', '/services/web-development']) {
         await auditPage.goto(origin + route);
         await auditPage.evaluate(fs.readFileSync(process.env.PORTFOLIO_QA_AXE, 'utf8'));
-        accessibility[route] = await auditPage.evaluate(async () => {
+        for (const theme of ['light', 'dark']) {
+          await auditPage.locator('html').evaluate((root, value) => { root.dataset.theme = value; }, theme);
+          accessibility[route + ' ' + theme] = await auditPage.evaluate(async () => {
           const { violations, passes } = await axe.run();
           return { passes: passes.length, violations: violations.map(({ id, impact, nodes }) => ({
             id, impact, nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
           })) };
         });
+      }
       }
       await auditContext.close();
     }

@@ -6,7 +6,7 @@
           <div class="v5-slide-image">
             {% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
             {% if media %}
-            <img src="{{ responsive_image_url(media, 800) }}" srcset="{{ responsive_image_url(media, 400) }} 400w, {{ responsive_image_url(media, 800) }} 800w" sizes="(max-width: 850px) 86vw, 480px" decoding="async" loading="{{ 'eager' if loop.first else 'lazy' }}" alt="{{ project.images[0].alt_text if not project.thumbnail and project.images else project.title ~ ' project screenshot' }}" width="800" height="450">
+            <img src="{{ responsive_image_url(media, 800) }}" srcset="{{ responsive_image_url(media, 400) }} 400w, {{ responsive_image_url(media, 800) }} 800w" sizes="(max-width: 850px) 86vw, 480px" decoding="async" loading="lazy" alt="{{ project.images[0].alt_text if not project.thumbnail and project.images else project.title ~ ' project artwork' }}" width="800" height="450">
             {% else %}{% include "_project_cover.html" %}{% endif %}
           </div>
           <div class="v5-slide-copy">

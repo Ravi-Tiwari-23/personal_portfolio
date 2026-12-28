@@ -161,8 +161,9 @@
     frame = 0;
     if (document.hidden || !desktop.matches || !width || !height) return;
     const full = profile() === 'full';
-    const liveCamera = full;
-    const frameInterval = !anchor || position > .85 ? 58 : 28;
+    const heroIsVisible = anchor && anchorY - scrollY > -anchorSize * .4 && anchorY - scrollY < height + anchorSize * .4;
+    const liveCamera = full && heroIsVisible;
+    const frameInterval = 28;
     if (liveCamera && last && now - last < frameInterval) {
       schedule();
       return;
@@ -176,7 +177,6 @@
     light = liveCamera ? light.map((channel,i) => channel + (targetLight[i] - channel) * .055) : targetLight;
     const lightTheme = root.dataset.theme === 'light';
     const heroWeight = anchor ? 1 - position : 0;
-    const heroIsVisible = anchor && anchorY - scrollY > -anchorSize * .4;
     const useCore = anchor && (full ? heroWeight > .07 && heroIsVisible : heroIsVisible);
     const x = useCore ? anchorX + currentX * 34 + position * width * .1 : width * .89;
     const y = useCore ? anchorY - scrollY + currentY * 26 : height * .46;
