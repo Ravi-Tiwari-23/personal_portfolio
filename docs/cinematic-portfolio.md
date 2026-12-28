@@ -1,6 +1,6 @@
 # Cinematic portfolio review
 
-The homepage pairs a responsive processor illustration with a scrolling perspective grid, luminous orbital trails, and moving signal pulses. The animation runs in Full motion on mobile and desktop. On fine-pointer devices, the illustration also responds to pointer movement. The headline cycles through websites, web apps, and automations in a fixed slot. Assistive technology gets one stable heading. The processor stays visible with JavaScript disabled and when motion is reduced or turned off. The hero stops animating outside the viewport or when the tab is hidden. Interior pages keep their existing decorative canvas.
+The homepage pairs a responsive processor illustration with one animated orbital trail. The trail runs in Full motion and stops outside the viewport or when the tab is hidden. The headline passes through websites, web apps, and automations once, then settles on websites. Assistive technology gets one stable heading. The processor stays visible with JavaScript disabled and when motion is reduced or turned off. On phones, the smaller artwork and compact featured cards bring a real case study into view sooner. Interior pages keep their existing decorative canvas.
 
 The processor artwork was made with the built-in ImageGen tool. The website uses [the 480-pixel WebP](../app/static/images/hero-processor-480.webp) and [the 960-pixel WebP](../app/static/images/hero-processor-960.webp).
 

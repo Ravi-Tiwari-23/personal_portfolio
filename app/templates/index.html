@@ -4,11 +4,7 @@
 {% block content %}
 {% set inquiry = url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') %}
 <section class="v5-hero">
-  <div class="hero-field" aria-hidden="true">
-    <div class="hero-grid-plane"></div>
-    <div class="hero-orbits"><span></span><span></span><span></span></div>
-    <div class="hero-signals"><span></span><span></span></div>
-  </div>
+  <div class="hero-field" aria-hidden="true"><div class="hero-orbit"></div></div>
   <div class="container v5-hero-grid">
     <div class="hero-intro">
       <p class="hero-identity">Ravi Kumar Tiwari <span>Full-stack developer</span></p>
@@ -27,23 +23,22 @@
         <a class="v5-button" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
         <a class="v5-button v5-outline" href="{{ url_for('main.resume_download') }}">Download résumé <span aria-hidden="true">↓</span></a>
       </div>
-      <a class="hero-contact" href="{{ inquiry }}">Build my website <span aria-hidden="true">↗</span></a>
-      <p class="hero-profile">Bengaluru, India <span aria-hidden="true"></span> Founder of PrintEze</p>
+      <div class="hero-details">
+        <a class="hero-contact" href="{{ inquiry }}">Build my website <span aria-hidden="true">↗</span></a>
+        <p class="hero-profile">Founder of PrintEze <span aria-hidden="true"></span> Bengaluru, India</p>
+      </div>
     </div>
     <div class="hero-stage" aria-hidden="true">
-      <div class="hero-stage-frame">
-        <img class="hero-processor" src="{{ url_for('static', filename='images/hero-processor-960.webp') }}"
-             srcset="{{ url_for('static', filename='images/hero-processor-480.webp') }} 480w, {{ url_for('static', filename='images/hero-processor-960.webp') }} 960w"
-             sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1250px) 46vw, 590px"
-             width="960" height="720" fetchpriority="high" decoding="async" alt="">
-        <span class="hero-sweep"></span>
-      </div>
+      <img class="hero-processor" src="{{ url_for('static', filename='images/hero-processor-960.webp') }}"
+           srcset="{{ url_for('static', filename='images/hero-processor-480.webp') }} 480w, {{ url_for('static', filename='images/hero-processor-960.webp') }} 960w"
+           sizes="(max-width: 650px) min(56vw, 260px), (max-width: 1250px) 46vw, 590px"
+           width="960" height="720" fetchpriority="high" decoding="async" alt="">
     </div>
   </div>
 </section>
 <section class="v5-section v5-work" id="projects">
   <div class="container">
-    <header class="v5-heading v5-heading-split"><h2>Featured work<span>.</span></h2><a href="{{ url_for('projects.index') }}">View all projects <span aria-hidden="true">↗</span></a></header>
+    <header class="v5-heading v5-heading-split"><h2>Featured work<span>.</span></h2><a href="{{ url_for('projects.index') }}">All projects <span aria-hidden="true">↗</span></a></header>
     {% if project_categories|length > 1 %}
     <div class="v5-filters" role="group" aria-label="Filter selected projects" hidden>
       <button data-v5-filter="" aria-pressed="true">All</button>

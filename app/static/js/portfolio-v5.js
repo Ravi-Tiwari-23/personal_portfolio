@@ -168,18 +168,15 @@
   const hero = document.querySelector('.v5-hero');
   if (hero) {
     const words = [...hero.querySelectorAll('[data-hero-word]')];
-    const stage = hero.querySelector('.hero-stage');
     let active = 0;
     let interval;
     let visible = true;
-    let frame = 0;
-    let tiltX = 0, tiltY = 0;
+    let introFinished = false;
 
-    const resetTilt = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      stage.style.removeProperty('--hero-tilt-x');
-      stage.style.removeProperty('--hero-tilt-y');
+    const finishIntro = () => {
+      clearInterval(interval);
+      interval = undefined;
+      introFinished = true;
     };
     const changeWord = () => {
       words.forEach((word, index) => {
@@ -188,32 +185,21 @@
       words[active].dataset.state = 'leaving';
       active = (active + 1) % words.length;
       words[active].dataset.state = 'current';
+      if (active === 0) finishIntro();
     };
     const syncHero = () => {
-      clearInterval(interval);
       const running = visible && canAnimate();
       hero.classList.toggle('hero-in-view', running);
-      if (running) interval = setInterval(changeWord, 3200);
-      else resetTilt();
-      if (mode() !== 'full') {
-        active = 0;
-        words.forEach(word => word.removeAttribute('data-state'));
-        words[active].dataset.state = 'current';
+      if (running && !introFinished && !interval) interval = setInterval(changeWord, 1500);
+      if (!running && interval) {
+        finishIntro();
+        words.forEach((word, index) => {
+          if (index === 0) word.dataset.state = 'current';
+          else word.removeAttribute('data-state');
+        });
       }
     };
 
-    stage.addEventListener('pointermove', event => {
-      if (!fine.matches || !canAnimate() || !visible) return;
-      const bounds = stage.getBoundingClientRect();
-      tiltX = ((event.clientX - bounds.left) / bounds.width - .5) * 7;
-      tiltY = (.5 - (event.clientY - bounds.top) / bounds.height) * 5;
-      if (!frame) frame = requestAnimationFrame(() => {
-        stage.style.setProperty('--hero-tilt-x', tiltX + 'deg');
-        stage.style.setProperty('--hero-tilt-y', tiltY + 'deg');
-        frame = 0;
-      });
-    }, { passive: true });
-    stage.addEventListener('pointerleave', resetTilt);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
