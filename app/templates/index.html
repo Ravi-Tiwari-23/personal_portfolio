@@ -1,25 +1,43 @@
 {% extends "base.html" %}
 {% block body_class %}home-page{% endblock %}
-{% block extra_styles %}<link rel="preload" as="image" media="(max-width: 719px)" href="{{ url_for('static', filename='images/circuit-core-mobile.webp') }}">{% endblock %}
 {% block extra_scripts %}<script src="{{ url_for('static', filename='js/skills.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% set inquiry = url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') %}
 <section class="v5-hero">
-  {% include "_v5_circuit.html" %}
+  <div class="hero-field" aria-hidden="true">
+    <div class="hero-grid-plane"></div>
+    <div class="hero-orbits"><span></span><span></span><span></span></div>
+    <div class="hero-signals"><span></span><span></span></div>
+  </div>
   <div class="container v5-hero-grid">
-    <div class="v5-intro">
-      <p class="v5-label">Ravi Kumar Tiwari · Full-stack developer</p>
-      <h1><span>I build websites.</span><span>Not headaches<span class="v5-period">.</span></span></h1>
-      <p class="v5-lead">Software developer in Bengaluru, founder of PrintEze. I build full-stack apps and the APIs behind them.</p>
-      <div class="v5-actions"><a class="v5-button" href="#projects">Explore my work <span aria-hidden="true">↓</span></a><a class="v5-button v5-outline" href="{{ url_for('main.resume_download') }}">Download résumé <span aria-hidden="true">↓</span></a><a class="hero-contact" href="{{ inquiry }}">Build my website <span aria-hidden="true">↗</span></a></div>
-      <p class="hero-stack">Python · Django · React · Next.js · PostgreSQL · AWS</p>
-      <p class="v5-caption"><span class="v5-joke-node" aria-hidden="true"></span> <span data-v5-joke>Bugs fear me. Mostly.</span></p>
+    <div class="hero-intro">
+      <p class="hero-identity">Ravi Kumar Tiwari <span>Full-stack developer</span></p>
+      <h1 class="hero-title">
+        <span class="sr-only">I build websites, web apps, and automations.</span>
+        <span class="hero-title-line" aria-hidden="true">I build</span>
+        <span class="hero-words" aria-hidden="true">
+          <span data-hero-word data-state="current">websites<span>.</span></span>
+          <span data-hero-word>web apps<span>.</span></span>
+          <span data-hero-word>automations<span>.</span></span>
+        </span>
+      </h1>
+      <p class="hero-promise">Not headaches.</p>
+      <p class="hero-lead">Fast interfaces, reliable APIs, and tools that take repetitive work off your plate.</p>
+      <div class="v5-actions hero-actions">
+        <a class="v5-button" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
+        <a class="v5-button v5-outline" href="{{ url_for('main.resume_download') }}">Download résumé <span aria-hidden="true">↓</span></a>
+      </div>
+      <a class="hero-contact" href="{{ inquiry }}">Build my website <span aria-hidden="true">↗</span></a>
+      <p class="hero-profile">Bengaluru, India <span aria-hidden="true"></span> Founder of PrintEze</p>
     </div>
-    <div class="cinema-hero-object" data-core-anchor aria-hidden="true">
-      <span class="cinema-orbit-mark"></span>
-      <span class="cinema-mobile-core"></span>
-      <span class="cinema-mobile-trace" data-ambient><i></i></span>
-      <span class="cinema-mobile-trace cinema-mobile-trace-return" data-ambient><i></i></span>
+    <div class="hero-stage" aria-hidden="true">
+      <div class="hero-stage-frame">
+        <img class="hero-processor" src="{{ url_for('static', filename='images/hero-processor-960.webp') }}"
+             srcset="{{ url_for('static', filename='images/hero-processor-480.webp') }} 480w, {{ url_for('static', filename='images/hero-processor-960.webp') }} 960w"
+             sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1250px) 46vw, 590px"
+             width="960" height="720" fetchpriority="high" decoding="async" alt="">
+        <span class="hero-sweep"></span>
+      </div>
     </div>
   </div>
 </section>

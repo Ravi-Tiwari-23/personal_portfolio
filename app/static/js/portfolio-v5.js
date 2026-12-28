@@ -42,41 +42,6 @@
   desktopScene.addEventListener('change', loadDesktopScene);
   loadDesktopScene();
 
-  const mobileCore = document.querySelector('.cinema-mobile-core');
-  if (mobileCore) {
-    let coreFrame = 0;
-    let coreVisible = true;
-    const updateCore = () => {
-      coreFrame = 0;
-      if (!canAnimate() || desktopScene.matches) {
-        mobileCore.style.removeProperty('--core-drift');
-        mobileCore.style.removeProperty('--core-turn');
-        return;
-      }
-      const progress = Math.min(scrollY / innerHeight, 1);
-      mobileCore.style.setProperty('--core-drift', `${progress * -23}px`);
-      mobileCore.style.setProperty('--core-turn', `${progress * 9}deg`);
-    };
-    window.addEventListener('scroll', () => {
-      if (coreVisible && !coreFrame && canAnimate() && !desktopScene.matches) coreFrame = requestAnimationFrame(updateCore);
-    }, { passive: true });
-    document.addEventListener('portfolio:motion', updateCore);
-    desktopScene.addEventListener('change', updateCore);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        coreVisible = entry.isIntersecting;
-        if (coreVisible) updateCore();
-      }).observe(mobileCore.parentElement);
-      const chapterObserver = new IntersectionObserver(entries => {
-        if (desktopScene.matches) return;
-        const active = entries.findLast(entry => entry.isIntersecting);
-        if (active) root.dataset.cinemaChapter = active.target.id;
-      }, { rootMargin: '-16% 0px -62% 0px' });
-      document.querySelectorAll('.v5-hero, #services, #projects, #about, #skills, #process, #contact').forEach(section => chapterObserver.observe(section));
-    }
-    updateCore();
-  }
-
   if ('IntersectionObserver' in window) {
     root.classList.add('v5-enhanced');
     const ambientObserver = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -201,40 +166,62 @@
   }
 
   const hero = document.querySelector('.v5-hero');
-  const joke = document.querySelector('[data-v5-joke]');
-  if (hero && joke) {
-    const jokes = ['Bugs fear me. Mostly.', 'Works on my machine. And yours.', 'Coffee in. Code out.', 'Less meetings. More commits.', 'My keyboard has seen things.'];
-    const circuit = hero.querySelector('.v5-circuit');
-    let frame = 0, offsetX = 0, offsetY = 0, jokeIndex = 0, jokeTimer, heroVisible = true;
-    const queueParallax = (x, y) => {
-      offsetX = x;
-      offsetY = y;
+  if (hero) {
+    const words = [...hero.querySelectorAll('[data-hero-word]')];
+    const stage = hero.querySelector('.hero-stage');
+    let active = 0;
+    let interval;
+    let visible = true;
+    let frame = 0;
+    let tiltX = 0, tiltY = 0;
+
+    const resetTilt = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      stage.style.removeProperty('--hero-tilt-x');
+      stage.style.removeProperty('--hero-tilt-y');
+    };
+    const changeWord = () => {
+      words.forEach((word, index) => {
+        if (index !== active) word.removeAttribute('data-state');
+      });
+      words[active].dataset.state = 'leaving';
+      active = (active + 1) % words.length;
+      words[active].dataset.state = 'current';
+    };
+    const syncHero = () => {
+      clearInterval(interval);
+      const running = visible && canAnimate();
+      hero.classList.toggle('hero-in-view', running);
+      if (running) interval = setInterval(changeWord, 3200);
+      else resetTilt();
+      if (mode() !== 'full') {
+        active = 0;
+        words.forEach(word => word.removeAttribute('data-state'));
+        words[active].dataset.state = 'current';
+      }
+    };
+
+    stage.addEventListener('pointermove', event => {
+      if (!fine.matches || !canAnimate() || !visible) return;
+      const bounds = stage.getBoundingClientRect();
+      tiltX = ((event.clientX - bounds.left) / bounds.width - .5) * 7;
+      tiltY = (.5 - (event.clientY - bounds.top) / bounds.height) * 5;
       if (!frame) frame = requestAnimationFrame(() => {
-        circuit.style.setProperty('--circuit-x', offsetX + 'px');
-        circuit.style.setProperty('--circuit-y', offsetY + 'px');
+        stage.style.setProperty('--hero-tilt-x', tiltX + 'deg');
+        stage.style.setProperty('--hero-tilt-y', tiltY + 'deg');
         frame = 0;
       });
-    };
-    hero.addEventListener('pointermove', event => {
-      if (!fine.matches || !canAnimate()) return;
-      const bounds = hero.getBoundingClientRect();
-      queueParallax((event.clientX - bounds.left - bounds.width / 2) / bounds.width * 16,
-                    (event.clientY - bounds.top - bounds.height / 2) / bounds.height * 12);
     }, { passive: true });
-    hero.addEventListener('pointerleave', () => queueParallax(0, 0));
-    function scheduleJokes() {
-      clearInterval(jokeTimer);
-      if (heroVisible && canAnimate()) jokeTimer = setInterval(() => {
-        jokeIndex = (jokeIndex + 1) % jokes.length;
-        joke.textContent = jokes[jokeIndex];
-      }, 6000);
-      else queueParallax(0, 0);
-    }
+    stage.addEventListener('pointerleave', resetTilt);
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; scheduleJokes(); }).observe(hero);
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        syncHero();
+      }, { threshold: .15 }).observe(hero);
     }
-    document.addEventListener('portfolio:motion', scheduleJokes);
-    scheduleJokes();
+    document.addEventListener('portfolio:motion', syncHero);
+    syncHero();
   }
 
   document.querySelectorAll('[data-magnetic]').forEach(button => {

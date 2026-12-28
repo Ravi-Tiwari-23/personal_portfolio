@@ -29,7 +29,7 @@
 </head>
 <body class="galaxy-site notebook-site ravi-exe {% block body_class %}{% endblock %}">
   {% set on_home = request.endpoint == 'main.index' %}
-  <div class="cinema-backdrop" aria-hidden="true"><canvas data-cinema-scene data-renderer="{{ url_for('static', filename='js/cinematic-scene.js') }}"></canvas></div>
+  {% if not on_home %}<div class="cinema-backdrop" aria-hidden="true"><canvas data-cinema-scene data-renderer="{{ url_for('static', filename='js/cinematic-scene.js') }}"></canvas></div>{% endif %}
   <div class="reading-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to content</a>
 

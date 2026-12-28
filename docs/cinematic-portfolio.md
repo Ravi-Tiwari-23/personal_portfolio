@@ -1,6 +1,10 @@
 # Cinematic portfolio review
 
-On desktop, the circuit scene projects original 3D geometry onto Canvas. Its camera and lighting react to pointer movement and scroll position. The renderer caps its resolution and frame rate and pauses when the tab is hidden. On mobile, a 50 KB WebP of the same artwork reacts to scroll through a CSS perspective transform. Separate transform animations move the circuit signals, while the ambient light changes by section. The desktop renderer is skipped on mobile.
+The homepage pairs a responsive processor illustration with a scrolling perspective grid, luminous orbital trails, and moving signal pulses. The animation runs in Full motion on mobile and desktop. On fine-pointer devices, the illustration also responds to pointer movement. The headline cycles through websites, web apps, and automations in a fixed slot. Assistive technology gets one stable heading. The processor stays visible with JavaScript disabled and when motion is reduced or turned off. The hero stops animating outside the viewport or when the tab is hidden. Interior pages keep their existing decorative canvas.
+
+The processor artwork was made with the built-in ImageGen tool. The website uses [the 480-pixel WebP](../app/static/images/hero-processor-480.webp) and [the 960-pixel WebP](../app/static/images/hero-processor-960.webp).
+
+> Use case: stylized-concept. Asset: premium software developer portfolio hero artwork, landscape 4:3. One imagined desktop processor, floating in an exploded isometric technical assembly with three clearly separated square layers: a smoky translucent lavender glass lid, a warm peach-lit silicon tile, and a graphite ceramic circuit substrate with precise etched electronics. Subject angled toward camera, centered, contained with ample dark space at all edges, fills about 65 percent of frame. Elegant editorial product photography with crisp physically plausible reflections, subtle violet rim lighting, deep nearly-black violet studio environment, restrained warm peach glow, clean large forms and small refined machining details. A tiny far background haze only, the backdrop is quiet for animated overlays added in code. Sophisticated and minimal, no text, no digits, no labels, no icons, no UI, no watermark, no frame.
 
 The mobile page also defers rendering of large sections outside the viewport and uses the same self-hosted font compressed to WOFF2 (49 KB, down from 137 KB). The project carousel still uses perspective transitions, touch navigation, and the selected project’s backlight.
 
@@ -16,7 +20,7 @@ Run `python tests/portfolio_v5_preview.py` to start an isolated local preview at
 - `output/portfolio-cinematic/motion-demo.webm` records the scene, project carousel and scrolling.
 - `output/portfolio-cinematic/browser.json`, `lighthouse-before-mobile.json`, and `lighthouse.json` contain the automated checks and mobile audit comparison.
 
-## Verification
+## Original cinematic release verification
 
 - 92 Flask tests and 8 JavaScript unit tests passed.
 - Chromium passed 98 combinations of page, theme and viewport across seven widths from 320 to 1920 px. The browser checks covered autoplay, keyboard and touch navigation, pause, circuit movement, all seven service inquiry links, the inquiry form with CSRF, and no JavaScript.

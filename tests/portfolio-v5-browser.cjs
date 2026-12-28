@@ -59,13 +59,7 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, [width, theme, route].join(' '));
           matrix.push({ width, theme, route });
           if (route === '/' && theme === 'dark' && [390, 1440].includes(width)) {
-            if (width >= 720) await page.waitForFunction(() => document.documentElement.classList.contains('cinema-rendered'));
-            else await page.waitForFunction(async () => {
-              const asset = new Image();
-              asset.src = getComputedStyle(document.querySelector('.cinema-mobile-core')).backgroundImage.slice(5, -2);
-              await asset.decode();
-              return asset.naturalWidth > 0;
-            });
+            await page.locator('.hero-processor').evaluate(image => image.decode());
             await page.screenshot({ path: path.join(output, `home-${width}.png`), fullPage: true, style: '.home-page main * { content-visibility:visible!important; }' });
             await page.screenshot({ path: path.join(output, `hero-${width}.png`) });
           }
@@ -95,20 +89,25 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     });
     await page.goto(origin);
     const title = () => page.locator('[data-v5-slide][data-state=active] [data-slide-title]').textContent();
-    const scene = page.locator('[data-cinema-scene]');
-    await page.waitForFunction(() => document.documentElement.classList.contains('cinema-rendered'));
-    const firstScene = await scene.evaluate(canvas => canvas.toDataURL());
-    await page.mouse.move(965, 250, { steps: 12 });
-    await page.waitForTimeout(800);
-    assert.notEqual(await scene.evaluate(canvas => canvas.toDataURL()), firstScene);
-    const circuit = page.locator('.v5-hero .v5-packets path').first();
-    const position = () => circuit.evaluate(node => getComputedStyle(node).strokeDashoffset);
-    const signalStart = await position();
-    await page.waitForTimeout(200);
-    assert.notEqual(await position(), signalStart);
+    const heroTitle = page.getByRole('heading', { name: 'I build websites, web apps, and automations.' });
+    await heroTitle.waitFor();
+    const currentWord = page.locator('[data-hero-word][data-state=current]');
+    assert.equal(await currentWord.textContent(), 'websites.');
+    const heroActions = await page.locator('.hero-actions').boundingBox();
+    const stage = page.locator('.hero-stage');
+    const stageBounds = await stage.boundingBox();
+    await page.mouse.move(stageBounds.x + stageBounds.width * .8, stageBounds.y + stageBounds.height * .2, { steps: 8 });
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.hero-stage-frame')).transform !== 'matrix(1, 0, 0, 1, 0, 0)' &&
+      document.querySelector('.hero-stage').style.getPropertyValue('--hero-tilt-x') !== '');
+    const orbit = page.locator('.hero-orbits span').first();
+    const orbitStart = await orbit.evaluate(node => getComputedStyle(node, '::after').transform);
+    await page.waitForFunction(start => getComputedStyle(document.querySelector('.hero-orbits span'), '::after').transform !== start, orbitStart);
+    await page.waitForFunction(() => document.querySelector('[data-hero-word][data-state=current]').textContent === 'web apps.');
+    assert.equal((await page.locator('.hero-actions').boundingBox()).y, heroActions.y);
     await page.mouse.move(2, 2);
     await page.evaluate(() => window.scrollTo({ top: document.querySelector('#projects').offsetTop - 75, behavior: 'smooth' }));
     await page.locator('.v5-carousel-controls').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => !document.querySelector('.v5-hero').classList.contains('hero-in-view'));
     const first = await title();
     await page.waitForFunction(first => document.querySelector('[data-v5-slide][data-state=active] [data-slide-title]')?.textContent !== first, first);
     await page.getByRole('button', { name: 'Pause slideshow' }).click();
@@ -143,16 +142,16 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     const mobileRequests = [];
     phone.on('request', request => mobileRequests.push(request.url()));
     await phone.goto(origin);
-    await phone.locator('.cinema-hero-object').scrollIntoViewIfNeeded();
-    assert(mobileRequests.some(url => url.endsWith('/circuit-core-mobile.webp')));
+    const processor = phone.locator('.hero-processor');
+    await processor.evaluate(image => image.decode());
+    assert.match(await processor.evaluate(image => image.currentSrc), /hero-processor-480\.webp$/);
     assert(!mobileRequests.some(url => url.endsWith('/cinematic-scene.js')));
-    const mobileSignal = phone.locator('.cinema-mobile-trace i').first();
-    const mobileOffset = await mobileSignal.evaluate(signal => getComputedStyle(signal).transform);
-    await phone.waitForFunction(offset => getComputedStyle(document.querySelector('.cinema-mobile-trace i')).transform !== offset, mobileOffset);
-    const mobileCore = phone.locator('.cinema-mobile-core');
-    const mobileFrame = await mobileCore.evaluate(core => getComputedStyle(core).transform);
-    await phone.evaluate(() => window.scrollBy({ top: 120, behavior: 'instant' }));
-    await phone.waitForFunction(frame => getComputedStyle(document.querySelector('.cinema-mobile-core')).transform !== frame, mobileFrame);
+    const mobileWord = await phone.locator('[data-hero-word][data-state=current]').textContent();
+    await phone.waitForFunction(old => document.querySelector('[data-hero-word][data-state=current]').textContent !== old, mobileWord);
+    const gridStart = await phone.locator('.hero-grid-plane').evaluate(node => getComputedStyle(node, '::before').transform);
+    await phone.waitForFunction(start => getComputedStyle(document.querySelector('.hero-grid-plane'), '::before').transform !== start, gridStart);
+    assert.equal(await phone.locator('.hero-signals span').first().evaluate(node => getComputedStyle(node, '::after').animationName), 'hero-signal-flow');
+    assert.equal(await phone.locator('.hero-sweep').evaluate(node => getComputedStyle(node, '::after').animationName), 'hero-light-sweep');
     await phone.locator('.menu-toggle').click();
     await phone.keyboard.press('Escape');
     assert.equal(await phone.locator('.menu-toggle').getAttribute('aria-expanded'), 'false');
@@ -195,14 +194,14 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     assert.equal(await reduced.locator('[data-v5-rotation]').isDisabled(), true);
     assert.equal(await reduced.getByLabel('Motion mode').inputValue(), 'reduced');
     assert.equal(await reduced.getByLabel('Motion mode').locator('option[value=full]').evaluate(option => option.disabled), true);
-    assert.equal(await reduced.locator('.v5-hero .v5-packets path').first().evaluate(node => getComputedStyle(node).animationName), 'none');
+    assert.equal(await reduced.locator('.hero-orbits span').first().evaluate(node => getComputedStyle(node, '::after').animationName), 'none');
+    await reduced.waitForFunction(() => !document.querySelector('.v5-hero').classList.contains('hero-in-view'));
+    assert.equal(await reduced.locator('[data-hero-word][data-state=current]').textContent(), 'websites.');
     await reduced.getByLabel('Motion mode').selectOption('off');
     await reduced.reload();
     assert.equal(await reduced.getByLabel('Motion mode').inputValue(), 'off');
-    await reduced.waitForFunction(() => document.documentElement.classList.contains('cinema-rendered'));
-    const still = await reduced.locator('[data-cinema-scene]').evaluate(canvas => canvas.toDataURL());
-    await reduced.waitForTimeout(250);
-    assert.equal(await reduced.locator('[data-cinema-scene]').evaluate(canvas => canvas.toDataURL()), still);
+    assert.equal(await reduced.locator('.hero-sweep').evaluate(node => getComputedStyle(node, '::after').animationName), 'none');
+    assert.equal(await reduced.locator('[data-hero-word][data-state=current]').textContent(), 'websites.');
     await reducedContext.close();
     const sweepContext = await browserContext({ reducedMotion: 'reduce' });
     const sweep = await sweepContext.newPage();
@@ -296,6 +295,9 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
 
     const noScriptContext = await browserContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const noScript = await noScriptContext.newPage();
+    await noScript.goto(origin);
+    assert.equal(await noScript.locator('[data-hero-word][data-state=current]').textContent(), 'websites.');
+    assert.equal(await noScript.locator('.hero-processor').evaluate(async image => { await image.decode(); return image.naturalWidth > 0; }), true);
     await noScript.goto(origin + '/contact?service=business');
     assert.equal(await noScript.getByLabel('Project type').inputValue(), 'business');
     for (const label of ['Project requirements', 'Full name', 'Email address']) assert.equal(await noScript.getByLabel(label).isVisible(), true);
@@ -365,7 +367,7 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
       }
       await auditContext.close();
     }
-    fs.writeFileSync(path.join(output, 'browser.json'), JSON.stringify({ matrix, metrics, accessibility, verified: ['autoplay', 'carousel arrows', 'keyboard', 'pause', 'resume', 'touch swipe', 'circuits', 'service animation', 'Escape navigation', 'wizard validation and back', 'CSRF-protected inquiry', 'reduced motion', 'no JavaScript'] }, null, 2));
+    fs.writeFileSync(path.join(output, 'browser.json'), JSON.stringify({ matrix, metrics, accessibility, verified: ['autoplay', 'carousel arrows', 'keyboard', 'pause', 'resume', 'touch swipe', 'hero artwork', 'word transformation', 'hero background and motion preferences', 'service animation', 'Escape navigation', 'wizard validation and back', 'CSRF-protected inquiry', 'reduced motion', 'no JavaScript'] }, null, 2));
     console.log(`${matrix.length} route, theme and viewport checks plus interactive browser checks passed.`);
   } finally {
     await browser.close();
