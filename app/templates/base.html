@@ -51,9 +51,9 @@
       <label class="cinema-motion" data-motion-toggle data-motion-owner="v5" hidden>
         <span class="sr-only">Motion mode</span>
         <select data-motion-mode>
-          <option value="full">Full Motion</option>
-          <option value="reduced">Reduced Motion</option>
-          <option value="off">Motion Off</option>
+          <option value="full">Full motion</option>
+          <option value="reduced">Less motion</option>
+          <option value="off">Motion off</option>
         </select>
       </label>
       <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false" data-theme-toggle>
@@ -68,15 +68,15 @@
   <div class="mobile-menu" id="mobile-menu" aria-hidden="true" inert>
     <nav aria-label="Mobile navigation">
       <a href="{{ url_for('main.index') }}">Home</a>
-      <a href="{{ url_for('main.about') }}"{% if request.endpoint == 'main.about' %} aria-current="page"{% endif %}>About</a>
-      <a href="{{ url_for('main.index') }}#services" data-home-section="services"{% if request.endpoint == 'main.web_development' %} aria-current="location"{% endif %}>Services</a>
-      <a class="nav-website" href="{{ url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') }}">Hire my keyboard</a>
       {% if on_home %}<a href="#projects" data-home-section="projects">Featured work</a>{% endif %}
       <a href="{{ url_for('projects.index') }}"{% if request.endpoint == 'projects.index' %} aria-current="page"{% elif request.endpoint == 'projects.detail' %} aria-current="location"{% endif %}>Projects</a>
+      <a href="{{ url_for('main.index') }}#services" data-home-section="services"{% if request.endpoint == 'main.web_development' %} aria-current="location"{% endif %}>Services</a>
+      <a href="{{ url_for('main.about') }}"{% if request.endpoint == 'main.about' %} aria-current="page"{% endif %}>About</a>
       <a href="{{ url_for('main.index') }}#experience" data-home-section="experience">Experience</a>
+      <a href="{{ url_for('main.resume') }}"{% if request.endpoint == 'main.resume' %} aria-current="page"{% endif %}>Résumé</a>
       <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}" data-home-section="certificates">Certificates</a>
       <a href="{{ url_for('main.contact') }}"{% if request.endpoint == 'main.contact' %} aria-current="page"{% endif %}>Contact</a>
-      <a href="{{ url_for('main.resume') }}"{% if request.endpoint == 'main.resume' %} aria-current="page"{% endif %}>Résumé</a>
+      <a class="nav-website" href="{{ url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') }}">Hire my keyboard</a>
     </nav>
     <p>{{ site.email }} · {{ site.location }}</p>
   </div>

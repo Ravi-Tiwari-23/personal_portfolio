@@ -300,13 +300,24 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     assert.equal(await noScript.getByLabel('Project type').inputValue(), 'business');
     for (const label of ['Project requirements', 'Full name', 'Email address']) assert.equal(await noScript.getByLabel(label).isVisible(), true);
     await noScript.goto(origin + '/projects');
-    await noScript.getByRole('button', { name: 'Geospatial analytics', exact: true }).click();
+    await noScript.getByLabel('Category', { exact: true }).selectOption('Geospatial analytics');
+    await noScript.getByRole('button', { name: 'Apply', exact: true }).click();
     assert.equal(await noScript.locator('.catalogue-count').textContent(), '1 project');
     await noScript.getByRole('link', { name: 'View case study for Falcon Eye', exact: true }).click();
     await noScript.waitForURL('**/projects/falcon-eye');
     await noScript.goto(origin + '/resume');
     assert.equal(await noScript.locator('.resume-document img').isVisible(), true);
     await noScriptContext.close();
+
+    const narrowDesktop = await browserContext({ viewport: { width: 1140, height: 840 } });
+    const narrowPage = await narrowDesktop.newPage();
+    await narrowPage.goto(origin + '/');
+    const contactLink = await narrowPage.locator('.desktop-nav').getByRole('link', { name: 'Contact' }).boundingBox();
+    const hireButton = await narrowPage.locator('.v5-hire').boundingBox();
+    assert(contactLink.x + contactLink.width <= hireButton.x, 'Desktop navigation and Hire CTA must have separate click targets.');
+    await narrowPage.locator('.desktop-nav').getByRole('link', { name: 'Contact' }).click();
+    await narrowPage.waitForURL('**/contact');
+    await narrowDesktop.close();
     const accessibility = {};
     if (process.env.PORTFOLIO_QA_AXE) {
       const auditContext = await browserContext({ reducedMotion: 'reduce' });

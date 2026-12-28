@@ -55,13 +55,13 @@
     if (menuButton?.getAttribute('aria-expanded') !== 'true') return;
     if (event.key === 'Escape') { setMenu(false); menuButton.focus(); }
     if (event.key === 'Tab') {
-      const focusable = [...header.querySelectorAll('a,button'), ...menu.querySelectorAll('a')].filter(el => el.getClientRects().length);
+      const focusable = [...header.querySelectorAll('a,button,select'), ...menu.querySelectorAll('a')].filter(el => el.getClientRects().length);
       const first = focusable[0], last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
   });
-  matchMedia('(min-width: 1151px)').addEventListener('change', event => { if (event.matches) setMenu(false); });
+  matchMedia('(min-width: 1101px)').addEventListener('change', event => { if (event.matches) setMenu(false); });
 
   document.querySelector('.back-to-top')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: motion.matches || root.dataset.motion === 'paused' ? 'instant' : 'smooth' }));
   document.querySelectorAll('.flash button').forEach(button => button.addEventListener('click', () => button.parentElement.remove()));

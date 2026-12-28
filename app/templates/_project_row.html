@@ -1,29 +1,40 @@
-<article class="project-row project-panel" data-category="{{ project.category|lower }}" data-play-category="{{ project_notes.get(project.slug, {}).get('filter', 'other') }}">
-  {% set note = project_notes.get(project.slug, {}) %}
+{% set note = project_notes.get(project.slug, {}) %}
+{% set case_url = url_for('projects.detail', slug=project.slug) %}
+{% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
+<article class="project-panel {{ 'studio-card' if featured_card else 'project-row' }}"
+  {% if featured_card %}data-v5-category="{{ project.category }}"{% if extra_project %} data-extra-project{% endif %}
+  {% else %}data-category="{{ project.category|lower }}" data-play-category="{{ note.get('filter', 'other') }}"{% endif %}>
   <div class="project-card-body">
-    <div class="project-copy">
-      <div class="project-meta"><span>{{ project.category }}</span><span>{{ project.year }}</span></div>
-      {% if note %}<p class="project-status"><span></span>{{ note.status }}</p>{% endif %}
-      <h2 class="catalogue-project-title"><a href="{{ url_for('projects.detail', slug=project.slug) }}">{{ project.title }}</a></h2>
-      <p>{{ project.short_description }}</p>
-      {% if note.get('aside') %}<details class="project-peek"><summary>The nerdy bit <span aria-hidden="true">+</span></summary><p>{{ note.aside }}</p><ul>{% for feature in project.feature_list[:3] %}<li>{{ feature }}</li>{% endfor %}</ul></details>{% endif %}
-      <ul aria-label="Technologies">
-        {% for technology in project.technologies[:4] %}<li>{{ technology.name }}</li>{% endfor %}
-      </ul>
-      <div class="project-actions">
-        {% include "_project_links.html" %}
-        <a class="project-action project-action-detail" href="{{ url_for('projects.detail', slug=project.slug) }}" aria-label="View case study for {{ project.title }}">View case study</a>
+    <div class="project-visual studio-poster poster-{{ note.get('kind', 'build') }}">
+      <a class="project-visual-link" href="{{ case_url }}" aria-label="Open {{ project.title }} case study"></a>
+      {% if media %}
+      <img src="{{ responsive_image_url(media, 800) }}"
+           srcset="{{ responsive_image_url(media, 400) }} 400w, {{ responsive_image_url(media, 800) }} 800w"
+           sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1040px) 46vw, 600px"
+           alt="{{ project.images[0].alt_text if not project.thumbnail else project.title ~ ' project artwork' }}"
+           width="800" height="450" loading="lazy" decoding="async" data-image-fallback>
+      {% endif %}
+      <div class="project-cover-art{% if media %} image-placeholder{% endif %}"{% if media %} data-image-placeholder{% endif %}>
+        <span class="studio-art" aria-hidden="true"><i></i><i></i><i></i></span>
+        <b aria-hidden="true">{{ project.title[:2]|upper }}</b>
+        <span class="studio-illustration-label">Illustrated cover</span>
       </div>
     </div>
-    {% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
-    <div class="catalogue-visual project-visual visual-{{ project.id % 3 }}"><a class="project-visual-link" href="{{ url_for('projects.detail', slug=project.slug) }}" aria-label="View the {{ project.title }} case study"></a>
-      {% if media %}
-        <img src="{{ responsive_image_url(media, 800) }}" srcset="{{ responsive_image_url(media, 400) }} 400w, {{ responsive_image_url(media, 800) }} 800w" sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 390px" alt="{{ project.images[0].alt_text if not project.thumbnail else project.title ~ ' project artwork' }}" loading="lazy" decoding="async" width="800" height="450" data-image-fallback>
-        <div class="visual-fallback image-placeholder" data-image-placeholder aria-hidden="true"><b>{{ project.title[0] }}</b><span>{{ project.category }}</span><i></i><i></i></div>
+    <div class="project-copy">
+      <p class="project-meta"><span>{{ project.category }}</span>{% if project.year %}<span>{{ project.year }}</span>{% endif %}</p>
+      {% if featured_card %}
+      <h3 class="project-card-title"><a href="{{ case_url }}">{{ project.title }}</a></h3>
       {% else %}
-        <div class="visual-fallback" aria-hidden="true"><b>{{ project.title[0] }}</b><span>{{ project.category }}</span><i></i><i></i></div>
-        <span class="studio-illustration-label">Illustrated cover</span>
+      <h2 class="project-card-title catalogue-project-title"><a href="{{ case_url }}">{{ project.title }}</a></h2>
       {% endif %}
+      <p class="project-card-description">{{ project.short_description }}</p>
+      {% if note.get('status') %}<p class="project-status">{{ note.status }}</p>{% endif %}
+      {% if project.technologies %}<ul aria-label="Technologies">{% for technology in project.technologies[:4] %}<li>{{ technology.name }}</li>{% endfor %}</ul>{% endif %}
+      {% if not featured_card and note.get('aside') %}<details class="project-peek"><summary>The nerdy bit <span aria-hidden="true">+</span></summary><p>{{ note.aside }}</p><ul>{% for feature in project.feature_list[:3] %}<li>{{ feature }}</li>{% endfor %}</ul></details>{% endif %}
+      <div class="project-actions">
+        <a class="project-action project-action-detail" href="{{ case_url }}" aria-label="View case study for {{ project.title }}">Case study</a>
+        {% include "_project_links.html" %}
+      </div>
     </div>
   </div>
 </article>

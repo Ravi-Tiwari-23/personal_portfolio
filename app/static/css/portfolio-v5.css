@@ -18,7 +18,7 @@ body.ravi-exe { background:var(--bg); }
 .site-header.is-scrolled { box-shadow:0 6px 20px #15245615; }
 .brand-terminal { background:var(--blue); color:#fff; border-color:var(--blue); font:700 15px var(--sans); }
 .header-actions { margin-left:auto; }
-.desktop-nav { position:absolute; left:50%; transform:translateX(-50%); gap:clamp(16px, 3vw, 42px); }
+.desktop-nav { margin-inline:auto; gap:clamp(16px, 3vw, 42px); }
 .desktop-nav a { position:relative; }
 .desktop-nav a::after {
   content:""; position:absolute; bottom:-7px; left:0; right:0; height:2px; background:var(--orange);
