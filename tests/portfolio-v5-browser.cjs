@@ -299,15 +299,43 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     await noScript.goto(origin + '/contact?service=business');
     assert.equal(await noScript.getByLabel('Project type').inputValue(), 'business');
     for (const label of ['Project requirements', 'Full name', 'Email address']) assert.equal(await noScript.getByLabel(label).isVisible(), true);
-    await noScript.goto(origin + '/projects');
-    await noScript.getByLabel('Category', { exact: true }).selectOption('Geospatial analytics');
-    await noScript.getByRole('button', { name: 'Apply', exact: true }).click();
-    assert.equal(await noScript.locator('.catalogue-count').textContent(), '1 project');
-    await noScript.getByRole('link', { name: 'View case study for Falcon Eye', exact: true }).click();
-    await noScript.waitForURL('**/projects/falcon-eye');
     await noScript.goto(origin + '/resume');
     assert.equal(await noScript.locator('.resume-document img').isVisible(), true);
     await noScriptContext.close();
+
+    for (const javaScriptEnabled of [true, false]) {
+      const mobileFilterContext = await browserContext({ javaScriptEnabled, viewport: { width: 390, height: 844 } });
+      const mobileFilter = await mobileFilterContext.newPage();
+      const picker = mobileFilter.locator('.catalogue-filter-compact');
+      const summary = picker.locator('summary');
+      const count = mobileFilter.locator('.catalogue-count');
+      const assertCategory = async (label, total) => {
+        assert.equal(await summary.locator('strong').textContent(), label);
+        assert.equal(await picker.locator('a[aria-current=page]').textContent(), label);
+        assert.equal(await count.textContent(), total);
+      };
+      const choose = async label => {
+        if (await picker.getAttribute('open') === null) await summary.press('Enter');
+        await picker.getByRole('link', { name: label, exact: true }).press('Enter');
+        await mobileFilter.waitForURL(url => url.searchParams.get('category') === label);
+      };
+      await mobileFilter.goto(origin + '/projects');
+      const allProjects = await count.textContent();
+      await assertCategory('All projects', allProjects);
+      await choose('Geospatial analytics');
+      await assertCategory('Geospatial analytics', '1 project');
+      await choose('E-commerce');
+      await assertCategory('E-commerce', '1 project');
+      await mobileFilter.goBack({ waitUntil: 'commit' });
+      await assertCategory('Geospatial analytics', '1 project');
+      await mobileFilter.goBack({ waitUntil: 'commit' });
+      await assertCategory('All projects', allProjects);
+      await mobileFilter.goForward({ waitUntil: 'commit' });
+      await assertCategory('Geospatial analytics', '1 project');
+      await mobileFilter.getByRole('link', { name: 'View case study for Falcon Eye', exact: true }).press('Enter');
+      await mobileFilter.waitForURL('**/projects/falcon-eye');
+      await mobileFilterContext.close();
+    }
 
     const narrowDesktop = await browserContext({ viewport: { width: 1140, height: 840 } });
     const narrowPage = await narrowDesktop.newPage();

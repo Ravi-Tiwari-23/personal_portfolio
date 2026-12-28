@@ -408,10 +408,16 @@ html[data-motion-profile=reduced] .v5-slide { transition:opacity .18s; }
   .contact-page { grid-template-columns:minmax(0,1fr); grid-template-areas:"intro" "form" "options"; grid-template-rows:auto; gap:20px; }
   .resume-content { grid-template-columns:minmax(0,1fr); }
   .all-work .filters { display:none; }
-  .catalogue-filter-compact { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px 8px; margin-bottom:12px; }
-  .catalogue-filter-compact label { grid-column:1/-1; color:var(--muted); font-size:.875rem; }
-  .catalogue-filter-compact select { width:100%; min-width:0; min-height:46px; padding:8px 10px; color:var(--ink); background:var(--surface); border:1px solid var(--control); border-radius:9px; font:inherit; }
-  .catalogue-filter-compact .v5-button { padding-inline:14px; }
+  .catalogue-filter-compact { display:block; margin-bottom:12px; }
+  .catalogue-filter-compact summary { display:flex; align-items:center; gap:10px; min-height:46px; padding:8px 12px; border:1px solid var(--control); border-radius:9px; background:var(--surface); color:var(--ink); cursor:pointer; list-style:none; }
+  .catalogue-filter-compact summary::-webkit-details-marker { display:none; }
+  .catalogue-filter-compact summary span { color:var(--muted); font-size:.875rem; }
+  .catalogue-filter-compact summary strong { margin-inline-start:auto; min-width:0; overflow-wrap:anywhere; }
+  .catalogue-filter-compact summary::after { content:""; flex:none; width:8px; height:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
+  .catalogue-filter-compact[open] summary::after { transform:translateY(2px) rotate(225deg); }
+  .catalogue-filter-compact nav { display:grid; gap:2px; margin-top:6px; padding:6px; border:1px solid var(--line); border-radius:9px; background:var(--surface); }
+  .catalogue-filter-compact nav a { display:flex; align-items:center; min-height:44px; padding:6px 10px; border-radius:6px; overflow-wrap:anywhere; }
+  .catalogue-filter-compact nav a:is(:hover,[aria-current]) { background:var(--soft); }
 }
 @media(max-width:640px) {
   .all-work .project-list,.v5-project-grid,.experience-summary,.ravi-exe .v5-about { grid-template-columns:minmax(0,1fr); }
