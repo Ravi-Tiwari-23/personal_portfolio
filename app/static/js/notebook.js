@@ -35,7 +35,7 @@
   const header = document.querySelector('.site-header');
   const setMenu = open => {
     menuButton?.setAttribute('aria-expanded', String(open));
-    menuButton?.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    menuButton?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     if (menuButton) menuButton.querySelector('span').textContent = open ? 'Close' : 'Menu';
     menu?.setAttribute('aria-hidden', String(!open));
     if (menu) menu.inert = !open;
@@ -55,7 +55,7 @@
     if (menuButton?.getAttribute('aria-expanded') !== 'true') return;
     if (event.key === 'Escape') { setMenu(false); menuButton.focus(); }
     if (event.key === 'Tab') {
-      const focusable = [...header.querySelectorAll('a,button,select'), ...menu.querySelectorAll('a')].filter(el => el.getClientRects().length);
+      const focusable = [...header.querySelectorAll('a,button'), ...menu.querySelectorAll('a')].filter(el => el.getClientRects().length);
       const first = focusable[0], last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }

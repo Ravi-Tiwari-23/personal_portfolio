@@ -46,7 +46,7 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
   }
   const matrix = [];
   try {
-    for (const width of [320, 360, 390, 414, 768, 1024, 1280, 1440]) {
+    for (const width of [320, 360, 390, 414, 768, 1024, 1101, 1280, 1440]) {
       const context = await browserContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       const errors = [];
@@ -58,6 +58,9 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
           await page.locator('html').evaluate((root, value) => { root.dataset.theme = value; }, theme);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, [width, theme, route].join(' '));
           matrix.push({ width, theme, route });
+          if (route === '/' && [390, 1440].includes(width)) {
+            await page.locator('.site-header').screenshot({ path: path.join(output, `navbar-${width}-${theme}.png`) });
+          }
           if (route === '/' && theme === 'dark' && [390, 1440].includes(width)) {
             await page.locator('.hero-processor').evaluate(image => image.decode());
             await page.screenshot({ path: path.join(output, `home-${width}.png`), fullPage: true, style: '.home-page main * { content-visibility:visible!important; }' });
@@ -75,6 +78,11 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => {
       window.v5Metrics = { lcp: null, cls: 0, longestEvent: null };
+      window.heroWords = [];
+      new MutationObserver(() => {
+        const word = document.querySelector('[data-hero-word][data-state=current]')?.textContent;
+        if (word && window.heroWords.at(-1) !== word) window.heroWords.push(word);
+      }).observe(document, { childList: true, subtree: true, attributeFilter: ['data-state'] });
       new PerformanceObserver(list => {
         for (const entry of list.getEntries()) window.v5Metrics.lcp = entry.startTime;
       }).observe({ type: 'largest-contentful-paint', buffered: true });
@@ -92,16 +100,14 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     const heroTitle = page.getByRole('heading', { name: 'I build websites, web apps, and automations.' });
     await heroTitle.waitFor();
     const currentWord = page.locator('[data-hero-word][data-state=current]');
-    assert.equal(await currentWord.textContent(), 'websites.');
     const heroActions = await page.locator('.hero-actions').boundingBox();
     const orbit = page.locator('.hero-orbit');
     const orbitStart = await orbit.evaluate(node => getComputedStyle(node, '::after').transform);
     await page.waitForFunction(start => getComputedStyle(document.querySelector('.hero-orbit'), '::after').transform !== start, orbitStart);
     assert.deepEqual(await page.locator('.hero-field').evaluate(node => node.getAnimations({ subtree: true }).map(animation => animation.animationName)), ['hero-orbit-flow']);
-    await page.waitForFunction(() => document.querySelector('[data-hero-word][data-state=current]').textContent === 'web apps.');
-    await page.waitForFunction(() => document.querySelector('[data-hero-word][data-state=current]').textContent === 'automations.');
-    await page.waitForFunction(() => document.querySelector('[data-hero-word][data-state=current]').textContent === 'websites.');
+    await page.waitForFunction(() => window.heroWords.length >= 4);
     await page.waitForTimeout(1700);
+    assert.deepEqual(await page.evaluate(() => window.heroWords), ['websites.', 'web apps.', 'automations.', 'websites.']);
     assert.equal(await currentWord.textContent(), 'websites.');
     assert.equal((await page.locator('.hero-actions').boundingBox()).y, heroActions.y);
     await page.mouse.move(2, 2);
@@ -154,9 +160,17 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     assert.match(await firstProject.getAttribute('href'), /^\/projects\/[^/]+$/);
     const projectBounds = await firstProject.boundingBox();
     assert(projectBounds.y + projectBounds.height <= 844, 'The first real featured project title should fit in the first mobile screen.');
-    await phone.locator('.menu-toggle').click();
+    const mobileHeader = phone.locator('.site-header');
+    const menuButton = mobileHeader.locator('.menu-toggle');
+    assert(await mobileHeader.getByRole('link', { name: 'Ravi Tiwari' }).isVisible());
+    assert(await mobileHeader.getByRole('link', { name: 'Résumé' }).isVisible());
+    await menuButton.press('Enter');
+    const menu = phone.getByRole('navigation', { name: 'Mobile navigation' });
+    assert(await menu.getByRole('link', { name: 'Start a project' }).isVisible());
+    assert(await menu.getByRole('link', { name: 'Home', exact: true }).evaluate(link => link === document.activeElement));
     await phone.keyboard.press('Escape');
-    assert.equal(await phone.locator('.menu-toggle').getAttribute('aria-expanded'), 'false');
+    assert.equal(await menuButton.getAttribute('aria-expanded'), 'false');
+    assert(await menuButton.evaluate(button => button === document.activeElement));
     const deck = phone.locator('.v5-deck');
     await deck.scrollIntoViewIfNeeded();
     const box = await deck.boundingBox();
@@ -194,16 +208,29 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     const reduced = await reducedContext.newPage();
     await reduced.goto(origin);
     assert.equal(await reduced.locator('[data-v5-rotation]').isDisabled(), true);
-    assert.equal(await reduced.getByLabel('Motion mode').inputValue(), 'reduced');
-    assert.equal(await reduced.getByLabel('Motion mode').locator('option[value=full]').evaluate(option => option.disabled), true);
+    assert.equal(await reduced.locator('.site-header [data-motion-mode]').count(), 0);
+    const footerMotion = reduced.getByRole('contentinfo').getByLabel('Motion mode');
+    assert.equal(await footerMotion.inputValue(), 'reduced');
+    assert.equal(await footerMotion.locator('option[value=full]').evaluate(option => option.disabled), true);
     assert.equal(await reduced.locator('.hero-orbit').evaluate(node => getComputedStyle(node, '::after').animationName), 'none');
     await reduced.waitForFunction(() => !document.querySelector('.v5-hero').classList.contains('hero-in-view'));
     assert.equal(await reduced.locator('[data-hero-word][data-state=current]').textContent(), 'websites.');
-    await reduced.getByLabel('Motion mode').selectOption('off');
+    await footerMotion.selectOption('off');
     await reduced.reload();
-    assert.equal(await reduced.getByLabel('Motion mode').inputValue(), 'off');
+    assert.equal(await footerMotion.inputValue(), 'off');
     assert.equal(await reduced.locator('.hero-orbit').evaluate(node => getComputedStyle(node, '::after').animationName), 'none');
     assert.equal(await reduced.locator('[data-hero-word][data-state=current]').textContent(), 'websites.');
+    const reducedProcessor = reduced.locator('.hero-processor');
+    const originalProcessor = await reducedProcessor.evaluate(async image => { await image.decode(); return image.currentSrc; });
+    const processorBounds = await reducedProcessor.boundingBox();
+    await reduced.getByRole('button', { name: 'Switch to light theme' }).click();
+    await reduced.waitForFunction(() => document.querySelector('.hero-processor').currentSrc.includes('hero-processor-light-'));
+    await reducedProcessor.evaluate(image => image.decode());
+    assert.deepEqual(await reducedProcessor.boundingBox(), processorBounds);
+    await reduced.reload();
+    await reduced.waitForFunction(() => document.querySelector('.hero-processor').currentSrc.includes('hero-processor-light-'));
+    await reduced.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await reduced.waitForFunction(src => document.querySelector('.hero-processor').currentSrc === src, originalProcessor);
     await reducedContext.close();
     const sweepContext = await browserContext({ reducedMotion: 'reduce' });
     const sweep = await sweepContext.newPage();
@@ -295,9 +322,14 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     }
     await catalogContext.close();
 
-    const noScriptContext = await browserContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const noScriptContext = await browserContext({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
     const noScript = await noScriptContext.newPage();
     await noScript.goto(origin);
+    const staticNav = noScript.getByRole('navigation', { name: 'Primary navigation' });
+    for (const name of ['Work', 'Services', 'About', 'Résumé', 'Contact']) {
+      assert(await staticNav.getByRole('link', { name, exact: true }).isVisible());
+    }
+    assert.equal(await noScript.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     assert.equal(await noScript.locator('[data-hero-word][data-state=current]').textContent(), 'websites.');
     assert.equal(await noScript.locator('.hero-processor').evaluate(async image => { await image.decode(); return image.naturalWidth > 0; }), true);
     await noScript.goto(origin + '/contact?service=business');
@@ -345,8 +377,8 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     const narrowPage = await narrowDesktop.newPage();
     await narrowPage.goto(origin + '/');
     const contactLink = await narrowPage.locator('.desktop-nav').getByRole('link', { name: 'Contact' }).boundingBox();
-    const hireButton = await narrowPage.locator('.v5-hire').boundingBox();
-    assert(contactLink.x + contactLink.width <= hireButton.x, 'Desktop navigation and Hire CTA must have separate click targets.');
+    const projectButton = await narrowPage.locator('.site-header').getByRole('link', { name: 'Start a project' }).boundingBox();
+    assert(contactLink.x + contactLink.width <= projectButton.x, 'Desktop navigation and the project CTA must have separate click targets.');
     await narrowPage.locator('.desktop-nav').getByRole('link', { name: 'Contact' }).click();
     await narrowPage.waitForURL('**/contact');
     await narrowDesktop.close();
