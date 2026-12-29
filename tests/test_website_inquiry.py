@@ -27,7 +27,7 @@ def test_offer_requires_explicit_activation(app, client):
 def test_offer_page_and_server_side_prefill(app, client):
     app.config.update(WEBSITE_OFFER_ENABLED=True, CANONICAL_ORIGIN="https://ravi.printeze.in")
     home = client.get("/").text
-    assert home.index('id="website-development"') < home.index('id="services"')
+    assert 'id="website-development" class="hero-contact" href="/services/web-development"' in home
     assert "Explore my work" in home and "Build my website" in home
     landing = client.get("/services/web-development")
     assert landing.status_code == 200

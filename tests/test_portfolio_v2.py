@@ -116,7 +116,7 @@ def test_public_v2_is_progressive(app, client):
     home = client.get("/").text
     for text in ["PrintEze", "Explore my work", 'href="/resume"', "data-motion-toggle", 'aria-hidden="true"', 'class="v5-circuit"']:
         assert text in home
-    order = ['class="v5-hero"', 'id="services"', 'id="projects"', 'id="about"', 'id="skills"', 'id="process"', 'id="faq"', 'id="certificates"', 'id="contact"']
+    order = ['class="v5-hero"', 'id="projects"', 'id="experience"', 'id="skills"', 'id="services"', 'id="about"', 'id="process"', 'id="faq"', 'id="certificates"', 'id="contact"']
     assert [home.index(item) for item in order] == sorted(home.index(item) for item in order)
     assert 'https://fonts.googleapis.com' not in home
     assert 'js/hero-3d.js' not in home

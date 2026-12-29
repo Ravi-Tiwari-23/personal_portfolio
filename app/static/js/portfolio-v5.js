@@ -42,41 +42,6 @@
   desktopScene.addEventListener('change', loadDesktopScene);
   loadDesktopScene();
 
-  const mobileCore = document.querySelector('.cinema-mobile-core');
-  if (mobileCore) {
-    let coreFrame = 0;
-    let coreVisible = true;
-    const updateCore = () => {
-      coreFrame = 0;
-      if (!canAnimate() || desktopScene.matches) {
-        mobileCore.style.removeProperty('--core-drift');
-        mobileCore.style.removeProperty('--core-turn');
-        return;
-      }
-      const progress = Math.min(scrollY / innerHeight, 1);
-      mobileCore.style.setProperty('--core-drift', `${progress * -23}px`);
-      mobileCore.style.setProperty('--core-turn', `${progress * 9}deg`);
-    };
-    window.addEventListener('scroll', () => {
-      if (coreVisible && !coreFrame && canAnimate() && !desktopScene.matches) coreFrame = requestAnimationFrame(updateCore);
-    }, { passive: true });
-    document.addEventListener('portfolio:motion', updateCore);
-    desktopScene.addEventListener('change', updateCore);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        coreVisible = entry.isIntersecting;
-        if (coreVisible) updateCore();
-      }).observe(mobileCore.parentElement);
-      const chapterObserver = new IntersectionObserver(entries => {
-        if (desktopScene.matches) return;
-        const active = entries.findLast(entry => entry.isIntersecting);
-        if (active) root.dataset.cinemaChapter = active.target.id;
-      }, { rootMargin: '-16% 0px -62% 0px' });
-      document.querySelectorAll('.v5-hero, #services, #projects, #about, #skills, #process, #contact').forEach(section => chapterObserver.observe(section));
-    }
-    updateCore();
-  }
-
   if ('IntersectionObserver' in window) {
     root.classList.add('v5-enhanced');
     const ambientObserver = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -201,40 +166,48 @@
   }
 
   const hero = document.querySelector('.v5-hero');
-  const joke = document.querySelector('[data-v5-joke]');
-  if (hero && joke) {
-    const jokes = ['Bugs fear me. Mostly.', 'Works on my machine. And yours.', 'Coffee in. Code out.', 'Less meetings. More commits.', 'My keyboard has seen things.'];
-    const circuit = hero.querySelector('.v5-circuit');
-    let frame = 0, offsetX = 0, offsetY = 0, jokeIndex = 0, jokeTimer, heroVisible = true;
-    const queueParallax = (x, y) => {
-      offsetX = x;
-      offsetY = y;
-      if (!frame) frame = requestAnimationFrame(() => {
-        circuit.style.setProperty('--circuit-x', offsetX + 'px');
-        circuit.style.setProperty('--circuit-y', offsetY + 'px');
-        frame = 0;
-      });
+  if (hero) {
+    const words = [...hero.querySelectorAll('[data-hero-word]')];
+    let active = 0;
+    let interval;
+    let visible = true;
+    let introFinished = false;
+
+    const finishIntro = () => {
+      clearInterval(interval);
+      interval = undefined;
+      introFinished = true;
     };
-    hero.addEventListener('pointermove', event => {
-      if (!fine.matches || !canAnimate()) return;
-      const bounds = hero.getBoundingClientRect();
-      queueParallax((event.clientX - bounds.left - bounds.width / 2) / bounds.width * 16,
-                    (event.clientY - bounds.top - bounds.height / 2) / bounds.height * 12);
-    }, { passive: true });
-    hero.addEventListener('pointerleave', () => queueParallax(0, 0));
-    function scheduleJokes() {
-      clearInterval(jokeTimer);
-      if (heroVisible && canAnimate()) jokeTimer = setInterval(() => {
-        jokeIndex = (jokeIndex + 1) % jokes.length;
-        joke.textContent = jokes[jokeIndex];
-      }, 6000);
-      else queueParallax(0, 0);
-    }
+    const changeWord = () => {
+      words.forEach((word, index) => {
+        if (index !== active) word.removeAttribute('data-state');
+      });
+      words[active].dataset.state = 'leaving';
+      active = (active + 1) % words.length;
+      words[active].dataset.state = 'current';
+      if (active === 0) finishIntro();
+    };
+    const syncHero = () => {
+      const running = visible && canAnimate();
+      hero.classList.toggle('hero-in-view', running);
+      if (running && !introFinished && !interval) interval = setInterval(changeWord, 1500);
+      if (!running && interval) {
+        finishIntro();
+        words.forEach((word, index) => {
+          if (index === 0) word.dataset.state = 'current';
+          else word.removeAttribute('data-state');
+        });
+      }
+    };
+
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; scheduleJokes(); }).observe(hero);
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        syncHero();
+      }, { threshold: .15 }).observe(hero);
     }
-    document.addEventListener('portfolio:motion', scheduleJokes);
-    scheduleJokes();
+    document.addEventListener('portfolio:motion', syncHero);
+    syncHero();
   }
 
   document.querySelectorAll('[data-magnetic]').forEach(button => {
@@ -267,19 +240,34 @@
   });
 
   const filters = document.querySelector('.v5-filters');
-  if (filters) {
-    filters.hidden = false;
-    const buttons = [...filters.querySelectorAll('button')];
+  const moreProjects = document.querySelector('[data-featured-more]');
+  if (filters || moreProjects) {
+    if (filters) filters.hidden = false;
+    const buttons = [...(filters?.querySelectorAll('button') ?? [])];
     const projects = [...document.querySelectorAll('[data-v5-category]')];
+    const status = document.querySelector('[data-featured-status]');
+    let category = '';
+    let expanded = false;
+    const updateProjects = (announce = true) => {
+      let count = 0;
+      projects.forEach(project => {
+        project.hidden = category ? project.dataset.v5Category !== category : !expanded && project.hasAttribute('data-extra-project');
+        if (!project.hidden) count += 1;
+      });
+      if (moreProjects) {
+        moreProjects.hidden = Boolean(category);
+        moreProjects.textContent = expanded ? 'Show fewer featured projects' : 'Show more featured projects';
+        moreProjects.setAttribute('aria-expanded', String(expanded));
+      }
+      if (announce) status.textContent = `${count} featured ${count === 1 ? 'project' : 'projects'} shown.`;
+    };
     buttons.forEach(button => button.addEventListener('click', () => {
       buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      projects.forEach(project => {
-        project.hidden = Boolean(button.dataset.v5Filter && project.dataset.v5Category !== button.dataset.v5Filter);
-        if (!project.hidden && canAnimate()) {
-          project.animate([{ opacity: .35, translate: '0 6px' }, { opacity: 1, translate: 'none' }], 260);
-        }
-      });
+      category = button.dataset.v5Filter;
+      updateProjects();
     }));
+    moreProjects?.addEventListener('click', () => { expanded = !expanded; updateProjects(); });
+    updateProjects(false);
   }
 
   const stackFilters = document.querySelector('.v5-stack-filters');

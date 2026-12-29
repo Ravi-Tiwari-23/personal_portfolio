@@ -5,7 +5,8 @@
       "main": false,
       "feature/portfolio-v3-client-acquisition": false,
       "codex/portfolio-v5-playful-developer": false,
-      "codex/portfolio-cinematic": false
+      "codex/portfolio-cinematic": false,
+      "codex/portfolio-frontend-refactor": false
     }
   }
 }

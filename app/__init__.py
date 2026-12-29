@@ -1,4 +1,6 @@
 import os
+from base64 import b64encode
+from hashlib import sha256
 from pathlib import Path
 
 import click
@@ -109,6 +111,10 @@ def register_context(app):
 
 
 def register_security_headers(app):
+    theme_bootstrap = (Path(app.static_folder) / "js" / "theme-init.js").read_text(encoding="utf-8").strip()
+    theme_hash = b64encode(sha256(theme_bootstrap.encode("utf-8")).digest()).decode("ascii")
+    app.jinja_env.globals["theme_bootstrap"] = theme_bootstrap
+
     @app.after_request
     def add_headers(response):
         if request.blueprint in {"admin", "auth"}:
@@ -120,7 +126,9 @@ def register_security_headers(app):
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         response.headers.setdefault(
             "Content-Security-Policy",
-            "default-src 'self'; img-src 'self' data: https://res.cloudinary.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
+            "default-src 'self'; img-src 'self' data: https://res.cloudinary.com; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
+            f"script-src 'self' 'sha256-{theme_hash}'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
         )
         return response
 
