@@ -84,41 +84,40 @@
   updateTime();
   if (time) setInterval(updateTime, 30000);
   const progress = document.querySelector('.reading-progress');
-  let pending = false;
+  const onHomepage = document.body.classList.contains('home-page');
+  const sectionLinks = onHomepage ? [...document.querySelectorAll('[data-home-section]')] : [];
+  const sections = onHomepage ? document.querySelectorAll('main section[id]') : [];
+  let scrollFrame = 0;
+  let currentSection;
   const updateScroll = () => {
-    const max = root.scrollHeight - innerHeight;
-    if (progress) progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-    header?.classList.toggle('is-scrolled', scrollY > 24);
-    pending = false;
-  };
-  window.addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(updateScroll); } }, { passive: true });
-  updateScroll();
-  if (document.body.classList.contains('home-page')) {
-    const sectionLinks = [...document.querySelectorAll('[data-home-section]')];
-    const sections = [...document.querySelectorAll('main section[id]')];
-    const syncLocation = () => {
+    scrollFrame = 0;
+    const position = scrollY;
+    const distance = position > 0 ? root.scrollHeight - innerHeight : 0;
+    let current;
+    if (sections.length && position > 0) {
       const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
       const headerEdge = Math.max(header?.getBoundingClientRect().bottom ?? 0, offset) + 8;
-      let current;
       for (const section of sections) {
         if (section.getBoundingClientRect().top > headerEdge) break;
         current = section.id;
       }
+    }
+    if (progress) progress.style.transform = `scaleX(${distance > 0 ? position / distance : 0})`;
+    header?.classList.toggle('is-scrolled', position > 24);
+    if (current !== currentSection) {
+      currentSection = current;
       sectionLinks.forEach(link => {
         if (link.dataset.homeSection === current) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
       });
-    };
-    let scrollFrame;
-    const scheduleLocation = () => {
-      if (scrollFrame) return;
-      scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; syncLocation(); });
-    };
-    window.addEventListener('scroll', scheduleLocation, { passive: true });
-    window.addEventListener('hashchange', scheduleLocation);
-    window.addEventListener('pageshow', scheduleLocation);
-    syncLocation();
-  }
+    }
+  };
+  const scheduleScroll = () => {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
+  };
+  window.addEventListener('scroll', scheduleScroll, { passive: true });
+  window.addEventListener('hashchange', scheduleScroll);
+  window.addEventListener('pageshow', scheduleScroll);
 
   const contact = document.querySelector('.contact-form');
   if (contact) {

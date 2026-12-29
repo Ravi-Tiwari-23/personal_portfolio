@@ -74,6 +74,7 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
           const image = saved.locator('.hero-processor');
           const filename = `hero-processor${theme === 'light' ? '-light' : ''}-${viewport.width === 390 ? '480' : '960'}.webp`;
           assert.equal(await image.evaluate(async img => { await img.decode(); return new URL(img.currentSrc).pathname.split('/').pop(); }), filename);
+          assert(await image.evaluate(img => performance.getEntriesByName(img.currentSrc).some(entry => entry.initiatorType === 'link')));
           releaseNotebook();
           await saved.waitForLoadState('load');
           assert.deepEqual(requests, [filename]);
@@ -300,6 +301,13 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     assert.equal(await stack.locator('.v5-stack-card:visible').count(), 1);
     await stack.getByRole('button', { name: 'All tools' }).click();
     assert(await stack.locator('.v5-stack-card:visible').count() > 1);
+    const skillsDrawer = stack.locator('.v5-stack-more');
+    assert.equal(await sweep.evaluate(() => performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/js/skills.js'))), false);
+    await skillsDrawer.locator('summary').click();
+    await skillsDrawer.locator('.skills-enhanced').waitFor();
+    const skill = skillsDrawer.locator('.skill-toggle').first();
+    await skill.press('Enter');
+    assert.equal(await skill.getAttribute('aria-expanded'), 'true');
     await sweep.locator('#faq summary').first().click();
     assert(await sweep.locator('#faq details').first().evaluate(details => details.open));
     await sweepContext.close();

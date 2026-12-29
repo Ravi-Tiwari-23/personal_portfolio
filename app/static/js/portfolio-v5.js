@@ -294,6 +294,18 @@
     });
   }
 
+  const skillsDrawer = document.querySelector('[data-skills-module]');
+  if (skillsDrawer) {
+    let enhancementRequested = false;
+    const enhanceSkills = () => {
+      if (!skillsDrawer.open || enhancementRequested) return;
+      enhancementRequested = true;
+      import(skillsDrawer.dataset.skillsModule).catch(() => { enhancementRequested = false; });
+    };
+    skillsDrawer.addEventListener('toggle', enhanceSkills);
+    enhanceSkills();
+  }
+
   const form = document.querySelector('[data-v5-wizard]');
   if (form) {
     const steps = [...form.querySelectorAll('[data-v5-step]')];

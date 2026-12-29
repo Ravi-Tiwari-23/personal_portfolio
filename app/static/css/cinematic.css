@@ -266,11 +266,15 @@ html[data-motion-profile=reduced] .v5-slide { transition:opacity .18s; }
 }
 @media(max-width:719px) {
   .cinema-backdrop canvas { display:none; }
-  .home-page :is(.v5-service-grid,.v5-project-grid,#about,#skills,#process,#faq,#certificates) {
+  .home-page :is(.v5-service-grid,.featured-slideshow,#about,#skills,#process,#faq,#certificates) {
     content-visibility:auto;
     contain-intrinsic-block-size:auto 460px;
   }
-  .home-page #skills,.home-page .v5-project-grid { contain-intrinsic-block-size:auto 1000px; }
+  .home-page #skills { contain-intrinsic-block-size:auto 1000px; }
+  .featured-slideshow {
+    /* Leave space for the tilted cards, backlight and focus outlines inside the paint boundary. */
+    margin-inline:-10px; padding-inline:10px; padding-bottom:6px; margin-bottom:-6px;
+  }
   .v5-carousel { transition:none; }
 }
 
@@ -478,8 +482,10 @@ html[data-motion-profile=reduced] .v5-slide { transition:opacity .18s; }
   .v5-work .v5-heading-split h2 { font-size:clamp(25px,7.5vw,31px); }
   .v5-work .v5-heading-split a { display:inline-flex; align-items:center; min-height:44px; gap:.3em; font-size:.88rem; }
   .v5-work .v5-filters { flex-wrap:nowrap; overflow-x:auto; margin-bottom:9px; padding:4px; margin-inline:-4px; }
+  .home-page .v5-filters[hidden] { display:flex; visibility:hidden; }
   .v5-work .v5-filters button { flex:none; }
   .v5-work .v5-project-grid { margin-top:0; }
+  .v5-project-grid .project-panel { content-visibility:auto; contain-intrinsic-block-size:auto 260px; }
   .v5-project-grid .project-card-body { display:grid; grid-template-columns:minmax(88px,29%) minmax(0,1fr); }
   .ravi-exe .v5-project-grid .project-visual { align-self:stretch; aspect-ratio:auto; border-bottom:0; border-right:1px solid var(--line); }
   .v5-project-grid .project-cover-art { padding:9px; }

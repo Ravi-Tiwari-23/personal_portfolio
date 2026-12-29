@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{% block description %}{{ site.seo_description }}{% endblock %}">
   <meta name="theme-color" content="#101019">
-  <script data-theme-bootstrap>{{ theme_bootstrap|safe }}</script>
+  <script data-theme-bootstrap{% block theme_bootstrap_attributes %}{% endblock %}>{{ theme_bootstrap|safe }}</script>
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{% block og_title %}{{ site.site_title }}{% endblock %}">

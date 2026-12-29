@@ -1,6 +1,10 @@
 {% extends "base.html" %}
+{% set hero_image_sizes = '(max-width: 650px) min(56vw, 260px), (max-width: 1250px) 46vw, 590px' %}
+{% set dark_image = url_for('static', filename='images/hero-processor-960.webp') %}
+{% set dark_srcset = url_for('static', filename='images/hero-processor-480.webp') ~ ' 480w, ' ~ dark_image ~ ' 960w' %}
+{% set light_srcset = url_for('static', filename='images/hero-processor-light-480.webp') ~ ' 480w, ' ~ url_for('static', filename='images/hero-processor-light-960.webp') ~ ' 960w' %}
 {% block body_class %}home-page{% endblock %}
-{% block extra_scripts %}<script src="{{ url_for('static', filename='js/skills.js') }}" defer></script>{% endblock %}
+{% block theme_bootstrap_attributes %} data-dark-srcset="{{ dark_srcset }}" data-light-srcset="{{ light_srcset }}" data-hero-sizes="{{ hero_image_sizes }}"{% endblock %}
 {% block content %}
 {% set inquiry = url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') %}
 <section class="v5-hero">
@@ -29,13 +33,9 @@
       </div>
     </div>
     <div class="hero-stage" aria-hidden="true">
-      {% set hero_image_sizes = '(max-width: 650px) min(56vw, 260px), (max-width: 1250px) 46vw, 590px' %}
-      {% set dark_image = url_for('static', filename='images/hero-processor-960.webp') %}
-      {% set dark_srcset = url_for('static', filename='images/hero-processor-480.webp') ~ ' 480w, ' ~ dark_image ~ ' 960w' %}
       <template data-hero-processor>
-        <img class="hero-processor" data-dark-srcset="{{ dark_srcset }}"
-             data-light-srcset="{{ url_for('static', filename='images/hero-processor-light-480.webp') }} 480w, {{ url_for('static', filename='images/hero-processor-light-960.webp') }} 960w"
-             sizes="{{ hero_image_sizes }}" width="960" height="720" fetchpriority="high" decoding="async" alt="">
+        <img class="hero-processor" sizes="{{ hero_image_sizes }}"
+             width="960" height="720" fetchpriority="high" decoding="async" alt="">
       </template>
       <noscript>
         <img class="hero-processor" src="{{ dark_image }}" srcset="{{ dark_srcset }}"
@@ -63,8 +63,12 @@
     </div>
     <p class="sr-only" role="status" data-featured-status></p>
     {% if projects|length > 4 %}<button class="v5-button v5-outline featured-more" type="button" data-featured-more aria-controls="featured-grid" aria-expanded="false" hidden>Show more featured projects</button>{% endif %}
-    {% if projects %}<h3 class="featured-carousel-heading">Project slideshow</h3>{% endif %}
-    {% include "_cinematic_showcase.html" %}
+    {% if projects %}
+    <div class="featured-slideshow">
+      <h3 class="featured-carousel-heading">Project slideshow</h3>
+      {% include "_cinematic_showcase.html" %}
+    </div>
+    {% endif %}
   </div>
 </section>
 <section class="v5-section container" id="experience" aria-labelledby="experience-title">
