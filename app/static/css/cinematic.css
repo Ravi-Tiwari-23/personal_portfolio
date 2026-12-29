@@ -104,7 +104,7 @@ html[data-theme=dark] .hero-words>span>span { -webkit-text-fill-color:var(--hero
 .hero-details .hero-contact { font-size:.91rem; }
 .hero-profile { display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; color:var(--muted); font-size:.82rem; }
 .hero-profile span { width:4px; height:4px; border-radius:50%; background:var(--amber); }
-.hero-stage { min-width:0; position:relative; }
+.hero-stage { min-width:0; position:relative; aspect-ratio:4/3; }
 .hero-processor {
   display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover;
   mask-image:radial-gradient(ellipse closest-side,#000 74%,#000c 88%,transparent 100%);
@@ -352,6 +352,7 @@ html[data-motion-profile=reduced] .v5-slide { transition:opacity .18s; }
 .ravi-exe .mobile-menu nav .nav-website {
   grid-column:1/-1; justify-content:space-between; background:var(--warm); color:var(--button-ink); font-weight:700;
 }
+.ravi-exe .mobile-menu-contact { grid-column:1/-1; margin-top:22px; }
 @media(max-width:1100px) {
   .ravi-exe { --mobile-header-height:68px; }
   .ravi-exe .site-header { --header-height:var(--mobile-header-height); grid-template-columns:auto minmax(0,1fr); gap:8px; }

@@ -1,19 +1,21 @@
 (() => {
-  const key = 'portfolio-theme';
-  let theme;
-  try { theme = localStorage.getItem(key); } catch (error) { theme = null; }
-  if (theme !== 'dark' && theme !== 'light') {
-    theme = 'dark';
-  }
-  document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f7f3ed' : '#101019');
+  let light = false;
+  try { light = localStorage.getItem('portfolio-theme') === 'light'; } catch { /* Storage is optional. */ }
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  document.querySelector('meta[name="theme-color"]').content = light ? '#f7f3ed' : '#101019';
 
-  const lightProcessor = document.querySelector('[data-light-processor]');
-  if (lightProcessor) {
+  // The parser has finished at "interactive", before deferred scripts run.
+  document.addEventListener('readystatechange', () => {
+    const template = document.querySelector('template[data-hero-processor]');
+    if (!template) return;
+    const image = template.content.firstElementChild;
     const syncProcessor = () => {
-      lightProcessor.media = document.documentElement.dataset.theme === 'light' ? 'all' : 'not all';
+      const { lightSrcset, darkSrcset } = image.dataset;
+      const srcset = document.documentElement.dataset.theme === 'light' ? lightSrcset : darkSrcset;
+      if (image.srcset !== srcset) image.srcset = srcset;
     };
     syncProcessor();
+    template.replaceWith(image);
     document.addEventListener('portfolio:theme', syncProcessor);
-  }
+  }, { once: true });
 })();

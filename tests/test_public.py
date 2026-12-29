@@ -1,3 +1,7 @@
+import re
+from base64 import b64encode
+from hashlib import sha256
+
 from app.models import ContactMessage
 
 
@@ -52,7 +56,10 @@ def test_home_exposes_persistent_accessible_theme_controls(client):
     markup = response.data.decode()
     assert response.status_code == 200
     assert '<html lang="en" data-theme="dark" data-motion-profile="off">' in markup
-    assert 'js/theme-init.js' in markup
+    bootstrap = re.search(r'<script data-theme-bootstrap>(.*?)</script>', markup, re.S).group(1)
+    bootstrap_hash = b64encode(sha256(bootstrap.encode()).digest()).decode()
+    assert f"script-src 'self' 'sha256-{bootstrap_hash}';" in response.headers['Content-Security-Policy']
+    assert markup.index('<script data-theme-bootstrap>') < markup.index('rel="stylesheet"')
     assert 'data-theme-toggle' in markup
     assert 'aria-label="Switch to light theme"' in markup
     assert 'data-cursor-theme="theme"' in markup

@@ -46,6 +46,44 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
   }
   const matrix = [];
   try {
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      for (const theme of ['dark', 'light']) {
+        const savedContext = await browserContext({ viewport, reducedMotion: 'reduce' });
+        const saved = await savedContext.newPage();
+        await saved.addInitScript(value => {
+          localStorage.setItem('portfolio-theme', value);
+          new PerformanceObserver(entries => {
+            if (entries.getEntriesByName('first-contentful-paint').length) {
+              window.themeAtFirstPaint = document.documentElement.dataset.theme;
+            }
+          }).observe({ type: 'paint', buffered: true });
+        }, theme);
+        // The theme and image must be ready even while a deferred script is still downloading.
+        let releaseNotebook;
+        const notebookGate = new Promise(resolve => { releaseNotebook = resolve; });
+        await saved.route('**/notebook.js', async route => { await notebookGate; await route.fallback(); });
+        const requests = [];
+        saved.on('request', request => {
+          const filename = new URL(request.url()).pathname.split('/').pop();
+          if (/^hero-processor.*\.webp$/.test(filename)) requests.push(filename);
+        });
+        try {
+          await saved.goto(origin, { waitUntil: 'commit' });
+          await saved.waitForFunction(() => window.themeAtFirstPaint);
+          assert.equal(await saved.evaluate(() => window.themeAtFirstPaint), theme);
+          const image = saved.locator('.hero-processor');
+          const filename = `hero-processor${theme === 'light' ? '-light' : ''}-${viewport.width === 390 ? '480' : '960'}.webp`;
+          assert.equal(await image.evaluate(async img => { await img.decode(); return new URL(img.currentSrc).pathname.split('/').pop(); }), filename);
+          releaseNotebook();
+          await saved.waitForLoadState('load');
+          assert.deepEqual(requests, [filename]);
+        } finally {
+          releaseNotebook();
+          await savedContext.close();
+        }
+      }
+    }
+
     for (const width of [320, 360, 390, 414, 768, 1024, 1101, 1280, 1440]) {
       const context = await browserContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
@@ -168,6 +206,19 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     const menu = phone.getByRole('navigation', { name: 'Mobile navigation' });
     assert(await menu.getByRole('link', { name: 'Start a project' }).isVisible());
     assert(await menu.getByRole('link', { name: 'Home', exact: true }).evaluate(link => link === document.activeElement));
+    assert(await menu.locator('.mobile-menu-contact').isVisible());
+    if (process.env.PORTFOLIO_QA_AXE) {
+      await phone.evaluate(fs.readFileSync(process.env.PORTFOLIO_QA_AXE, 'utf8'));
+      for (const theme of ['dark', 'light']) {
+        await phone.locator('html').evaluate((root, value) => { root.dataset.theme = value; }, theme);
+        const violations = await phone.evaluate(async () => {
+          const result = await axe.run({ runOnly: { type: 'rule', values: ['region'] } });
+          return result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }));
+        });
+        assert.deepEqual(violations, [], `Open menu landmarks in ${theme} theme`);
+      }
+      await phone.locator('html').evaluate(root => { root.dataset.theme = 'dark'; });
+    }
     await phone.keyboard.press('Escape');
     assert.equal(await menuButton.getAttribute('aria-expanded'), 'false');
     assert(await menuButton.evaluate(button => button === document.activeElement));

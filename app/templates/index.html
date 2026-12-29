@@ -30,15 +30,18 @@
     </div>
     <div class="hero-stage" aria-hidden="true">
       {% set hero_image_sizes = '(max-width: 650px) min(56vw, 260px), (max-width: 1250px) 46vw, 590px' %}
-      <picture>
-        <source data-light-processor media="not all"
-                srcset="{{ url_for('static', filename='images/hero-processor-light-480.webp') }} 480w, {{ url_for('static', filename='images/hero-processor-light-960.webp') }} 960w"
-                sizes="{{ hero_image_sizes }}">
-        <img class="hero-processor" src="{{ url_for('static', filename='images/hero-processor-960.webp') }}"
-             srcset="{{ url_for('static', filename='images/hero-processor-480.webp') }} 480w, {{ url_for('static', filename='images/hero-processor-960.webp') }} 960w"
+      {% set dark_image = url_for('static', filename='images/hero-processor-960.webp') %}
+      {% set dark_srcset = url_for('static', filename='images/hero-processor-480.webp') ~ ' 480w, ' ~ dark_image ~ ' 960w' %}
+      <template data-hero-processor>
+        <img class="hero-processor" data-dark-srcset="{{ dark_srcset }}"
+             data-light-srcset="{{ url_for('static', filename='images/hero-processor-light-480.webp') }} 480w, {{ url_for('static', filename='images/hero-processor-light-960.webp') }} 960w"
+             sizes="{{ hero_image_sizes }}" width="960" height="720" fetchpriority="high" decoding="async" alt="">
+      </template>
+      <noscript>
+        <img class="hero-processor" src="{{ dark_image }}" srcset="{{ dark_srcset }}"
              sizes="{{ hero_image_sizes }}"
              width="960" height="720" fetchpriority="high" decoding="async" alt="">
-      </picture>
+      </noscript>
     </div>
   </div>
 </section>
