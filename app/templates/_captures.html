@@ -1,0 +1,23 @@
+{# Fallbacks only. The CMS remains the source of user-supplied artwork. #}
+{% set sources = {
+  'printeze': 'Live site',
+  'genvilla-in': 'Live site',
+  'printezy-shop': 'Live site',
+  'personal-portfolio-website': 'Live site',
+  'bookloom': 'Local preview',
+  'campustrack': 'Demo data',
+  'connectra': 'Local preview',
+  'zaratech-insights': 'Local preview',
+  'blog-genvilla': 'Local preview'
+} %}
+{% macro capture(project, lazy=true) %}
+  {% if project.slug in sources %}
+    {% set origin = sources[project.slug] %}
+    <img class="site-capture" src="{{ url_for('static', filename='images/projects/' ~ project.slug ~ '.webp') }}"
+         width="1280" height="800" alt="{{ project.title }} — {{ origin|lower }} screenshot"
+         {% if lazy %}loading="lazy"{% endif %} decoding="async">
+    {% if origin != 'Live site' %}<span class="capture-label" aria-hidden="true">{{ origin }}</span>{% endif %}
+  {% else %}
+    <span class="project-letter" aria-hidden="true">{{ project.title[0] }}</span>
+  {% endif %}
+{% endmacro %}

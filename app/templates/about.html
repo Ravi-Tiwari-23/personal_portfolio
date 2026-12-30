@@ -37,6 +37,10 @@
     </div>
   </div>
 </section>
+<details class="container v5-stack-more v5-about-lab" data-skills-module="{{ url_for('static', filename='js/skills.js') }}">
+  <summary>Technical skill notes</summary>
+  {% include "_skills.html" %}
+</details>
 <details class="container v5-about-lab">
   <summary>Developer playground</summary>
   {% include "_developer_lab.html" %}

@@ -22,7 +22,7 @@ const path = require('node:path');
     await page.locator('#skills').scrollIntoViewIfNeeded();
   };
   try {
-    await page.goto('http://127.0.0.1:5001/');
+    await page.goto('http://127.0.0.1:5001/about');
     await openSkills(page);
     assert.equal(await page.locator('[data-skill-row]').count(), 10);
     const expected = ['Django', 'Python', 'HTML', 'CSS', 'Bootstrap', 'JavaScript', 'Cloudinary', 'IBM SPSS', 'MySQL', 'MongoDB'];
@@ -66,7 +66,7 @@ const path = require('node:path');
     const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, colorScheme: 'dark' });
     const mobilePage = await mobile.newPage();
     mobilePage.on('pageerror', error => errors.push(error.message));
-    await mobilePage.goto('http://127.0.0.1:5001/');
+    await mobilePage.goto('http://127.0.0.1:5001/about');
     await openSkills(mobilePage);
     const mobileButton = mobilePage.locator('.skill-toggle').first();
     await mobileButton.scrollIntoViewIfNeeded();

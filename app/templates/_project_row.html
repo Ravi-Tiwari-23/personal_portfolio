@@ -1,3 +1,4 @@
+{% from "_captures.html" import capture, sources %}
 {% set note = project_notes.get(project.slug, {}) %}
 {% set case_url = url_for('projects.detail', slug=project.slug) %}
 {% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
@@ -13,12 +14,8 @@
            sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1040px) 46vw, 600px"
            alt="{{ project.images[0].alt_text if not project.thumbnail else project.title ~ ' project artwork' }}"
            width="800" height="450" loading="lazy" decoding="async" data-image-fallback>
-      {% endif %}
-      <div class="project-cover-art{% if media %} image-placeholder{% endif %}"{% if media %} data-image-placeholder{% endif %}>
-        <span class="studio-art" aria-hidden="true"><i></i><i></i><i></i></span>
-        <b aria-hidden="true">{{ project.title[:2]|upper }}</b>
-        <span class="studio-illustration-label">Illustrated cover</span>
-      </div>
+      <div class="image-placeholder" data-image-placeholder>{{ capture(project) }}</div>
+      {% else %}{{ capture(project) }}{% endif %}
     </div>
     <div class="project-copy">
       <p class="project-meta"><span>{{ project.category }}</span>{% if project.year %}<span>{{ project.year }}</span>{% endif %}</p>

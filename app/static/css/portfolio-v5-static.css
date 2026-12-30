@@ -1,4 +1,5 @@
 .theme-toggle,.menu-toggle { display:none!important; }
+.media-skeleton { display:none; }
 .site-header .resume-quick-link { display:none; }
 .home-page .v5-filters[hidden] { display:none; }
 @media (max-width:1100px) {

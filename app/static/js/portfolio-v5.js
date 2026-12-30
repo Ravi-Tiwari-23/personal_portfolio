@@ -67,24 +67,39 @@
     let blockClickUntil = 0;
     const wrap = index => (index + slides.length) % slides.length;
     carousel.classList.toggle('v5-two-slides', slides.length === 2);
-    if (controls) controls.hidden = false;
+    const views = document.querySelector('[data-work-views]');
+    const grid = () => carousel.dataset.layout === 'grid';
     function draw(outgoing = -1, direction = 1) {
       slides.forEach((slide, index) => {
-        slide.dataset.state = index === active ? 'active'
+        slide.dataset.state = grid() || index === active ? 'active'
           : index === outgoing ? (direction > 0 ? 'exit' : 'exit-right')
           : index === wrap(active + 1) ? 'near'
           : index === wrap(active + 2) ? 'far' : 'hidden';
-        slide.inert = index !== active;
+        slide.inert = !grid() && index !== active;
       });
       carousel.dataset.projectTone = slides[active].dataset.projectTone;
       dots.forEach((dot, index) => dot.setAttribute('aria-pressed', String(active === index)));
     }
     function schedule() {
       clearTimeout(timer);
-      if (slides.length > 1 && canAnimate() && !requestedPause && !hovered && visible && !start && !carousel.matches(':focus-within')) {
+      if (!grid() && !slides[active].querySelector('details[open]') && slides.length > 1 && canAnimate() && !requestedPause && !hovered && visible && !start && !carousel.matches(':focus-within')) {
         timer = setTimeout(() => move(active + 1, 1), 5000);
       }
     }
+    if (views) {
+      views.hidden = false;
+      views.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+        carousel.dataset.layout = button.dataset.view;
+        views.querySelectorAll('button').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+        controls.hidden = grid();
+        if (grid()) carousel.removeAttribute('aria-roledescription');
+        else carousel.setAttribute('aria-roledescription', 'carousel');
+        clearTimeout(exitTimer);
+        draw();
+        schedule();
+      }));
+    }
+    carousel.addEventListener('toggle', schedule, true);
     function move(index, direction, manual = false) {
       const previous = active;
       active = wrap(index);
@@ -119,7 +134,7 @@
     carousel.addEventListener('focusin', schedule);
     carousel.addEventListener('focusout', () => setTimeout(schedule, 0));
     carousel.addEventListener('keydown', event => {
-      if (slides.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+      if (grid() || slides.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
       event.preventDefault();
       const direction = event.key === 'ArrowRight' ? 1 : -1;
       move(active + direction, direction, true);
@@ -130,7 +145,7 @@
       deck.style.removeProperty('--card-tilt-y');
     };
     deck.addEventListener('pointermove', event => {
-      if (!fine.matches || !canAnimate() || event.pointerType !== 'mouse') return;
+      if (grid() || !fine.matches || !canAnimate() || event.pointerType !== 'mouse') return;
       const bounds = deck.getBoundingClientRect();
       deck.style.setProperty('--card-tilt-x', `${(0.5 - (event.clientY - bounds.top) / bounds.height) * 8}deg`);
       deck.style.setProperty('--card-tilt-y', `${((event.clientX - bounds.left) / bounds.width - 0.5) * 10}deg`);
@@ -138,7 +153,7 @@
     deck.addEventListener('pointerleave', clearTilt);
     document.addEventListener('portfolio:motion', clearTilt);
     deck.addEventListener('pointerdown', event => {
-      if (slides.length < 2 || event.pointerType === 'mouse' || !event.isPrimary) return;
+      if (grid() || slides.length < 2 || event.pointerType === 'mouse' || !event.isPrimary) return;
       start = { x: event.clientX, y: event.clientY, id: event.pointerId };
       schedule();
     });
@@ -167,42 +182,11 @@
 
   const hero = document.querySelector('.v5-hero');
   if (hero) {
-    const words = [...hero.querySelectorAll('[data-hero-word]')];
-    let active = 0;
-    let interval;
     let visible = true;
-    let introFinished = false;
-
-    const finishIntro = () => {
-      clearInterval(interval);
-      interval = undefined;
-      introFinished = true;
-    };
-    const changeWord = () => {
-      words.forEach((word, index) => {
-        if (index !== active) word.removeAttribute('data-state');
-      });
-      words[active].dataset.state = 'leaving';
-      active = (active + 1) % words.length;
-      words[active].dataset.state = 'current';
-      if (active === 0) finishIntro();
-    };
-    const syncHero = () => {
-      const running = visible && canAnimate();
-      hero.classList.toggle('hero-in-view', running);
-      if (running && !introFinished && !interval) interval = setInterval(changeWord, 1500);
-      if (!running && interval) {
-        finishIntro();
-        words.forEach((word, index) => {
-          if (index === 0) word.dataset.state = 'current';
-          else word.removeAttribute('data-state');
-        });
-      }
-    };
-
+    const syncHero = () => hero.classList.toggle('hero-in-view', visible && canAnimate());
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
+        visible = entry.intersectionRatio >= .15;
         syncHero();
       }, { threshold: .15 }).observe(hero);
     }
@@ -238,37 +222,6 @@
       card.style.setProperty('--service-spot-y', `${event.clientY - rect.top}px`);
     }, { passive: true });
   });
-
-  const filters = document.querySelector('.v5-filters');
-  const moreProjects = document.querySelector('[data-featured-more]');
-  if (filters || moreProjects) {
-    if (filters) filters.hidden = false;
-    const buttons = [...(filters?.querySelectorAll('button') ?? [])];
-    const projects = [...document.querySelectorAll('[data-v5-category]')];
-    const status = document.querySelector('[data-featured-status]');
-    let category = '';
-    let expanded = false;
-    const updateProjects = (announce = true) => {
-      let count = 0;
-      projects.forEach(project => {
-        project.hidden = category ? project.dataset.v5Category !== category : !expanded && project.hasAttribute('data-extra-project');
-        if (!project.hidden) count += 1;
-      });
-      if (moreProjects) {
-        moreProjects.hidden = Boolean(category);
-        moreProjects.textContent = expanded ? 'Show fewer featured projects' : 'Show more featured projects';
-        moreProjects.setAttribute('aria-expanded', String(expanded));
-      }
-      if (announce) status.textContent = `${count} featured ${count === 1 ? 'project' : 'projects'} shown.`;
-    };
-    buttons.forEach(button => button.addEventListener('click', () => {
-      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      category = button.dataset.v5Filter;
-      updateProjects();
-    }));
-    moreProjects?.addEventListener('click', () => { expanded = !expanded; updateProjects(); });
-    updateProjects(false);
-  }
 
   const stackFilters = document.querySelector('.v5-stack-filters');
   if (stackFilters) {

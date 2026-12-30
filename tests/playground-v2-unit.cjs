@@ -251,7 +251,7 @@ test('terminal input stays text-only and history is bounded', () => {
   app.command('coffee');
   assert.ok(app.log.children.at(-1).textContent.includes('Error 418'));
   app.command('projects');
-  assert.equal(app.log.children.at(-1).children.at(-1).href, '#projects');
+  assert.equal(app.log.children.at(-1).children.at(-1).href, '/projects');
   for (let i = 0; i < 30; i++) app.command('help');
   assert.equal(app.log.children.length, 12);
   app.command('clear');

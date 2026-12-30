@@ -44,7 +44,7 @@ def test_seed_reuses_existing_skill_names(app):
 
 
 def test_public_skills_are_semantic_ordered_and_have_local_logos(app, client, seeded_skills):
-    markup = client.get("/").text.split('id="skills"', 1)[1].split('<section class="experience', 1)[0]
+    markup = client.get("/about").text.split('id="skills"', 1)[1]
     assert markup.count('data-skill-row') == 10
     names = re.findall(r'<span class="skill-name">(.*?)</span>', markup)
     assert names == [row[0] for row in INITIAL_SKILLS]
@@ -62,7 +62,7 @@ def test_empty_state_and_hidden_skills(client, app, seeded_skills):
     with app.app_context():
         Skill.query.update({Skill.is_active: False})
         db.session.commit()
-    markup = client.get("/").text
+    markup = client.get("/about").text
     assert 'data-skill-row' not in markup
     assert "My toolkit is being updated" in markup
 
@@ -76,7 +76,7 @@ def test_admin_skill_crud_toggle_order_and_confirmation(app, client, auth, seede
         skill_id = Skill.query.filter_by(name="FastAPI").one().id
     response = client.post(f"/admin/skills/{skill_id}/edit", data=skill_data(name="FastAPI Toolkit", description="Updated copy", display_order="0"), follow_redirects=True)
     assert "Skill updated." in response.text
-    markup = client.get("/").text
+    markup = client.get("/about").text
     assert markup.index('class="skill-name">FastAPI Toolkit') < markup.index('class="skill-name">Django')
     client.post(f"/admin/skills/{skill_id}/toggle")
     assert "FastAPI Toolkit" not in client.get("/").text

@@ -1,17 +1,36 @@
+    {% from "_captures.html" import capture, sources %}
     {% if projects %}
-    <div class="v5-carousel" data-v5-carousel role="region" aria-roledescription="carousel" aria-label="Featured projects">
+    <div class="v5-carousel" data-v5-carousel role="region" data-layout="grid" aria-label="Featured projects">
       <div class="v5-deck">
         {% for project in projects %}
+        {% set case_url = url_for('projects.detail', slug=project.slug) %}
         <article class="v5-slide" data-v5-slide data-project-tone="{{ loop.index0 % 6 }}" data-state="{{ 'active' if loop.first else 'hidden' }}">
-          <div class="v5-slide-image">
-            {% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
+          {% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
+          <div class="v5-slide-image"{% if media or project.slug in sources %} data-loading-media{% endif %}>
             {% if media %}
+            <div class="media-skeleton" aria-hidden="true"></div>
             <img src="{{ responsive_image_url(media, 800) }}" srcset="{{ responsive_image_url(media, 400) }} 400w, {{ responsive_image_url(media, 800) }} 800w" sizes="(max-width: 850px) 86vw, 480px" decoding="async" loading="lazy" alt="{{ project.images[0].alt_text if not project.thumbnail and project.images else project.title ~ ' project artwork' }}" width="800" height="450">
-            {% else %}{% include "_project_cover.html" %}{% endif %}
+            <div class="home-project-fallback">{{ capture(project) }}</div>
+            {% elif project.slug in sources %}
+            <div class="media-skeleton" aria-hidden="true"></div>
+            {{ capture(project) }}
+            {% else %}<span class="project-letter" aria-hidden="true">{{ project.title[0] }}</span>{% endif %}
+            <a class="project-visual-link" href="{{ case_url }}" aria-label="Open {{ project.title }} case study"></a>
           </div>
           <div class="v5-slide-copy">
-            <div><p>{{ project.category }}</p><h3 data-slide-title>{{ project.title }}</h3><p>{{ 'Printing, minus the chaos.' if project.slug == 'printeze' else project.short_description }}</p></div>
-            <a href="{{ url_for('projects.detail', slug=project.slug) }}" aria-label="Case study for {{ project.title }}">Case study <span aria-hidden="true">↗</span></a>
+            <div><p>{{ project.category }}</p><h3 data-slide-title>{{ project.title }}</h3><p>{{ project.short_description }}</p></div>
+            {% if project.problem or project.solution or project.description %}
+            <details class="study-preview">
+              <summary>Project notes</summary>
+              {% if project.problem %}<p>{{ project.problem }}</p>{% endif %}
+              <p>{{ project.solution or project.description or '' }}</p>
+              {% if project.technologies %}<small>{{ project.technologies|map(attribute='name')|join(' · ') }}</small>{% endif %}
+            </details>
+            {% endif %}
+            <div class="home-project-actions">
+              <a class="project-action project-action-detail" href="{{ case_url }}" aria-label="Read the case study for {{ project.title }}">Read the case study <span aria-hidden="true">↗</span></a>
+              {% include "_project_links.html" %}
+            </div>
           </div>
         </article>
         {% endfor %}
