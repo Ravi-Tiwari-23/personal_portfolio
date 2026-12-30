@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{% block description %}{{ site.seo_description }}{% endblock %}">
-  <meta name="theme-color" content="#101019">
+  <meta name="theme-color" content="#0b0c10">
   <script data-theme-bootstrap>{{ theme_bootstrap|safe }}</script>
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
   <meta property="og:type" content="website">
@@ -16,6 +16,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <link rel="canonical" href="{{ canonical_url }}">
+  {% block priority_media %}{% endblock %}
   <link rel="preload" href="{{ url_for('static', filename='fonts/SpaceGrotesk.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/workbench.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/portfolio-v5.css') }}">

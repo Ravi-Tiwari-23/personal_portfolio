@@ -31,15 +31,17 @@
   document.addEventListener('visibilitychange', syncMotion);
   syncMotion();
 
-  const desktopScene = matchMedia('(min-width: 720px)');
+  const desktopScene = matchMedia('(min-width: 901px) and (hover:hover) and (pointer:fine)');
   const sceneCanvas = document.querySelector('[data-cinema-scene]');
   let sceneLoaded = false;
   function loadDesktopScene() {
-    if (sceneLoaded || !desktopScene.matches || !sceneCanvas?.dataset.renderer) return;
+    if (sceneLoaded || !canAnimate() || !desktopScene.matches || !sceneCanvas?.dataset.renderer ||
+        navigator.connection?.saveData || navigator.deviceMemory < 4 || navigator.hardwareConcurrency < 4) return;
     sceneLoaded = true;
     import(sceneCanvas.dataset.renderer).catch(() => { sceneLoaded = false; });
   }
   desktopScene.addEventListener('change', loadDesktopScene);
+  document.addEventListener('portfolio:motion', loadDesktopScene);
   loadDesktopScene();
 
   if ('IntersectionObserver' in window) {
@@ -63,7 +65,7 @@
     const controls = carousel.querySelector('.v5-carousel-controls');
     const rotate = carousel.querySelector('[data-v5-rotation]');
     const announcement = carousel.querySelector('[data-v5-announcement]');
-    let active = 0, timer, exitTimer, requestedPause = false, hovered = false, visible = true, start = null;
+    let active = 0, timer, exitTimer, requestedPause = false, visible = true, start = null;
     let blockClickUntil = 0;
     const wrap = index => (index + slides.length) % slides.length;
     carousel.classList.toggle('v5-two-slides', slides.length === 2);
@@ -80,11 +82,23 @@
       carousel.dataset.projectTone = slides[active].dataset.projectTone;
       dots.forEach((dot, index) => dot.setAttribute('aria-pressed', String(active === index)));
     }
+    function rotating() {
+      return !grid() && slides.length > 1 && canAnimate() && visible && !requestedPause &&
+        !start && !slides[active].querySelector('details[open]');
+    }
     function schedule() {
       clearTimeout(timer);
-      if (!grid() && !slides[active].querySelector('details[open]') && slides.length > 1 && canAnimate() && !requestedPause && !hovered && visible && !start && !carousel.matches(':focus-within')) {
-        timer = setTimeout(() => move(active + 1, 1), 5000);
-      }
+      if (!rotating()) return;
+      timer = setTimeout(() => {
+        if (!rotating()) return;
+        // Switching layouts can move the deck out from under a stationary pointer.
+        // Read the current state instead of depending on a matching leave event.
+        if (carousel.matches(':focus-within') || (fine.matches && carousel.matches(':hover'))) {
+          schedule();
+          return;
+        }
+        move(active + 1, 1);
+      }, 5000);
     }
     if (views) {
       views.hidden = false;
@@ -129,10 +143,10 @@
       requestedPause = !requestedPause;
       syncRotation();
     });
-    carousel.addEventListener('mouseenter', () => { hovered = fine.matches; schedule(); });
-    carousel.addEventListener('mouseleave', () => { hovered = false; schedule(); });
+    carousel.addEventListener('mouseenter', schedule);
+    carousel.addEventListener('mouseleave', schedule);
     carousel.addEventListener('focusin', schedule);
-    carousel.addEventListener('focusout', () => setTimeout(schedule, 0));
+    carousel.addEventListener('focusout', schedule);
     carousel.addEventListener('keydown', event => {
       if (grid() || slides.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
       event.preventDefault();
@@ -145,7 +159,7 @@
       deck.style.removeProperty('--card-tilt-y');
     };
     deck.addEventListener('pointermove', event => {
-      if (grid() || !fine.matches || !canAnimate() || event.pointerType !== 'mouse') return;
+      if (event.buttons || grid() || !fine.matches || !canAnimate() || event.pointerType !== 'mouse') return;
       const bounds = deck.getBoundingClientRect();
       deck.style.setProperty('--card-tilt-x', `${(0.5 - (event.clientY - bounds.top) / bounds.height) * 8}deg`);
       deck.style.setProperty('--card-tilt-y', `${((event.clientX - bounds.left) / bounds.width - 0.5) * 10}deg`);
@@ -168,6 +182,15 @@
       } else schedule();
     });
     window.addEventListener('pointercancel', () => { start = null; schedule(); });
+    window.addEventListener('pagehide', () => {
+      clearTimeout(timer);
+      clearTimeout(exitTimer);
+      start = null;
+    });
+    window.addEventListener('pageshow', () => {
+      draw();
+      schedule();
+    });
     deck.addEventListener('click', event => {
       if (performance.now() < blockClickUntil) event.preventDefault();
     }, true);
@@ -197,7 +220,7 @@
   document.querySelectorAll('[data-magnetic]').forEach(button => {
     const section = button.closest('section');
     button.addEventListener('pointermove', event => {
-      if (!canAnimate() || !fine.matches) return;
+      if (event.buttons || !canAnimate() || !fine.matches) return;
       const box = button.getBoundingClientRect();
       button.style.translate = `${(event.clientX - box.left - box.width / 2) * .045}px ${(event.clientY - box.top - box.height / 2) * .12}px`;
     }, { passive: true });

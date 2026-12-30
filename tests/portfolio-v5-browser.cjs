@@ -65,11 +65,11 @@ const heroImage = '.home-scene img';
         await saved.route('**/notebook.js', async route => { await notebookGate; await route.fallback(); });
         let releaseImage;
         const imageGate = new Promise(resolve => { releaseImage = resolve; });
-        await saved.route('**/valley-*.webp', async route => { await imageGate; await route.fallback(); });
+        await saved.route('**/hero-processor-light-*.webp', async route => { await imageGate; await route.fallback(); });
         const requests = [];
         saved.on('request', request => {
           const filename = new URL(request.url()).pathname.split('/').pop();
-          if (/^valley-\d+\.(webp|avif)$/.test(filename)) requests.push(filename);
+          if (/^hero-processor-light-\d+\.(webp|avif)$/.test(filename)) requests.push(filename);
         });
         try {
           await saved.goto(origin, { waitUntil: 'commit' });
@@ -79,7 +79,7 @@ const heroImage = '.home-scene img';
           assert(await saved.getByRole('heading', { level: 1 }).isVisible());
           releaseImage();
           const image = saved.locator(heroImage);
-          const filename = `valley-${viewport.width === 390 ? '960' : '1440'}.webp`;
+          const filename = `hero-processor-light-${viewport.width === 390 ? '480' : '960'}.webp`;
           assert.equal(await image.evaluate(async img => { await img.decode(); return new URL(img.currentSrc).pathname.split('/').pop(); }), filename);
           assert(await image.evaluate(img => performance.getEntriesByName(img.currentSrc).some(entry => entry.initiatorType === 'link')));
           releaseNotebook();
@@ -95,7 +95,7 @@ const heroImage = '.home-scene img';
       }
     }
 
-    for (const width of [320, 360, 390, 414, 768, 1024, 1101, 1280, 1440]) {
+    for (const width of [320, 360, 390, 414, 768, 1024, 1101, 1280, 1440, 1920]) {
       const context = await browserContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       const errors = [];
@@ -146,8 +146,10 @@ const heroImage = '.home-scene img';
     const scene = page.locator('.camera');
     const sceneStart = await scene.evaluate(node => getComputedStyle(node).transform);
     await page.waitForFunction(({ selector, start }) => getComputedStyle(document.querySelector(selector)).transform !== start, { selector: '.camera', start: sceneStart });
-    assert.deepEqual(await scene.evaluate(node => node.getAnimations().map(animation => animation.animationName)), ['push-in']);
-    for (const selector of ['.flight', '.lake']) {
+    assert.deepEqual(await scene.evaluate(node => node.getAnimations().map(animation => animation.animationName)), ['levitate']);
+    assert.equal(await page.locator('.home-actions a[href="/resume/download"]').count(), 1);
+    assert.match(await heroTitle.textContent(), /Ravi Kumar Tiwari/);
+    for (const selector of ['.signal-field']) {
       const start = await page.locator(selector).evaluate(canvas => canvas.toDataURL());
       await page.waitForFunction(({selector, start}) => document.querySelector(selector).toDataURL() !== start, {selector, start});
     }
@@ -171,7 +173,6 @@ const heroImage = '.home-scene img';
       const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
       return Math.abs(document.querySelector('#projects').getBoundingClientRect().top - inset) < 3;
     });
-    await page.waitForFunction(() => !document.documentElement.classList.contains('lenis-scrolling'));
     assert(await page.locator('#projects').evaluate(node => node.getBoundingClientRect().top >= document.querySelector('.site-header').getBoundingClientRect().bottom));
     const gridCards = page.locator('[data-layout=grid] [data-v5-slide]');
     assert((await gridCards.count()) > 1);
@@ -180,10 +181,17 @@ const heroImage = '.home-scene img';
     await preview.locator('summary').click();
     assert(await preview.locator('p').first().isVisible());
     await preview.locator('summary').click();
+    assert.equal(await preview.evaluate(node => node.open), false);
     await page.getByRole('button', { name: 'Slideshow', exact: true }).click();
     await page.locator('.v5-carousel-controls').scrollIntoViewIfNeeded();
     await page.mouse.move(1, 1);
     await page.waitForFunction(() => !document.querySelector('.v5-hero').classList.contains('hero-in-view'));
+    await page.waitForFunction(() => {
+      const carousel = document.querySelector('[data-v5-carousel]');
+      return !carousel.matches(':hover,:focus-within') && carousel.getBoundingClientRect().top < innerHeight;
+    });
+    // Simulate a layout change where a matching leave event was never delivered.
+    await page.locator('[data-v5-carousel]').dispatchEvent('mouseenter');
     const first = await title();
     await page.waitForFunction(first => document.querySelector('[data-v5-slide][data-state=active] [data-slide-title]')?.textContent !== first, first);
     await page.getByRole('button', { name: 'Pause slideshow' }).click();
@@ -218,7 +226,7 @@ const heroImage = '.home-scene img';
     await phone.goto(origin);
     const mobileScene = phone.locator(heroImage);
     await mobileScene.evaluate(image => image.decode());
-    assert.match(await mobileScene.evaluate(image => image.currentSrc), /valley-960\.webp$/);
+    assert.match(await mobileScene.evaluate(image => image.currentSrc), /hero-processor-light-480\.webp$/);
     assert(!mobileRequests.some(url => /vendor\/|embers\.js/.test(url)));
     assert(!mobileRequests.some(url => url.endsWith('/cinematic-scene.js')));
     const mobileSceneStart = await phone.locator(".camera").evaluate(node => getComputedStyle(node).transform);
@@ -227,7 +235,11 @@ const heroImage = '.home-scene img';
     const firstProject = firstSlide.locator('[data-slide-title]');
     assert.match(await firstSlide.getByRole('link', { name: /Read the case study/ }).getAttribute('href'), /^\/projects\/[^/]+$/);
     const heroBounds = await phone.locator('.v5-hero').boundingBox();
-    assert(Math.abs(heroBounds.y + heroBounds.height - 844) <= 2, 'The mobile intro fills one viewport.');
+    assert(heroBounds.height < 1000, 'Mobile intro stays compact with room for the controls.');
+    for (const action of await phone.locator('.home-actions a').all()) {
+      const rect = await action.boundingBox();
+      assert(rect.width > 0 && rect.x >= 0 && rect.x + rect.width <= 390 && rect.y + rect.height <= 844);
+    }
     await phone.getByRole('link', { name: 'Explore my work' }).click();
     await phone.waitForFunction(() => document.querySelector('#projects').getBoundingClientRect().top < 110);
     assert((await firstProject.boundingBox()).y < 844, 'The first project should be visible at the work anchor.');
@@ -511,7 +523,7 @@ const heroImage = '.home-scene img';
       }
       await auditContext.close();
     }
-    fs.writeFileSync(path.join(output, 'browser.json'), JSON.stringify({ matrix, metrics, accessibility, verified: ['autoplay', 'carousel arrows', 'keyboard', 'pause', 'resume', 'touch swipe', 'responsive hero artwork', 'image loading skeleton', 'cinematic camera motion', 'service links and reveal', 'Escape navigation', 'wizard validation and back', 'CSRF-protected inquiry', 'reduced motion', 'no JavaScript'] }, null, 2));
+    fs.writeFileSync(path.join(output, 'browser.json'), JSON.stringify({ matrix, metrics, accessibility, verified: ['autoplay', 'carousel arrows', 'keyboard', 'pause', 'resume', 'touch swipe', 'responsive hero artwork', 'image loading skeleton', 'processor float and signal field', 'service links and reveal', 'Escape navigation', 'wizard validation and back', 'CSRF-protected inquiry', 'reduced motion', 'no JavaScript'] }, null, 2));
     const failures = Object.entries(accessibility).filter(([, audit]) => audit.violations.length);
     assert.deepEqual(failures, [], 'Accessibility failures: ' + JSON.stringify(failures));
     console.log(`${matrix.length} route, theme and viewport checks plus interactive browser checks passed.`);

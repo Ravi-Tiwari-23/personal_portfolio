@@ -1,9 +1,14 @@
 {% extends "base.html" %}
-{% set valley = url_for('static',filename='images/valley-1860.webp') %}
-{% set sources = url_for('static',filename='images/valley-960.webp') ~ ' 960w, ' ~ url_for('static',filename='images/valley-1440.webp') ~ ' 1440w, ' ~ valley ~ ' 1860w' %}
+{% set processor = url_for('static', filename='images/hero-processor-light-960.webp') %}
+{% set phone_processor = url_for('static', filename='images/hero-processor-light-480.webp') %}
+{% set sources = phone_processor ~ ' 480w, ' ~ processor ~ ' 960w' %}
+{% set sizes = '(max-width: 720px) 92vw, (max-width: 1460px) 47vw, 690px' %}
 {% block body_class %}home-page{% endblock %}
+{% block priority_media %}
+<link rel="preload" media="(max-width:480px)" as="image" type="image/webp" href="{{ phone_processor }}" fetchpriority="high">
+<link rel="preload" media="(width > 480px)" as="image" type="image/webp" imagesrcset="{{ sources }}" imagesizes="{{ sizes }}" fetchpriority="high">
+{% endblock %}
 {% block extra_styles %}
-<link rel="preload" as="image" type="image/webp" imagesrcset="{{ sources }}" imagesizes="100vw" fetchpriority="high">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
 {% endblock %}
 {% block extra_scripts %}<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>{% endblock %}
@@ -11,27 +16,46 @@
 {% set inquiry = url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') %}
 
 <section class="v5-hero" aria-labelledby="home-title">
-  <div class="home-scene" aria-hidden="true" data-loading-media>
-    <div class="media-skeleton"></div>
-    <div class="camera">
-      <img src="{{ valley }}" srcset="{{ sources }}" sizes="100vw" width="1860" height="846" fetchpriority="high" decoding="async" alt="">
-      <canvas class="lake"></canvas>
-      <div class="valley-mist"></div>
-      <canvas class="flight"></canvas>
+  <div class="studio-stage container">
+    <div class="home-hero-content">
+      <p class="home-eyebrow">{{ site.professional_title.split('. ')[0] }}</p>
+      {% set names = site.name.rsplit(' ', 1) %}
+      <h1 id="home-title"><span>{{ names[0] }}</span>{% if names|length > 1 %} <span>{{ names[1] }}<b aria-hidden="true">.</b></span>{% endif %}</h1>
+      <p class="studio-pitch">I build websites. <em>Not headaches.</em></p>
+      <p class="studio-intro">Web apps and automation for startups and growing businesses, from first sketch to launch.</p>
+      <div class="home-actions">
+        <a class="home-button" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
+        <a class="resume-action" href="{{ url_for('main.resume_download') }}">Download résumé
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        </a>
+      </div>
     </div>
-  </div>
-  <div class="home-scene-grade" aria-hidden="true"></div>
-  <div class="home-hero-content">
-    <p class="home-eyebrow">Full-stack developer</p>
-    {% set names = site.name.split() %}
-    <h1 id="home-title" aria-label="{{ site.name }}"><span>{{ names|first }}</span>{% if names|length > 1 %} <em>{{ names|last }}</em>{% endif %}</h1>
-    <button class="watch-reel" data-reel-open hidden type="button" aria-haspopup="dialog"><i aria-hidden="true"></i>Play project reel</button>
-  </div>
-  <div class="container scene-foot">
-    <p>I build websites, apps and automations for startups and growing businesses.</p>
-    <div class="home-actions">
-      <a class="home-button" data-magnetic href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
-      <a class="home-link" href="#services">View services <span aria-hidden="true">↗</span></a>
+    <div class="studio-display">
+      <div class="home-scene" aria-hidden="true" data-loading-media>
+        <canvas class="signal-field"></canvas>
+        <div class="camera">
+          <div class="media-skeleton"></div>
+          <picture>
+            <source media="(max-width:480px)" srcset="{{ phone_processor }}">
+            <img src="{{ processor }}" srcset="{{ sources }}" sizes="{{ sizes }}" width="960" height="720" fetchpriority="high" alt="">
+          </picture>
+        </div>
+        <svg class="orbit" viewBox="0 0 600 450" fill="none">
+          <defs><path id="signal-arc" d="M24 329C31 428 574 236 576 121C574 98 539 93 476 107"/></defs>
+          <use href="#signal-arc" id="trajectory"/>
+          <use href="#signal-arc" class="current"/>
+          <circle cx="476" cy="107" r="3" fill="currentColor"/>
+          <circle cx="24" cy="329" r="3" fill="currentColor"/>
+        </svg>
+      </div>
+      <button class="watch-reel" data-reel-open hidden type="button" aria-haspopup="dialog"><i aria-hidden="true"></i>Play project reel</button>
+    </div>
+    <div class="studio-foot">
+      {% set tools = stack|map(attribute=4)|sum(start=[])|map(attribute='name')|list %}
+      <a class="core-tools" href="#skills" title="Explore my stack">
+        {% for tool in ['Python', 'Django', 'React', 'Next.js', 'PostgreSQL', 'AWS EC2'] if tool in tools %}<span>{{ tool }}</span>{% else %}My stack{% endfor %}
+      </a>
+      <a class="home-link" href="#services">View services <span aria-hidden="true">↘</span></a>
     </div>
   </div>
 </section>
@@ -39,7 +63,7 @@
   <div class="reel-frame"><img alt=""></div>
   <div class="reel-top"><span>Selected work <b></b></span><button type="button" aria-label="Close reel" data-close>×</button></div>
   <div class="reel-bottom">
-    <a class="reel-link"></a>
+    <a class="reel-link" href="{{ url_for('projects.index') }}">Project catalogue</a>
     <div class="reel-controls">
       <button type="button" aria-label="Previous shot" data-prev>←</button>
       <button type="button" data-play>Pause</button>
@@ -54,7 +78,7 @@
     <header class="home-section-head">
       <div>
         <h2 id="home-work-title">Selected <em>work</em><span>.</span></h2>
-        <p>The problems, the builds, and what shipped.</p>
+        <p>Explore the product, the code and the decisions behind each build.</p>
       </div>
       <div class="work-options">
         {% if projects|length > 1 %}
@@ -112,7 +136,6 @@
 <section class="home-section home-process" id="process" aria-labelledby="home-process-title">
   <div class="container">
     <header class="home-section-head"><h2 id="home-process-title">How we’ll <em>work</em><span>.</span></h2>
-      <div class="process-orbit" aria-hidden="true">{% for ring in range(9) %}<i style="--n:{{ ring }}"></i>{% endfor %}</div>
     </header>
     <ol class="home-process-list">
       <li data-v5-reveal><h3>Scope it</h3><p>Agree on the audience, the first release, and what success looks like.</p></li>

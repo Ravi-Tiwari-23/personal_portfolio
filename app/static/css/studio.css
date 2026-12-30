@@ -1,28 +1,49 @@
-/* Shared public art direction. Keep the admin stylesheet and form mechanics separate. */
+/* Shared public tokens. The CMS and admin pages use their own styles. */
 body.ravi-exe {
-  --bg:#f7f3ed; --surface:#fffcf8; --soft:#ebe5dd; --ink:#191716; --muted:#615a55;
-  --line:#d4ccc3; --control:#8e8178; --accent:#ab370f; --amber:var(--accent);
-  --orange:var(--accent); --pop:var(--accent); --blue:var(--accent); --trace:var(--line);
-  --warm:#ff713b; --button-ink:#180e08; --panel:var(--surface);
-  --v5-shadow:0 18px 48px #24180612; --card-radius:14px; color:var(--ink);
+  --bg:#f6f2ed; --surface:#fffcf7; --soft:#ece7e2; --ink:#171923; --muted:#565665;
+  --line:#d8d1c8; --control:#85776f; --accent:#a63720; --cool:#5140a8;
+  --cold-light:#a18bf839; --hot-light:#ff9a5947; --warm:#ff956f; --action:#211710; --button-ink:#fff7f0;
+  --amber:var(--accent); --orange:var(--accent); --pop:var(--accent); --blue:var(--cool); --trace:var(--line);
+  --panel:var(--surface); --v5-shadow:0 15px 36px #2514300c; --card-radius:15px;
+  --ease:cubic-bezier(.16,.82,.25,1); --gutter:clamp(16px,4.6vw,64px);
+  --container:min(1344px,calc(100% - 2 * var(--gutter))); color:var(--ink);
 }
 html[data-theme=dark] body.ravi-exe {
-  --bg:#0c0c0d; --surface:#161617; --soft:#222122; --ink:#f6f3ed; --muted:#bbb5b0;
-  --line:#343334; --control:#857c75; --accent:#ff8252;
-  --v5-shadow:0 20px 50px #0003;
+  --bg:#0b0c10; --surface:#171922; --soft:#20222e; --ink:#f6f3ef; --muted:#b7b8c3;
+  --line:#393b49; --control:#80818e; --accent:#ff956f; --cool:#b9a7ff; --action:#ffb394; --button-ink:#211710;
+  --cold-light:#664fd450; --hot-light:#fa5e292f; --v5-shadow:0 22px 52px #0003;
 }
-.ravi-exe .site-header .v5-hire { border-radius:50px; background:transparent; color:var(--ink); border-color:var(--control); }
-.ravi-exe .site-header .v5-hire:hover { background:var(--warm); color:#16110e; border-color:transparent; }
+.ravi-exe :focus-visible { outline:3px solid var(--cool); outline-offset:4px; }
+.ravi-exe .site-header {
+  width:var(--container); min-height:68px; height:auto; top:14px; margin:14px auto 2px;
+  padding:9px 12px 9px 18px; border:1px solid var(--line); border-radius:18px;
+  background:color-mix(in srgb,var(--surface) 97%,transparent); box-shadow:var(--v5-shadow);
+}
+.ravi-exe .site-header .v5-hire {
+  border-radius:10px; background:var(--action); color:var(--button-ink); border-color:transparent;
+}
+.ravi-exe .site-header .desktop-nav a[aria-current]::after { transform:scaleX(1); }
 .ravi-exe .site-header .theme-toggle { border-radius:50%; background:transparent; }
+@media(max-width:1100px) {
+  .ravi-exe .site-header { margin:8px auto 2px; padding:8px 10px; top:8px; min-height:62px; }
+  .ravi-exe .mobile-menu { top:76px; max-height:calc(100dvh - 76px); overflow-y:auto; }
+}
+@media(max-width:520px) {
+  .ravi-exe .site-header { width:calc(100% - 20px); gap:4px; padding-inline:8px; border-radius:14px; }
+  .site-header .brand-name { font-size:14px; }
+}
+@media(max-width:365px) {
+  .site-header .brand-name { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+}
 .brand-emblem { background:var(--warm); color:#110c09; }
 .brand-emblem::after { background:currentColor; }
 .ravi-exe .site-header .desktop-nav a { font-size:14px; }
 .ravi-exe .mobile-menu { background:var(--bg); }
 .ravi-exe .site-footer { background:var(--surface); }
-.ravi-exe :is(.v5-button,.project-action,.website-cta,.filters button,.v5-stack-filters button) { border-radius:30px; }
+.ravi-exe :is(.v5-button,.project-action,.website-cta,.filters button,.v5-stack-filters button) { border-radius:10px; }
 .ravi-exe :is(.page-hero,.website-offer-intro,.case-hero,.resume-intro,.contact-intro) h1 {
-  font-size:clamp(42px,7.4vw,112px); font-weight:700; letter-spacing:-.077em;
-  line-height:.98; text-wrap:balance; max-width:17ch;
+  font-size:clamp(40px,6.3vw,88px); font-weight:700; letter-spacing:-.065em;
+  line-height:1; text-wrap:balance; max-width:17ch; overflow-wrap:anywhere;
 }
 .ravi-exe :is(.page-hero,.website-offer-intro,.contact-intro) .outline,
 .home-section h2 em {
@@ -48,7 +69,6 @@ html[data-theme=dark] body.ravi-exe {
 .ravi-exe .case-results h2,.ravi-exe .statement { letter-spacing:-.066em; text-wrap:balance; }
 .ravi-exe .error-page > p { font-size:clamp(5rem,18vw,15rem); letter-spacing:-.09em; color:var(--accent); }
 @media(min-width:960px) {
-  .ravi-exe .contact-intro h1 { font-size:clamp(48px,5vw,84px); }
   .ravi-exe .resume-summary { position:sticky; top:112px; align-self:start; }
   .ravi-exe .website-landing .v5-landing-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .ravi-exe .website-landing .v5-service:last-child { grid-column:1/-1; }
@@ -66,14 +86,14 @@ html[data-theme=dark] body.ravi-exe {
 [data-layout=grid]::before,[data-layout=grid] .v5-deck::before { display:none; }
 [data-layout=grid] .v5-deck,.ravi-exe .all-work .project-list {
   display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(14px,2vw,28px);
-  align-items:start; perspective:none; transform-style:flat; touch-action:auto;
+  align-items:stretch; perspective:none; transform-style:flat; touch-action:auto;
 }
 [data-layout=grid] .v5-slide,.ravi-exe .all-work .project-row {
   grid-area:auto / span 5; position:relative; display:flex; flex-direction:column;
   width:100%; min-width:0; min-height:0; z-index:auto;
   pointer-events:auto; visibility:visible; opacity:1; background:var(--surface);
   border-radius:var(--card-radius); border:1px solid var(--line); box-shadow:var(--v5-shadow);
-  transition:transform .36s ease-out,box-shadow .4s,border-color .4s;
+  transition:transform .2s ease-out,box-shadow .4s,border-color .4s;
   transform:perspective(1150px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));
 }
 [data-layout=grid] .v5-slide:is(:nth-child(4n+1),:nth-child(4n)),
@@ -83,7 +103,7 @@ html[data-theme=dark] body.ravi-exe {
   grid-area:auto; width:100%; height:clamp(235px,24vw,365px); aspect-ratio:auto;
   border:0; border-radius:var(--card-radius) var(--card-radius) 0 0;
 }
-[data-layout=grid] .v5-slide .v5-slide-copy { grid-area:auto; opacity:1; padding:var(--card-pad); gap:14px; }
+[data-layout=grid] .v5-slide .v5-slide-copy { grid-area:auto; opacity:1; padding:var(--card-pad); gap:14px; flex:1; justify-content:start; }
 [data-layout=grid] .v5-slide-copy [data-slide-title],.ravi-exe .catalogue-project-title { font-size:clamp(28px,3.2vw,48px); line-height:1; letter-spacing:-.06em; }
 [data-layout=grid] .v5-slide-copy p { max-width:54ch; }
 .study-preview { width:100%; border-block:1px solid var(--line); }
@@ -92,7 +112,7 @@ html[data-theme=dark] body.ravi-exe {
 .study-preview[open] summary::after,.home-faq details[open] summary::after { content:"−"; }
 .study-preview :is(p,small) { display:block; padding-bottom:14px; }
 .study-preview small { color:var(--accent); }
-:is(.v5-slide-image,.project-visual) > img { transition:scale .8s cubic-bezier(.2,.7,.1,1); }
+:is(.v5-slide-image,.project-visual) > img { transition:scale .22s cubic-bezier(.2,.7,.1,1); }
 :is(.v5-slide-image,.project-visual)::after {
   content:""; position:absolute; inset:0; pointer-events:none;
   background:radial-gradient(circle at var(--pointer-x,50%) var(--pointer-y,50%),#fff3,transparent 54%); opacity:0; transition:opacity .4s;
@@ -120,7 +140,7 @@ html[data-theme=dark] body.ravi-exe {
     border-color:var(--control); transition-duration:.12s;
   }
   html[data-motion-profile=full] :is(.v5-slide,.project-row):hover :is(.v5-slide-image,.project-visual)::after { opacity:1; }
-  html[data-motion-profile=full] :is(.v5-slide,.project-row):hover :is(.v5-slide-image,.project-visual) > img { scale:1.05; }
+  html[data-motion-profile=full] :is(.v5-slide,.project-row):hover :is(.v5-slide-image,.project-visual) > img { scale:1.025; }
 }
 @media(max-width:930px) {
   .home-section-head { flex-wrap:wrap; }
@@ -157,22 +177,6 @@ html[data-theme=dark] body.ravi-exe {
 .home-process-list { counter-reset:service; }
 .home-process-list li { counter-increment:service; }
 .home-process-list h3 { margin-top:18px; }
-.process-orbit { display:none; }
-@media(min-width:901px) and (min-height:620px) {
-  .home-process .container { display:grid; grid-template-columns:1fr 1fr; gap:6vw; align-items:start; }
-  .home-process .home-section-head {
-    position:sticky; top:16vh; display:block; margin:0;
-  }
-  .process-orbit { display:block; position:relative; width:min(78%,42vh); margin:56px auto 0; aspect-ratio:1; }
-  .process-orbit i {
-    position:absolute; inset:0; border-radius:50%; border:1px solid var(--accent);
-    transform:rotate(calc(var(--n)*16deg)) scaleY(.44); box-shadow:0 0 12px #ff5f1726;
-  }
-  .home-page .home-process-list { display:block; }
-  .home-process-list li { padding:36px 0; min-height:38svh; }
-  .home-process-list h3 { font-size:clamp(36px,4vw,65px); line-height:1.06; }
-  .home-process-list p { font-size:1.15rem; margin-top:18px; }
-}
 .home-page .v5-stack-card { border-radius:14px; }
 .ravi-exe .v5-service-art { filter:grayscale(.9) sepia(.32); }
 html[data-motion-profile=full] .v5-stack-card.v5-revealed:nth-child(3n+2) { animation-delay:.07s; }
@@ -192,7 +196,7 @@ html[data-motion-profile=full] .home-service-card.v5-revealed ul { animation-del
   .home-page .home-profile-grid #experience { grid-row:1; }
 }
 .home-page .home-contact {
-  position:relative; isolation:isolate; overflow:clip; padding-block:clamp(66px,12vw,180px);
+  position:relative; isolation:isolate; overflow:clip; padding-block:clamp(44px,6vw,88px);
   background:#0c0c0d; color:#faf6ef;
 }
 .home-contact::before {
@@ -200,7 +204,7 @@ html[data-motion-profile=full] .home-service-card.v5-revealed ul { animation-del
   background:#0c0c0d; box-shadow:0 -5px 18px #ff8241,0 -32px 110px #fe4717,0 -50px 260px #e63e0d77;
 }
 .home-contact h2 span { color:#ff7640; }
-.home-page .home-contact h2 { font-size:clamp(48px,7vw,110px); max-width:10ch; }
+.home-page .home-contact h2 { font-size:clamp(38px,5vw,74px); max-width:10ch; }
 .home-contact .home-button { flex-shrink:0; }
 @media(max-width:850px) {
   .home-page .home-service-card { grid-template-columns:28px 1fr; gap:14px 8px; }
@@ -208,17 +212,6 @@ html[data-motion-profile=full] .home-service-card.v5-revealed ul { animation-del
   .home-page .home-service-card p { max-width:45ch; }
   .home-service-card::before { padding-top:.45em; }
 }
-/* A direct /#section load must settle before ScrollTrigger measures the page. */
-@media(min-width:901px) and (pointer:fine) {
-  html:has(:target),html.lenis { scroll-behavior:auto; }
-}
-html.lenis,html.lenis body { height:auto; }
-.preview-cursor {
-  display:grid; place-items:center; position:fixed; left:0; top:0; z-index:35;
-  width:74px; height:74px; border-radius:50%; background:#ff733d; color:#110c09;
-  font:700 .8rem var(--sans); pointer-events:none; translate:-50% -50%;
-}
-.preview-cursor[hidden] { display:none; }
 html[data-motion-profile=full] [data-magnetic] { transition:translate .24s,background-color .25s,color .25s; }
 html[data-motion-profile=full] :is(.page-hero,.case-hero,.contact-intro,.resume-intro,.website-offer-intro) h1 {
   animation:studio-title .75s cubic-bezier(.18,.75,.21,1) both;
@@ -228,4 +221,73 @@ html[data-motion-profile=full] details[open] > :not(summary) { animation:studio-
 @keyframes studio-open { from { opacity:.15; translate:0 7px; } }
 @media(prefers-reduced-motion:reduce) {
   .ravi-exe *,.ravi-exe *::before,.ravi-exe *::after { animation:none!important; transition:none!important; }
+}
+/* Keep shots complete, with breathing room on narrow and wide panels. */
+.ravi-exe :is(.v5-slide-image,.project-visual):has(> .site-capture) {
+  background:radial-gradient(ellipse at 15% 100%,var(--hot-light),transparent 65%),
+    radial-gradient(ellipse at 95% 4%,var(--cold-light),transparent 73%),var(--soft);
+}
+.ravi-exe :is(.v5-slide-image,.project-visual) > img.site-capture {
+  position:absolute; inset:0; margin:auto; width:92%; height:90%;
+  object-fit:contain; object-position:center; filter:drop-shadow(0 9px 10px #12101c30);
+}
+.ravi-exe :is(.v5-slide,.project-row):focus-within { border-color:var(--cool); }
+.ravi-exe .project-visual-link:focus-visible { outline-offset:-5px; }
+.ravi-exe :is(.v5-slide,.project-row):active { transition:none; }
+.ravi-exe .v5-slide-copy .project-stack { color:var(--cool); font:500 .85rem/1.6 var(--mono); overflow-wrap:anywhere; }
+.ravi-exe .v5-slide-copy .home-project-actions { margin-top:auto; }
+.ravi-exe .v5-slide-copy :is(h3,p),.ravi-exe :is(.case-study,.project-copy,.resume-summary,.timeline,.contact-page) { overflow-wrap:anywhere; }
+.ravi-exe .v5-slide-copy [data-slide-title] a { font:inherit; color:inherit; padding:0; border:0; }
+.ravi-exe .v5-slide-copy [data-slide-title] a:hover { color:var(--accent); }
+.ravi-exe .mobile-menu nav .nav-website,.ravi-exe .v5-step > span { background:var(--action); }
+html[data-theme=light] .ravi-exe .v5-button:not(.v5-outline) { background:var(--action); color:var(--button-ink); }
+.ravi-exe .v5-slide[data-featured-product] { border-color:color-mix(in srgb,var(--accent) 55%,var(--line)); }
+.ravi-exe .v5-slide[data-featured-product] .v5-slide-image { background:radial-gradient(ellipse at 80% 0,var(--hot-light),transparent 80%),var(--soft); }
+.ravi-exe .home-service-card { padding-block:clamp(20px,2.8vw,38px); }
+.home-page .home-service-card h3 { font-size:clamp(25px,2.45vw,36px); }
+.home-process-list li { border-top:2px solid var(--cool); }
+.home-process-list li::before { color:var(--cool); }
+.home-service-card::before { content:"↗"; font-size:1.3rem; }
+.ravi-exe .case-hero { padding-block:clamp(36px,5vw,80px); }
+.ravi-exe .case-hero > * { min-width:0; margin-block:0; }
+.ravi-exe .case-hero,.ravi-exe .case-heading { display:grid; gap:22px; }
+.ravi-exe .case-heading { align-content:center; gap:16px; }
+.ravi-exe .case-heading h1 { font-size:clamp(38px,5.3vw,76px); }
+.ravi-exe .case-heading .case-intro { font-size:clamp(1rem,1.5vw,1.22rem); margin:0; }
+.ravi-exe .case-heading :is(.case-primary-actions,.case-evidence) { margin:0; }
+.ravi-exe .case-brief { max-width:74ch; }
+.ravi-exe .case-visual { align-self:center; }
+.ravi-exe .about-art { width:100%; border-radius:var(--card-radius); align-self:center; }
+.ravi-exe .timeline article { border-color:var(--line); }
+.ravi-exe .timeline article h3 { font-size:clamp(24px,2.35vw,36px); }
+.ravi-exe .resume-summary { background:var(--surface); color:var(--ink); }
+.ravi-exe .resume-summary li::marker { color:var(--accent); }
+.ravi-exe .contact-form button[type=submit],.ravi-exe .resume-actions a:first-child {
+  background:var(--action); color:var(--button-ink); border-color:transparent;
+}
+.ravi-exe .contact-form button[aria-disabled=true] { cursor:progress; }
+.ravi-exe .contact-form :is(input,textarea,select) { font-size:1rem; }
+.ravi-exe .contact-form :is(.inquiry-privacy,.submit-status) { font-size:.9rem; line-height:1.6; }
+.ravi-exe .footer-lead p { font-size:clamp(18px,1.8vw,24px); }
+.ravi-exe .site-footer a:focus-visible,.ravi-exe .back-to-top:focus-visible { outline-offset:1px; }
+.ravi-exe :is(.website-cta,.project-action-detail):hover { background:var(--ink); color:var(--bg); }
+.ravi-exe .site-header .v5-hire:hover { background:var(--ink); color:var(--bg); }
+.ravi-exe .footer-bottom { font-size:.8rem; }
+.ravi-exe .footer-links a,.ravi-exe .back-to-top { min-height:40px; }
+@media(min-width:901px) {
+  .ravi-exe .case-hero { grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:40px; }
+  .ravi-exe .case-hero :is(.case-meta,.case-brief) { grid-column:1/-1; }
+  .ravi-exe .case-hero .case-visual { grid-column:2; grid-row:1; }
+  .ravi-exe .about-story .intro-grid { grid-template-columns:minmax(0,4fr) minmax(0,7fr); }
+  .ravi-exe .contact-intro h1 { font-size:clamp(42px,5.1vw,78px); }
+  .ravi-exe .footer-grid { padding-block:24px; }
+}
+@media(max-width:900px) {
+  .ravi-exe .case-hero { grid-template-columns:minmax(0,1fr); }
+  .ravi-exe .case-hero .case-visual { grid-row:2; }
+  .ravi-exe .about-story .intro-grid { grid-template-columns:minmax(0,1fr); }
+  .ravi-exe .about-art { max-height:240px; object-fit:cover; }
+}
+html[data-motion-profile=reduced] .ravi-exe *,html[data-motion-profile=reduced] .ravi-exe *::after {
+  animation:none!important; transition:none!important;
 }

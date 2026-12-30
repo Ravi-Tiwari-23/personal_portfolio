@@ -10,8 +10,9 @@
 </section>
 <section class="about-story section-pad" data-cursor-theme="light">
   <div class="container intro-grid">
-    <p class="section-number">THE SHORT VERSION</p>
+    <img class="about-art" src="{{ url_for('static',filename='images/home-cinema-600.webp') }}" width="600" height="400" decoding="async" alt="">
     <div>
+      <p class="section-number">THE SHORT VERSION</p>
       <h2 class="statement" data-reveal>Software Developer.<br>Still curious.</h2>
       <div class="prose-columns" data-reveal><p>{{ site.about }}</p><p>{{ site.current_focus }}</p></div>
     </div>

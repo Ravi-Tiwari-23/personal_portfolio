@@ -6,11 +6,13 @@
 <article class="case-study">
   {% set note = project_notes.get(project.slug, {}) %}
   <header class="case-hero container" data-cursor-theme="theme">
+    <div class="case-heading">
     <p class="eyebrow" data-reveal>CASE STUDY</p>
     <h1 data-reveal>{{ project.title }}</h1>
     <p class="case-intro">{{ project.short_description }}</p>
     {% if note %}<div class="case-evidence"><span class="project-status">{{ note.status }}</span>{% if note.get('source_url') %}<a href="{{ note.source_url }}" target="_blank" rel="noopener noreferrer">{{ note.source_label }}</a>{% endif %}</div>{% endif %}
     <div class="project-actions case-primary-actions">{% include "_project_links.html" %}<a class="project-action" href="{{ url_for('main.contact', project=project.slug, inquiry='website' if website_offer else None) }}">Got a similar idea? <span aria-hidden="true">↗</span></a></div>
+    </div>
     <div class="case-meta" data-reveal><dl><div><dt>Year</dt><dd>{{ project.year }}</dd></div><div><dt>Role</dt><dd>{{ project.role }}</dd></div><div><dt>Category</dt><dd>{{ project.category }}</dd></div><div><dt>Stack</dt><dd>{% for tech in project.technologies %}{{ tech.name }}{% if not loop.last %}, {% endif %}{% endfor %}</dd></div></dl></div>
     {% if project.problem or project.solution %}<div class="case-brief"><details open><summary>Challenge &amp; approach</summary>{% if project.problem %}<p>{{ project.problem }}</p>{% endif %}{% if project.solution %}<p>{{ project.solution }}</p>{% endif %}</details></div>{% endif %}
     {% from "_captures.html" import capture, sources %}

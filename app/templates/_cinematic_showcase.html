@@ -1,10 +1,12 @@
     {% from "_captures.html" import capture, sources %}
     {% if projects %}
+    {# Lead with PrintEze only if the CMS selected it. Preserve the other projects' order. #}
+    {% set selected = (projects|selectattr('slug','equalto','printeze')|list) + (projects|rejectattr('slug','equalto','printeze')|list) %}
     <div class="v5-carousel" data-v5-carousel role="region" data-layout="grid" aria-label="Featured projects">
       <div class="v5-deck">
-        {% for project in projects %}
+        {% for project in selected %}
         {% set case_url = url_for('projects.detail', slug=project.slug) %}
-        <article class="v5-slide" data-v5-slide data-project-tone="{{ loop.index0 % 6 }}" data-state="{{ 'active' if loop.first else 'hidden' }}">
+        <article class="v5-slide" data-v5-slide{% if project.slug == 'printeze' %} data-featured-product{% endif %} data-project-tone="{{ loop.index0 % 6 }}" data-state="{{ 'active' if loop.first else 'hidden' }}">
           {% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
           <div class="v5-slide-image"{% if media or project.slug in sources %} data-loading-media{% endif %}>
             {% if media %}
@@ -18,13 +20,13 @@
             <a class="project-visual-link" href="{{ case_url }}" aria-label="Open {{ project.title }} case study"></a>
           </div>
           <div class="v5-slide-copy">
-            <div><p>{{ project.category }}</p><h3 data-slide-title>{{ project.title }}</h3><p>{{ project.short_description }}</p></div>
+            <div><p>{{ project.category }}{% if project.role %} · {{ project.role }}{% endif %}</p><h3 data-slide-title><a href="{{ case_url }}">{{ project.title }}</a></h3><p>{{ project.short_description }}</p></div>
+            {% if project.technologies %}<p class="project-stack">{{ project.technologies|map(attribute='name')|join(' · ') }}</p>{% endif %}
             {% if project.problem or project.solution or project.description %}
             <details class="study-preview">
               <summary>Project notes</summary>
               {% if project.problem %}<p>{{ project.problem }}</p>{% endif %}
               <p>{{ project.solution or project.description or '' }}</p>
-              {% if project.technologies %}<small>{{ project.technologies|map(attribute='name')|join(' · ') }}</small>{% endif %}
             </details>
             {% endif %}
             <div class="home-project-actions">
@@ -38,7 +40,7 @@
       {% if projects|length > 1 %}
       <div class="v5-carousel-controls" hidden>
         <button type="button" data-v5-prev aria-label="Previous featured project">←</button>
-        <div class="v5-dots" role="group" aria-label="Choose a featured project">{% for project in projects %}<button type="button" data-v5-dot="{{ loop.index0 }}" aria-label="{{ project.title }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% endfor %}</div>
+        <div class="v5-dots" role="group" aria-label="Choose a featured project">{% for project in selected %}<button type="button" data-v5-dot="{{ loop.index0 }}" aria-label="{{ project.title }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% endfor %}</div>
         <button type="button" data-v5-next aria-label="Next featured project">→</button>
         <button type="button" data-v5-rotation aria-label="Pause slideshow" aria-pressed="false">Ⅱ</button>
       </div>

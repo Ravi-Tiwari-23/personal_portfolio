@@ -4,7 +4,7 @@
   const root = document.documentElement;
   const setTheme = (theme, persist = true) => {
     root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f7f3ed' : '#101019');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f6f2ed' : '#0b0c10');
     document.dispatchEvent(new Event('portfolio:theme'));
     document.querySelectorAll('[data-theme-toggle]').forEach(button => {
       const light = theme === 'light';
@@ -63,7 +63,10 @@
   });
   matchMedia('(min-width: 1101px)').addEventListener('change', event => { if (event.matches) setMenu(false); });
 
-  document.querySelector('.back-to-top')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: motion.matches || root.dataset.motion === 'paused' ? 'instant' : 'smooth' }));
+  document.querySelector('.back-to-top')?.addEventListener('click', () => {
+    header?.querySelector('.brand')?.focus({preventScroll:true});
+    window.scrollTo({ top: 0, behavior: motion.matches || root.dataset.motion === 'paused' ? 'instant' : 'smooth' });
+  });
   document.querySelectorAll('.flash button').forEach(button => button.addEventListener('click', () => button.parentElement.remove()));
   document.querySelectorAll('[data-image-fallback]').forEach(image => {
     const fallback = () => image.closest('.image-frame, .project-visual, .case-visual')?.classList.add('image-load-failed');

@@ -9,98 +9,74 @@ document.querySelectorAll('[data-loading-media]').forEach(frame => {
   image.addEventListener('error', finish, { once: true });
 });
 
-// Project travelling ripples onto the lake. Distant crests bunch up at the horizon.
-function animateValley(hero, reel) {
-  const lake = hero.querySelector('.lake');
-  const sky = hero.querySelector('.flight');
-  const water = lake.getContext('2d');
-  const flock = sky.getContext('2d');
-  if (!water || !flock) return;
-  const light = matchMedia('(max-width: 780px)').matches || navigator.hardwareConcurrency <= 4;
-  const size = () => {
-    for (const canvas of [sky, lake]) {
-      const scale = Math.min(devicePixelRatio, (light ? 920 : 1800) / canvas.clientWidth);
-      canvas.width = Math.round(canvas.clientWidth * scale);
-      canvas.height = Math.round(canvas.clientHeight * scale);
-    }
-  };
-  new ResizeObserver(size).observe(hero.querySelector('.camera'));
-
-  function waves(t) {
-    const {width:w, height:h} = lake;
-    water.clearRect(0, 0, w, h);
-    const rows = light ? 62 : 100;
-    for (let i = 0; i < rows; i++) {
-      const r = (i / rows + t * .056) % 1;
-      const depth = r * r;
-      const y = h * depth;
-      const spread = .018 + depth * .073;
-      const offset = Math.sin(i * 35 + t * 1.9) * spread * .42;
-      const fade = Math.min(1, r * 10, (1 - r) * 12);
-      const weight = .48 + depth * h * .005;
-      water.fillStyle = '#031622';
-      water.globalAlpha = .36 * fade;
-      water.fillRect(w * (.5 + .49 * Math.sin(i * 2 + t * .36) - spread), y, w * spread * 2, weight);
-      for (let j = -4; j <= 4; j++) {
-        const swell = Math.sin(t * 4 + i * 33 + j * 2.25);
-        const x = offset + spread * j * .31;
-        const sparkle = Math.max(0, 1 - Math.abs(x / spread)) * (.55 + .45 * swell);
-        water.globalAlpha = fade * (.22 + .75 * sparkle);
-        water.fillStyle = sparkle > .57 ? '#fff7b1' : sparkle > .17 ? '#ffac3c' : '#471f15';
-        water.fillRect(w * (.503 + x - spread * .14), y + weight * swell, w * spread * (.26 + swell * .15), weight);
-      }
-    }
+// A projected wire surface. The processor and its orbit also work without canvas.
+function signalField(hero, dialog) {
+  const canvas = hero.querySelector('.signal-field');
+  const capable = matchMedia('(min-width:901px) and (hover:hover) and (pointer:fine)');
+  if (navigator.connection?.saveData || navigator.deviceMemory < 4 || navigator.hardwareConcurrency < 4) return;
+  let ctx, frame, width, height, light, last = 0, time = 0;
+  function resize() {
+    if (!ctx) return;
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    const scale = Math.min(devicePixelRatio, 1.5, 1500 / width);
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.setTransform(scale,0,0,scale,0,0);
+    light = ctx.createLinearGradient(0,0,width,0);
+    const paper = document.documentElement.dataset.theme === 'light';
+    light.addColorStop(0,'transparent');
+    light.addColorStop(.18,paper ? '#af432277' : '#ff9467aa');
+    light.addColorStop(.48,paper ? '#a8583e' : '#ffccaa');
+    light.addColorStop(.8,paper ? '#5f4acbbb' : '#bfacff');
+    light.addColorStop(1,'transparent');
   }
-
-  // Birds at several distances bank and alternate short wing beats with gliding.
-  function birds(t) {
-    const {width:w, height:h} = sky;
-    flock.clearRect(0, 0, w, h);
-    flock.fillStyle = '#12191c';
-    for (let i = 0; i < 13; i++) {
-      const near = i < 4;
-      const phase = i * 2.81;
-      const x = ((near ? .41 + i * .067 + t * .084 : .06 + i * .115 + t * .046) % 1.24) - .12;
-      const y = (near ? .533 : .59) + .037 * Math.sin(phase + t * .6) + .016 * Math.sin(10 * x);
-      const radius = Math.min(w, h * 2) * (near ? .016 : .008) * (1 + .32 * Math.cos(phase));
-      const beat = Math.sin(t * (near ? 7 : 10) + phase) * Math.max(0, Math.sin(t * 1.48 + phase));
-      const tip = -.2 + beat * .68;
-      flock.save();
-      flock.translate(x * w, y * h);
-      flock.rotate(.21 * Math.sin(t * .9 + phase));
-      flock.scale(radius, radius);
-      flock.globalAlpha = near ? .94 : .74;
-      flock.beginPath();
-      flock.moveTo(-1, tip);
-      flock.quadraticCurveTo(-.53, tip * .8 - .24, 0, -.06);
-      flock.quadraticCurveTo(.48, tip * .77 - .26, 1, tip);
-      flock.quadraticCurveTo(.41, tip * .69 - .05, .07, .09);
-      flock.lineTo(-.09, .08);
-      flock.quadraticCurveTo(-.51, tip * .65 - .06, -1, tip);
-      flock.fill();
-      flock.restore();
-    }
-  }
-
-  let frame, last = 0, seconds = 0;
-  const draw = now => {
-    frame = requestAnimationFrame(draw);
-    if (now - last < (light ? 32 : 15)) return;
-    seconds += Math.min(.06, (now - last) / 1000);
+  function render(now) {
+    frame = requestAnimationFrame(render);
+    if (now-last < 32) return;
+    time += Math.min(.06,(now-last)/1000);
     last = now;
-    waves(seconds);
-    birds(seconds);
-  };
-  function sync() {
-    cancelAnimationFrame(frame);
-    if (hero.classList.contains('hero-in-view') && !reel.open && !document.hidden) {
-      last = performance.now();
-      frame = requestAnimationFrame(draw);
+    ctx.clearRect(0,0,width,height);
+    ctx.strokeStyle = light;
+    ctx.lineWidth = .8;
+    for (let row = 0; row < 36; row++) {
+      const z = row / 35;
+      const phase = time * .82 + z * 3;
+      const pulse = .5 + .5 * Math.cos(phase * 2.6);
+      ctx.globalAlpha = (.19 + .56 * pulse ** 7) * Math.sin(z * Math.PI);
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const x = i / 100;
+        const altitude = Math.sin(8*x - phase) * .091 + Math.cos(15*x + phase) * .042;
+        const y = .69 - x * .36 + (z - .5) * .28 + altitude;
+        ctx.lineTo(width*x, height*y);
+      }
+      ctx.stroke();
     }
   }
-  new MutationObserver(sync).observe(hero, {attributes:true, attributeFilter:['class']});
-  new MutationObserver(sync).observe(reel, {attributes:true, attributeFilter:['open']});
-  document.addEventListener('visibilitychange', sync);
+  function stop() {
+    cancelAnimationFrame(frame);
+    if (ctx) ctx.clearRect(0,0,width,height);
+  }
+  function sync() {
+    stop();
+    if (document.hidden || dialog.open || !capable.matches || !hero.classList.contains('hero-in-view')) return;
+    ctx ||= canvas.getContext('2d');
+    if (!ctx) return;
+    resize();
+    last = performance.now();
+    frame = requestAnimationFrame(render);
+  }
+  const observer = new MutationObserver(sync);
+  observer.observe(hero, {attributes:true, attributeFilter:['class']});
+  observer.observe(dialog, {attributes:true, attributeFilter:['open']});
+  capable.addEventListener('change', sync);
+  document.addEventListener('portfolio:theme', resize);
+  window.addEventListener('resize', resize, {passive:true});
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', sync);
+  canvas.addEventListener('contextlost', stop);
+  canvas.addEventListener('contextrestored', sync);
   sync();
 }
 
@@ -109,7 +85,7 @@ function projectReel(dialog) {
   const slides = [...document.querySelectorAll('[data-v5-slide]')].filter(card => card.querySelector('img'));
   const local = card => card.querySelector('.v5-slide-image > .capture-label');
   slides.sort((a, b) => Number(!!local(a)) - Number(!!local(b)));
-  if (!slides.length || !dialog.showModal) return;
+  if (!slides.length || !dialog.showModal || !dialog.animate) return;
   const image = dialog.querySelector('img');
   const link = dialog.querySelector('.reel-link');
   const play = dialog.querySelector('[data-play]');
@@ -125,6 +101,7 @@ function projectReel(dialog) {
     }
   }
   function cancel() {
+    if (progress) progress.onfinish = null;
     progress?.cancel();
     pan?.cancel();
   }
@@ -132,7 +109,8 @@ function projectReel(dialog) {
     cancel();
     index = (i + slides.length) % slides.length;
     const card = slides[index];
-    const source = card.querySelector('img');
+    const primary = card.querySelector('img');
+    const source = primary.complete && !primary.naturalWidth ? card.querySelector('.site-capture') || primary : primary;
     image.src = source.src;
     image.alt = source.alt;
     link.href = card.querySelector('.project-visual-link').href;
@@ -164,6 +142,7 @@ function projectReel(dialog) {
     if (e.key === 'ArrowLeft') show(index - 1);
   });
   dialog.addEventListener('close', cancel);
+  window.addEventListener('pagehide', () => { if (dialog.open) dialog.close(); });
   document.addEventListener('visibilitychange', () => { if (dialog.open) sync(); });
   document.addEventListener('portfolio:motion', () => {
     if (dialog.open && !motion()) { playing = false; show(index); }
@@ -173,5 +152,5 @@ function projectReel(dialog) {
 const reel = document.querySelector('.work-reel');
 if (reel) {
   projectReel(reel);
-  animateValley(document.querySelector('.v5-hero'), reel);
+  signalField(document.querySelector('.v5-hero'), reel);
 }
