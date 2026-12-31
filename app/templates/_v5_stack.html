@@ -6,56 +6,63 @@
 <section class="v5-section v5-stack" id="skills" aria-labelledby="skills-heading">
   <div class="container">
     <header class="v5-heading v5-stack-heading" data-v5-reveal>
-      <div><h2 id="skills-heading">My stack<span>.</span></h2><p>Tools I use to build, debug and ship.</p></div>
+      <h2 id="skills-heading">My stack<span>.</span></h2>
       {% if stack %}<p class="v5-stack-count">{{ count.tools }} {{ 'tool' if count.tools == 1 else 'tools' }} across {{ stack|length }} {{ 'category' if stack|length == 1 else 'categories' }}</p>{% endif %}
     </header>
     {% if stack %}
-    <div class="v5-stack-filters" role="group" aria-label="Filter tools by category" hidden>
-      <button type="button" data-stack-filter="all" aria-pressed="true" aria-controls="stack-categories">All tools</button>
-      {% for key, title, _, _, _ in stack %}
-      <button type="button" data-stack-filter="{{ key }}" aria-pressed="false" aria-controls="stack-categories">{{ title }}</button>
-      {% endfor %}
-    </div>
-    <p class="sr-only" data-stack-results role="status"></p>
-    <div class="v5-stack-grid" id="stack-categories">
-      {% for key, title, description, mark, entries in stack %}
-      {% set shown = namespace(primary=[], supporting=[]) %}
-      {% for name in stack_order %}{% set shown.primary = shown.primary + (entries|selectattr('name', 'equalto', name)|list) %}{% endfor %}
-      {% for tool in entries %}
-        {% if aliases.get(tool.name|lower) not in names and tool not in shown.primary %}{% set shown.supporting = shown.supporting + [tool] %}{% endif %}
-      {% endfor %}
-      {% set display_tools = shown.primary + shown.supporting %}
-      <article class="v5-stack-card" data-stack-category="{{ key }}" data-v5-reveal>
-        <div class="v5-stack-card-top">
-          <span class="v5-stack-symbol" aria-hidden="true">{% if key == 'cloud' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 19a5 5 0 0 1-.6-10A7 7 0 0 1 19 10.5 4.3 4.3 0 0 1 18 19Z"/></svg>{% else %}{{ mark }}{% endif %}</span>
-          <span class="v5-stack-category-count">{{ display_tools|length }} {{ 'tool' if display_tools|length == 1 else 'tools' }}</span>
-        </div>
-        <h3>{{ title }}</h3>
-        <p>{{ description }}</p>
-        <ul class="v5-stack-tools" aria-label="{{ title }} tools">
-          {% for tool in display_tools %}
-          <li>
-            {% if tool.icon_filename %}<img src="{{ url_for('static', filename=tool.icon_filename) }}" alt="" loading="lazy" decoding="async" width="16" height="16">{% endif %}
-            {{ 'AWS deployment practices' if tool.name|lower == 'aws & deployment' and 'aws ec2' in names else tool.name }}
-          </li>
-          {% endfor %}
-        </ul>
-        {% set examples = entries|selectattr('project_slug')|list + entries|rejectattr('project_slug')|selectattr('on_this_site')|list %}
-        {% if examples %}
-        <details class="v5-stack-examples">
-          <summary>Where I used these <span aria-hidden="true">+</span></summary>
-          <dl>
-            {% for tool in examples %}
-            <div>
-              <dt>{{ tool.name }}</dt>
-              <dd>{% if tool.project_slug %}<a href="{{ url_for('projects.detail', slug=tool.project_slug) }}">{{ tool.project_title }}</a>{% else %}This portfolio{% endif %}</dd>
-            </div>
-            {% endfor %}
-          </dl>
-        </details>
-        {% endif %}
-      </article>
-      {% endfor %}
+    <div class="stack-console">
+      <div class="v5-stack-filters" role="group" aria-label="Filter tools by category" hidden>
+        {% for key, title, _, mark, _ in stack %}
+        <button type="button" data-stack-filter="{{ key }}" aria-pressed="false" aria-controls="stack-categories">
+          <span class="stack-selector-mark" aria-hidden="true">{{ '○' if key == 'cloud' else mark }}</span>
+          <span data-stack-label>{{ title }}</span>
+        </button>
+        {% endfor %}
+        <button type="button" data-stack-filter="all" aria-pressed="true" aria-controls="stack-categories">
+          <span class="stack-selector-mark" aria-hidden="true">▦</span>
+          <span data-stack-label>All tools</span>
+        </button>
+      </div>
+      <p class="sr-only" data-stack-results role="status"></p>
+      <div class="v5-stack-grid" id="stack-categories">
+        {% for key, title, description, mark, entries in stack %}
+        {% set shown = namespace(primary=[], supporting=[]) %}
+        {% for name in stack_order %}{% set shown.primary = shown.primary + (entries|selectattr('name', 'equalto', name)|list) %}{% endfor %}
+        {% for tool in entries %}
+          {% if aliases.get(tool.name|lower) not in names and tool not in shown.primary %}{% set shown.supporting = shown.supporting + [tool] %}{% endif %}
+        {% endfor %}
+        {% set display_tools = shown.primary + shown.supporting %}
+        <article class="v5-stack-card" data-stack-category="{{ key }}">
+          <div class="stack-tools-panel">
+            <p class="v5-stack-category-count">{{ display_tools|length }} {{ 'tool' if display_tools|length == 1 else 'tools' }}</p>
+            <h3>{{ title }}</h3>
+            <p>{{ description }}</p>
+            <ul class="v5-stack-tools" aria-label="{{ title }} tools">
+              {% for tool in display_tools %}
+              <li>
+                {% if tool.icon_filename %}<img src="{{ url_for('static', filename=tool.icon_filename) }}" alt="" loading="lazy" decoding="async" width="16" height="16">{% endif %}
+                {{ 'AWS deployment practices' if tool.name|lower == 'aws & deployment' and 'aws ec2' in names else tool.name }}
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% set examples = entries|selectattr('project_slug')|list + entries|rejectattr('project_slug')|selectattr('on_this_site')|list %}
+          {% if examples %}
+          <details class="v5-stack-examples">
+            <summary>Where I used these <span aria-hidden="true">+</span></summary>
+            <dl>
+              {% for tool in examples %}
+              <div>
+                <dt>{{ tool.name }}</dt>
+                <dd>{% if tool.project_slug %}<a href="{{ url_for('projects.detail', slug=tool.project_slug) }}">{{ tool.project_title }}</a>{% else %}This portfolio{% endif %}</dd>
+              </div>
+              {% endfor %}
+            </dl>
+          </details>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
     </div>
     {% endif %}
     <details class="v5-stack-more" data-skills-module="{{ url_for('static', filename='js/skills.js') }}">

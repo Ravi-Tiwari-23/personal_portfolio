@@ -195,14 +195,10 @@ body.ravi-exe[data-palette=jade] { --action:var(--jade); --action-hover:var(--co
 .home-process-list { counter-reset:service; }
 .home-process-list li { counter-increment:service; }
 .home-process-list h3 { margin-top:18px; }
-.home-page .v5-stack-card { border-radius:14px; }
 .ravi-exe .v5-service-art { filter:grayscale(.9) sepia(.32); }
-html[data-motion-profile=full] .v5-stack-card.v5-revealed:nth-child(3n+2) { animation-delay:.07s; }
-html[data-motion-profile=full] .v5-stack-card.v5-revealed:nth-child(3n) { animation-delay:.14s; }
 html[data-motion-profile=full] .home-service-card.v5-revealed > * { animation:studio-open .46s ease-out backwards; }
 html[data-motion-profile=full] .home-service-card.v5-revealed p { animation-delay:.09s; }
 html[data-motion-profile=full] .home-service-card.v5-revealed ul { animation-delay:.18s; }
-.home-page .v5-stack-symbol { color:var(--accent); }
 .home-page .home-profile { background:var(--soft); }
 .home-page .home-profile-grid { align-items:center; }
 .home-page .home-profile-grid p { margin-block:22px 12px; color:var(--ink); }

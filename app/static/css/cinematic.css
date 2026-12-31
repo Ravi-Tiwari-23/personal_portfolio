@@ -91,16 +91,9 @@ body.ravi-exe { background:var(--bg); }
 .v5-slide-copy p:first-child { color:var(--amber); }
 .v5-slide-copy a { border-bottom:1px solid var(--line); margin-top:3px; }
 .v5-carousel-controls { margin-top:23px; }
-.v5-stack-card,.v5-step,.contact-form,.website-offer,.site-footer { background:var(--panel); }
+.v5-step,.contact-form,.website-offer,.site-footer { background:var(--panel); }
 .ravi-exe .workflow-cover { background:color-mix(in srgb,var(--surface) 87%,var(--flow)); }
 .ravi-exe .flow-topline,.ravi-exe .workflow-cover-label { color:var(--muted); }
-.v5-stack-card[data-stack-category=backend] {
-  background:color-mix(in srgb,var(--surface) 70%,#6352a7); border-color:var(--line);
-  --stack-text:var(--ink); --stack-muted:var(--muted); --stack-mark:var(--accent);
-  --stack-chip:var(--surface); --stack-stroke:var(--control);
-}
-.v5-stack-card[data-stack-category=cloud] { background:var(--soft); }
-html[data-theme=light] .v5-stack-card[data-stack-category=backend] { --stack-muted:#50465d; }
 .v5-step>span { background:var(--warm); color:var(--button-ink); }
 .v5-final {
   background:radial-gradient(ellipse at 50% 105%,#7750a7 0%,#36244d 45%,#1b1628 78%);

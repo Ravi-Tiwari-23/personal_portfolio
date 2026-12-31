@@ -285,10 +285,7 @@
     const buttons = [...stackFilters.querySelectorAll('[data-stack-filter]')];
     const cards = [...document.querySelectorAll('[data-stack-category]')];
     const status = document.querySelector('[data-stack-results]');
-    stackFilters.hidden = false;
-    stackFilters.addEventListener('click', event => {
-      const button = event.target.closest('[data-stack-filter]');
-      if (!button || button.getAttribute('aria-pressed') === 'true') return;
+    function showStackCategory(button, notify = true) {
       const category = button.dataset.stackFilter;
       let shown = 0;
       buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
@@ -296,11 +293,21 @@
         card.hidden = category !== 'all' && card.dataset.stackCategory !== category;
         if (card.hidden) return;
         shown += 1;
-        if (canAnimate()) card.animate([{ opacity: .45 }, { opacity: 1 }], 230);
+        if (notify && category !== 'all' && canAnimate()) {
+          card.animate([{ opacity: .5, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], 220);
+        }
       });
+      if (!notify) return;
       status.textContent = category === 'all'
         ? `Showing all ${shown} stack categories.`
-        : `Showing ${button.textContent.trim()}.`;
+        : `Showing ${button.querySelector('[data-stack-label]').textContent.trim()}.`;
+    }
+    showStackCategory(buttons[0], false);
+    stackFilters.hidden = false;
+    stackFilters.addEventListener('click', event => {
+      const button = event.target.closest('[data-stack-filter]');
+      if (!button || button.getAttribute('aria-pressed') === 'true') return;
+      showStackCategory(button);
     });
   }
 

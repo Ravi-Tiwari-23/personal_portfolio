@@ -394,8 +394,16 @@ const heroImage = '.home-scene img';
     }
     await sweep.goto(origin + '/#skills');
     const stack = sweep.locator('#skills');
+    const categoryButtons = stack.locator('[data-stack-filter]');
+    const categoryHeights = () => categoryButtons.evaluateAll(buttons => buttons.map(button => button.offsetHeight));
+    await stack.getByRole('button', { name: 'All tools' }).waitFor();
+    const initialHeights = await categoryHeights();
+    assert.equal(new Set(initialHeights).size, 1);
     await stack.getByRole('button', { name: 'Document automation', exact: true }).click();
     assert.equal(await stack.locator('.v5-stack-card:visible').count(), 1);
+    await stack.locator('.v5-stack-card:visible .v5-stack-examples summary').press('Enter');
+    assert.equal(await stack.locator('.v5-stack-examples[open]').count(), 1);
+    assert.deepEqual(await categoryHeights(), initialHeights);
     await stack.getByRole('button', { name: 'All tools' }).click();
     assert(await stack.locator('.v5-stack-card:visible').count() > 1);
     await sweep.locator('#faq summary').first().click();

@@ -347,12 +347,6 @@ html[data-motion-profile=full] .media-skeleton::after { animation:media-sheen 1.
 .home-process-list h3 { font-size:clamp(20px,2vw,26px); letter-spacing:-.04em; }
 .home-process-list p { color:var(--muted); max-width:32ch; margin-top:6px; }
 .home-page .v5-stack { background:var(--surface); border-top:0; }
-.home-page .v5-stack-card {
-  --stack-text:var(--ink); --stack-muted:var(--muted); --stack-mark:var(--accent);
-  --stack-chip:var(--surface); --stack-stroke:var(--line);
-  background:var(--bg); border-color:var(--line);
-}
-.home-page .v5-stack-filters button[aria-pressed=true] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
 .home-page .v5-stack-count { color:var(--ink); }
 .home-profile-grid,.home-faq-grid {
   display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:clamp(20px,6vw,90px);
