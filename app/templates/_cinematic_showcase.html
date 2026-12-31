@@ -3,10 +3,10 @@
     {# Lead with PrintEze only if the CMS selected it. Preserve the other projects' order. #}
     {% set selected = (projects|selectattr('slug','equalto','printeze')|list) + (projects|rejectattr('slug','equalto','printeze')|list) %}
     <div class="v5-carousel" data-v5-carousel role="region" data-layout="grid" aria-label="Featured projects">
-      <div class="v5-deck">
+      <div class="v5-deck" id="featured-grid">
         {% for project in selected %}
         {% set case_url = url_for('projects.detail', slug=project.slug) %}
-        <article class="v5-slide" data-v5-slide{% if project.slug == 'printeze' %} data-featured-product{% endif %} data-project-tone="{{ loop.index0 % 6 }}" data-state="{{ 'active' if loop.first else 'hidden' }}">
+        <article class="v5-slide" data-v5-slide data-v5-category="{{ project.category }}"{% if project.slug == 'printeze' %} data-featured-product{% endif %} data-project-tone="{{ loop.index0 % 6 }}" data-state="{{ 'active' if loop.first else 'hidden' }}">
           {% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
           <div class="v5-slide-image"{% if media or project.slug in sources %} data-loading-media{% endif %}>
             {% if media %}

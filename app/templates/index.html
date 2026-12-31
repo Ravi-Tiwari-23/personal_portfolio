@@ -91,9 +91,21 @@
       </div>
     </header>
     {% if projects %}
+    {% if project_categories|length > 1 %}
+    <div class="v5-filters" role="group" aria-label="Filter selected projects" hidden>
+      <button type="button" data-v5-filter="" aria-pressed="true" aria-controls="featured-grid">All</button>
+      {% for category in project_categories %}
+      <button type="button" data-v5-filter="{{ category }}" aria-pressed="false" aria-controls="featured-grid">{{ category }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
     <div class="featured-slideshow">
       {% include "_cinematic_showcase.html" %}
     </div>
+    <p class="sr-only" role="status" data-featured-status></p>
+    {% if projects|length > 4 %}
+    <button class="featured-more" type="button" data-featured-more aria-controls="featured-grid" aria-expanded="false" hidden>Show more featured projects</button>
+    {% endif %}
     {% else %}
     <p class="home-empty">Case studies will appear here as they’re published.</p>
     {% endif %}

@@ -28,7 +28,9 @@ def index():
     skills = Skill.query.order_by(Skill.display_order, Skill.id).all()
     certificates = Certificate.query.filter_by(is_active=True).order_by(Certificate.display_order, Certificate.issued_date.desc(), Certificate.id).all()
     stack = portfolio_stack(skills)
-    return render_template("index.html", projects=projects, stack=stack,
+    return render_template("index.html", projects=projects, skills=[skill for skill in skills if skill.is_active],
+                           stack=stack, stack_count=sum(len(entries) for *_, entries in stack),
+                           project_categories=sorted({project.category for project in projects}),
                            certificates=certificates, v5_services=V5_SERVICES)
 
 
@@ -53,8 +55,7 @@ def about():
     grouped = {}
     for technology in technologies:
         grouped.setdefault(technology.category, []).append(technology)
-    skills = Skill.query.filter_by(is_active=True).order_by(Skill.display_order, Skill.id).all()
-    return render_template("about.html", experiences=experiences, technology_groups=grouped, skills=skills)
+    return render_template("about.html", experiences=experiences, technology_groups=grouped)
 
 
 @bp.route("/contact", methods=["GET", "POST"])

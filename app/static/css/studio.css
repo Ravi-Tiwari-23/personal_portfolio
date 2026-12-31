@@ -96,7 +96,7 @@ html[data-theme=dark] body.ravi-exe {
   transition:transform .2s ease-out,box-shadow .4s,border-color .4s;
   transform:perspective(1150px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));
 }
-[data-layout=grid] .v5-slide:is(:nth-child(4n+1),:nth-child(4n)),
+[data-layout=grid] .v5-slide:is(:nth-child(4n+1 of :where(:not([hidden]))),:nth-child(4n of :where(:not([hidden])))),
 .ravi-exe .all-work .project-row:is(:nth-child(4n+1),:nth-child(4n)) { grid-column:span 7; }
 [data-layout=grid] .v5-slide:only-child,.ravi-exe .all-work .project-row:only-child { grid-column:1/-1; max-width:780px; }
 [data-layout=grid] .v5-slide .v5-slide-image,.ravi-exe .all-work .project-row .project-visual {

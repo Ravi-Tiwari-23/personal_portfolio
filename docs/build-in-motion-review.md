@@ -1,6 +1,27 @@
 # Build in Motion
 
-Local frontend review against `4e7b3cc` on `codex/portfolio-mobile-performance`. The current working tree is the review version. No merge, deployment, production connection, or new runtime package is required.
+## PR #6 review fixes
+
+The Flask views match `main` at `d0cb840`. The homepage uses its original CMS context for category filters, the featured grid and expandable skill notes. The grid and slideshow share one set of cards. The grid remembers its category and expansion state when switching layouts. Without JavaScript all featured cards remain available. The reel reserves separate space for the header, image and navigation in portrait and landscape.
+
+The homepage skips `inner-pages.css`. The total uncompressed stylesheet size in the mobile audit fell from 141,900 to 98,739 bytes. The processor, orbit, signal field, interactive cards and motion preferences remain in place.
+
+Local Lighthouse 12.8.2, Chrome 159, simulated throttling, medians of three cold runs per column on the same disposable Flask fixture. The comparison starts at the reviewed BUILD IN MOTION commit, not at main. The two batches were run separately.
+
+| Metric | Mobile at `9797825` | Mobile after fixes | Desktop after fixes |
+|---|---:|---:|---:|
+| Performance | 91 | 94 | 97 |
+| Accessibility / Best Practices / SEO | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
+| First contentful paint | 2.161 s | 1.834 s | 0.679 s |
+| Largest contentful paint | 3.191 s | 2.966 s | 0.902 s |
+| Total blocking time | 0 ms | 2 ms | 0 ms |
+| Cumulative layout shift | 0 | 0 | 0 |
+
+Mobile LCP is still 466 ms above the 2.5 s target. These are lab measurements. The Vercel guard keeps Git deployments disabled on both main and the feature branch. No migration is required.
+
+## Original review at `9797825`
+
+The following historical notes compare the original redesign against `4e7b3cc` on `codex/portfolio-mobile-performance`.
 
 ## What changed
 

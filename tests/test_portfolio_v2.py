@@ -119,12 +119,18 @@ def test_public_v2_is_progressive(app, client):
     order = ['class="v5-hero"', 'id="projects"', 'id="services"', 'id="process"', 'id="skills"', 'id="about"', 'id="experience"', 'id="certificates"', 'id="faq"', 'id="contact"']
     assert [home.index(item) for item in order] == sorted(home.index(item) for item in order)
     assert home.count('data-v5-carousel role="region"') == 1
-    assert 'id="featured-grid"' not in home
+    assert home.count('id="featured-grid"') == 1
+    assert 'data-v5-filter=""' in home and 'data-v5-category=' in home
+    assert 'data-featured-more aria-controls="featured-grid"' in home
+    assert 'data-featured-status' in home
+    assert 'id="skills-detail"' in home
+    assert 'css/workbench.css' in home and 'css/inner-pages.css' not in home
     assert 'https://fonts.googleapis.com' not in home
     assert 'js/hero-3d.js' not in home
     assert "tel:" not in home and "7.27" not in home and "7.23" not in home
     assert not any(mark in home for mark in "✳✦✧★☆")
     about = client.get("/about").text
+    assert 'css/inner-pages.css' in about
     for text in ["October 2026", "August 2026", "2027 (expected)", "Cloud Foundations", "Top 10 Team"]:
         assert text in about
 

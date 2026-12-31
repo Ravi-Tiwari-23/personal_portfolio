@@ -71,6 +71,35 @@
     carousel.classList.toggle('v5-two-slides', slides.length === 2);
     const views = document.querySelector('[data-work-views]');
     const grid = () => carousel.dataset.layout === 'grid';
+    const filters = document.querySelector('.v5-filters');
+    const more = document.querySelector('[data-featured-more]');
+    const status = document.querySelector('[data-featured-status]');
+    let category = '', expanded = false;
+    // Grid and slideshow reuse the same nodes. The deck always includes the full selection.
+    function updateGrid(announce = false) {
+      const inGrid = grid();
+      if (filters) filters.hidden = !inGrid;
+      if (more) {
+        more.hidden = !inGrid || Boolean(category);
+        more.textContent = expanded ? 'Show fewer featured projects' : 'Show more featured projects';
+        more.setAttribute('aria-expanded', String(expanded));
+      }
+      let count = 0;
+      slides.forEach((slide, index) => {
+        slide.hidden = inGrid && (category ? slide.dataset.v5Category !== category : !expanded && index >= 4);
+        if (!slide.hidden) count++;
+      });
+      if (status) status.textContent = announce && inGrid ? `${count} featured ${count === 1 ? 'project' : 'projects'} shown.` : '';
+    }
+    filters?.addEventListener('click', event => {
+      const selected = event.target.closest('[data-v5-filter]');
+      if (!selected) return;
+      category = selected.dataset.v5Filter;
+      filters.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
+      updateGrid(true);
+    });
+    more?.addEventListener('click', () => { expanded = !expanded; updateGrid(true); });
+    updateGrid();
     function draw(outgoing = -1, direction = 1) {
       slides.forEach((slide, index) => {
         slide.dataset.state = grid() || index === active ? 'active'
@@ -104,6 +133,7 @@
       views.hidden = false;
       views.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
         carousel.dataset.layout = button.dataset.view;
+        updateGrid(true);
         views.querySelectorAll('button').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
         controls.hidden = grid();
         if (grid()) carousel.removeAttribute('aria-roledescription');
@@ -196,7 +226,11 @@
     }, true);
     if ('IntersectionObserver' in window) {
       visible = false;
-      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }, { threshold: .15 }).observe(carousel);
+      // A grid resize can queue multiple crossings before the next paint.
+      new IntersectionObserver(entries => {
+        visible = entries[entries.length - 1].intersectionRatio >= .15;
+        schedule();
+      }, { threshold: .15 }).observe(carousel);
     }
     document.addEventListener('portfolio:motion', syncRotation);
     draw();
@@ -208,8 +242,8 @@
     let visible = true;
     const syncHero = () => hero.classList.toggle('hero-in-view', visible && canAnimate());
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        visible = entry.intersectionRatio >= .15;
+      new IntersectionObserver(entries => {
+        visible = entries[entries.length - 1].intersectionRatio >= .15;
         syncHero();
       }, { threshold: .15 }).observe(hero);
     }
