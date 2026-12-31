@@ -43,7 +43,7 @@ body.ravi-exe[data-palette=jade] { --action:var(--jade); --action-hover:var(--co
 .ravi-exe .site-header .desktop-nav a { font-size:14px; }
 .ravi-exe .mobile-menu { background:var(--bg); }
 .ravi-exe .site-footer { background:var(--surface); }
-.ravi-exe :is(.v5-button,.project-action,.website-cta,.filters button,.v5-stack-filters button) { border-radius:10px; }
+.ravi-exe :is(.v5-button,.project-action,.website-cta,.filters button) { border-radius:10px; }
 .ravi-exe :is(.page-hero,.website-offer-intro,.case-hero,.resume-intro,.contact-intro) h1 {
   font-size:clamp(40px,6.3vw,88px); font-weight:700; letter-spacing:-.065em;
   line-height:1; text-wrap:balance; max-width:17ch; overflow-wrap:anywhere;
@@ -285,17 +285,17 @@ html[data-theme=light] .ravi-exe .v5-button:not(.v5-outline) { background:var(--
 .ravi-exe .site-footer a:focus-visible,.ravi-exe .back-to-top:focus-visible { outline-offset:1px; }
 /* Maintain the same contrast throughout a palette transition. */
 .ravi-exe :is(.home-button,.v5-button,.website-cta,.project-action,.nav-website,.catalogue-button,.resume-action,
-  .featured-more,.v5-filters button,.v5-stack-filters button,.filters button,[data-view],.v5-carousel-controls > button,
+  .featured-more,.v5-filters button,.filters button,[data-view],.v5-carousel-controls > button,
   .watch-reel,.work-reel button,.back-to-top,.theme-toggle,.menu-toggle) {
   transition:background-color .65s ease,border-color .65s ease,color .35s ease,translate .24s,transform .2s;
 }
-.ravi-exe :is(.v5-filters,.v5-stack-filters,.filters,[data-work-views]) button[aria-pressed=true],
+.ravi-exe :is(.v5-filters,.filters,[data-work-views]) button[aria-pressed=true],
 .ravi-exe .catalogue-filter-compact nav a[aria-current] {
   background:var(--action); color:var(--button-ink); border-color:var(--action);
 }
 .ravi-exe :is(.v5-button,.website-cta,.nav-website,.home-button,.resume-action,.catalogue-button,.featured-more,
   .project-actions .project-action,.v5-carousel-controls > button,.work-reel button,.theme-toggle,.menu-toggle,
-  .v5-filters button,.v5-stack-filters button,.filters button,[data-view]):is(:hover,:focus-visible):not(:disabled,[aria-disabled=true]) {
+  .v5-filters button,.filters button,[data-view]):is(:hover,:focus-visible):not(:disabled,[aria-disabled=true]) {
   background:var(--action-hover); color:var(--button-ink); border-color:transparent;
   transition-duration:.18s; box-shadow:none;
 }

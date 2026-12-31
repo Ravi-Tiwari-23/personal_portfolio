@@ -3,27 +3,40 @@
 {% set aliases = {'node.js': 'node.js / express', 'express': 'node.js / express'} %}
 {% set count = namespace(tools=0) %}
 {% for name in names %}{% if aliases.get(name) not in names %}{% set count.tools = count.tools + 1 %}{% endif %}{% endfor %}
+{% set stories = {
+  'backend': 'You click once. Behind the scenes, I check the request, run the logic and send back an answer.',
+  'frontend': 'I build the part you touch, from the first screen to the tiny confirmation that says it worked.',
+  'data': 'I give the app a memory, so you can pick up an order where you left off or spot a pattern in a thousand of them.',
+  'cloud': 'I take the app from my laptop to a live URL and keep the moving parts connected.',
+  'automation': 'I turn a pile of scans and PDFs into searchable text, structured data and finished reports.',
+  'testing': 'Before I ship a change, I check that yesterday’s features still work.',
+  'other': 'The rest of my workbench, for the jobs that cross a few layers.'
+} %}
+{% from '_stack_icons.html' import tool_icon %}
 <section class="v5-section v5-stack" id="skills" aria-labelledby="skills-heading">
   <div class="container">
-    <header class="v5-heading v5-stack-heading" data-v5-reveal>
-      <h2 id="skills-heading">My stack<span>.</span></h2>
-      {% if stack %}<p class="v5-stack-count">{{ count.tools }} {{ 'tool' if count.tools == 1 else 'tools' }} across {{ stack|length }} {{ 'category' if stack|length == 1 else 'categories' }}</p>{% endif %}
+    <header class="v5-stack-heading">
+      <h2 id="skills-heading">My <em>stack</em><span>.</span></h2>
+      {% if stack %}<p class="v5-stack-count">
+        <span>{{ count.tools }} {{ 'tool' if count.tools == 1 else 'tools' }}</span>
+        <span>{{ stack|length }} {{ 'category' if stack|length == 1 else 'categories' }}</span>
+      </p>{% endif %}
     </header>
     {% if stack %}
-    <div class="stack-console">
+    <div class="stack-console" data-layer="{{ stack[0][0] }}">
       <div class="v5-stack-filters" role="group" aria-label="Filter tools by category" hidden>
         {% for key, title, _, mark, _ in stack %}
         <button type="button" data-stack-filter="{{ key }}" aria-pressed="false" aria-controls="stack-categories">
-          <span class="stack-selector-mark" aria-hidden="true">{{ '○' if key == 'cloud' else mark }}</span>
           <span data-stack-label>{{ title }}</span>
         </button>
         {% endfor %}
         <button type="button" data-stack-filter="all" aria-pressed="true" aria-controls="stack-categories">
-          <span class="stack-selector-mark" aria-hidden="true">▦</span>
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z"/></svg>
           <span data-stack-label>All tools</span>
         </button>
       </div>
       <p class="sr-only" data-stack-results role="status"></p>
+      {% include '_stack_model.html' %}
       <div class="v5-stack-grid" id="stack-categories">
         {% for key, title, description, mark, entries in stack %}
         {% set shown = namespace(primary=[], supporting=[]) %}
@@ -34,13 +47,16 @@
         {% set display_tools = shown.primary + shown.supporting %}
         <article class="v5-stack-card" data-stack-category="{{ key }}">
           <div class="stack-tools-panel">
-            <p class="v5-stack-category-count">{{ display_tools|length }} {{ 'tool' if display_tools|length == 1 else 'tools' }}</p>
+            <p class="v5-stack-category-count">
+              <span>Layer {{ '%02d'|format(loop.index) }}</span>
+              {{ display_tools|length }} {{ 'tool' if display_tools|length == 1 else 'tools' }}
+            </p>
             <h3>{{ title }}</h3>
-            <p>{{ description }}</p>
+            <p>{{ stories.get(key, description) }}</p>
             <ul class="v5-stack-tools" aria-label="{{ title }} tools">
               {% for tool in display_tools %}
               <li>
-                {% if tool.icon_filename %}<img src="{{ url_for('static', filename=tool.icon_filename) }}" alt="" loading="lazy" decoding="async" width="16" height="16">{% endif %}
+                {{ tool_icon(tool) }}
                 {{ 'AWS deployment practices' if tool.name|lower == 'aws & deployment' and 'aws ec2' in names else tool.name }}
               </li>
               {% endfor %}
@@ -66,7 +82,7 @@
     </div>
     {% endif %}
     <details class="v5-stack-more" data-skills-module="{{ url_for('static', filename='js/skills.js') }}">
-      <summary>Skills and background notes</summary>
+      <summary>Skills and background notes <span aria-hidden="true">+</span></summary>
       {% include "_skills.html" %}
     </details>
   </div>

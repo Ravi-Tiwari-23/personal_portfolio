@@ -311,7 +311,7 @@ html[data-motion-profile=full] .media-skeleton::after { animation:media-sheen 1.
   display:flex; justify-content:space-between; align-items:end; gap:14px 24px;
   margin-bottom:clamp(22px,3vw,37px);
 }
-.home-page :is(.home-section h2,.v5-stack-heading h2) {
+.home-page .home-section h2 {
   font-size:clamp(33px,4.2vw,58px); font-weight:700; line-height:.98; letter-spacing:-.075em;
 }
 .home-section h2 span { color:var(--accent); }
@@ -401,8 +401,6 @@ html[data-motion-profile=full] .media-skeleton::after { animation:media-sheen 1.
 .home-process-list li { border-top:1px solid var(--control); padding-top:16px; }
 .home-process-list h3 { font-size:clamp(20px,2vw,26px); letter-spacing:-.04em; }
 .home-process-list p { color:var(--muted); max-width:32ch; margin-top:6px; }
-.home-page .v5-stack { background:var(--surface); border-top:0; }
-.home-page .v5-stack-count { color:var(--ink); }
 .home-profile-grid,.home-faq-grid {
   display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:clamp(20px,6vw,90px);
 }

@@ -80,7 +80,7 @@
         animation.onfinish = () => reveals.delete(animation);
       }
     });
-    document.querySelectorAll('.home-section h2,.v5-stack-heading h2,.case-section h2,.statement,.website-delivery h2').forEach(title => observer.observe(title));
+    document.querySelectorAll('.home-section h2,.case-section h2,.statement,.website-delivery h2').forEach(title => observer.observe(title));
   }
 
   document.addEventListener('pointermove', move, {passive:true});
