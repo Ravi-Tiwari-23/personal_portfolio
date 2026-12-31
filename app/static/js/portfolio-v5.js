@@ -31,15 +31,17 @@
   document.addEventListener('visibilitychange', syncMotion);
   syncMotion();
 
-  const desktopScene = matchMedia('(min-width: 720px)');
+  const desktopScene = matchMedia('(min-width: 901px) and (hover:hover) and (pointer:fine)');
   const sceneCanvas = document.querySelector('[data-cinema-scene]');
   let sceneLoaded = false;
   function loadDesktopScene() {
-    if (sceneLoaded || !desktopScene.matches || !sceneCanvas?.dataset.renderer) return;
+    if (sceneLoaded || !canAnimate() || !desktopScene.matches || !sceneCanvas?.dataset.renderer ||
+        navigator.connection?.saveData || navigator.deviceMemory < 4 || navigator.hardwareConcurrency < 4) return;
     sceneLoaded = true;
     import(sceneCanvas.dataset.renderer).catch(() => { sceneLoaded = false; });
   }
   desktopScene.addEventListener('change', loadDesktopScene);
+  document.addEventListener('portfolio:motion', loadDesktopScene);
   loadDesktopScene();
 
   if ('IntersectionObserver' in window) {
@@ -63,28 +65,85 @@
     const controls = carousel.querySelector('.v5-carousel-controls');
     const rotate = carousel.querySelector('[data-v5-rotation]');
     const announcement = carousel.querySelector('[data-v5-announcement]');
-    let active = 0, timer, exitTimer, requestedPause = false, hovered = false, visible = true, start = null;
+    let active = 0, timer, exitTimer, requestedPause = false, visible = true, start = null;
     let blockClickUntil = 0;
     const wrap = index => (index + slides.length) % slides.length;
     carousel.classList.toggle('v5-two-slides', slides.length === 2);
-    if (controls) controls.hidden = false;
+    const views = document.querySelector('[data-work-views]');
+    const grid = () => carousel.dataset.layout === 'grid';
+    const filters = document.querySelector('.v5-filters');
+    const more = document.querySelector('[data-featured-more]');
+    const status = document.querySelector('[data-featured-status]');
+    let category = '', expanded = false;
+    // Grid and slideshow reuse the same nodes. The deck always includes the full selection.
+    function updateGrid(announce = false) {
+      const inGrid = grid();
+      if (filters) filters.hidden = !inGrid;
+      if (more) {
+        more.hidden = !inGrid || Boolean(category);
+        more.textContent = expanded ? 'Show fewer featured projects' : 'Show more featured projects';
+        more.setAttribute('aria-expanded', String(expanded));
+      }
+      let count = 0;
+      slides.forEach((slide, index) => {
+        slide.hidden = inGrid && (category ? slide.dataset.v5Category !== category : !expanded && index >= 4);
+        if (!slide.hidden) count++;
+      });
+      if (status) status.textContent = announce && inGrid ? `${count} featured ${count === 1 ? 'project' : 'projects'} shown.` : '';
+    }
+    filters?.addEventListener('click', event => {
+      const selected = event.target.closest('[data-v5-filter]');
+      if (!selected) return;
+      category = selected.dataset.v5Filter;
+      filters.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
+      updateGrid(true);
+    });
+    more?.addEventListener('click', () => { expanded = !expanded; updateGrid(true); });
+    updateGrid();
     function draw(outgoing = -1, direction = 1) {
       slides.forEach((slide, index) => {
-        slide.dataset.state = index === active ? 'active'
+        slide.dataset.state = grid() || index === active ? 'active'
           : index === outgoing ? (direction > 0 ? 'exit' : 'exit-right')
           : index === wrap(active + 1) ? 'near'
           : index === wrap(active + 2) ? 'far' : 'hidden';
-        slide.inert = index !== active;
+        slide.inert = !grid() && index !== active;
       });
       carousel.dataset.projectTone = slides[active].dataset.projectTone;
       dots.forEach((dot, index) => dot.setAttribute('aria-pressed', String(active === index)));
     }
+    function rotating() {
+      return !grid() && slides.length > 1 && canAnimate() && visible && !requestedPause &&
+        !start && !slides[active].querySelector('details[open]');
+    }
     function schedule() {
       clearTimeout(timer);
-      if (slides.length > 1 && canAnimate() && !requestedPause && !hovered && visible && !start && !carousel.matches(':focus-within')) {
-        timer = setTimeout(() => move(active + 1, 1), 5000);
-      }
+      if (!rotating()) return;
+      timer = setTimeout(() => {
+        if (!rotating()) return;
+        // Switching layouts can move the deck out from under a stationary pointer.
+        // Read the current state instead of depending on a matching leave event.
+        if (carousel.matches(':focus-within') || (fine.matches && carousel.matches(':hover'))) {
+          schedule();
+          return;
+        }
+        move(active + 1, 1);
+      }, 5000);
     }
+    if (views) {
+      views.hidden = false;
+      views.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+        carousel.dataset.layout = button.dataset.view;
+        updateGrid(true);
+        views.querySelectorAll('button').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+        controls.hidden = grid();
+        if (grid()) carousel.removeAttribute('aria-roledescription');
+        else carousel.setAttribute('aria-roledescription', 'carousel');
+        clearTimeout(exitTimer);
+        draw();
+        schedule();
+      }));
+    }
+    carousel.addEventListener('toggle', schedule, true);
     function move(index, direction, manual = false) {
       const previous = active;
       active = wrap(index);
@@ -114,12 +173,12 @@
       requestedPause = !requestedPause;
       syncRotation();
     });
-    carousel.addEventListener('mouseenter', () => { hovered = fine.matches; schedule(); });
-    carousel.addEventListener('mouseleave', () => { hovered = false; schedule(); });
+    carousel.addEventListener('mouseenter', schedule);
+    carousel.addEventListener('mouseleave', schedule);
     carousel.addEventListener('focusin', schedule);
-    carousel.addEventListener('focusout', () => setTimeout(schedule, 0));
+    carousel.addEventListener('focusout', schedule);
     carousel.addEventListener('keydown', event => {
-      if (slides.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+      if (grid() || slides.length < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
       event.preventDefault();
       const direction = event.key === 'ArrowRight' ? 1 : -1;
       move(active + direction, direction, true);
@@ -130,7 +189,7 @@
       deck.style.removeProperty('--card-tilt-y');
     };
     deck.addEventListener('pointermove', event => {
-      if (!fine.matches || !canAnimate() || event.pointerType !== 'mouse') return;
+      if (event.buttons || grid() || !fine.matches || !canAnimate() || event.pointerType !== 'mouse') return;
       const bounds = deck.getBoundingClientRect();
       deck.style.setProperty('--card-tilt-x', `${(0.5 - (event.clientY - bounds.top) / bounds.height) * 8}deg`);
       deck.style.setProperty('--card-tilt-y', `${((event.clientX - bounds.left) / bounds.width - 0.5) * 10}deg`);
@@ -138,7 +197,7 @@
     deck.addEventListener('pointerleave', clearTilt);
     document.addEventListener('portfolio:motion', clearTilt);
     deck.addEventListener('pointerdown', event => {
-      if (slides.length < 2 || event.pointerType === 'mouse' || !event.isPrimary) return;
+      if (grid() || slides.length < 2 || event.pointerType === 'mouse' || !event.isPrimary) return;
       start = { x: event.clientX, y: event.clientY, id: event.pointerId };
       schedule();
     });
@@ -153,12 +212,25 @@
       } else schedule();
     });
     window.addEventListener('pointercancel', () => { start = null; schedule(); });
+    window.addEventListener('pagehide', () => {
+      clearTimeout(timer);
+      clearTimeout(exitTimer);
+      start = null;
+    });
+    window.addEventListener('pageshow', () => {
+      draw();
+      schedule();
+    });
     deck.addEventListener('click', event => {
       if (performance.now() < blockClickUntil) event.preventDefault();
     }, true);
     if ('IntersectionObserver' in window) {
       visible = false;
-      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }, { threshold: .15 }).observe(carousel);
+      // A grid resize can queue multiple crossings before the next paint.
+      new IntersectionObserver(entries => {
+        visible = entries[entries.length - 1].intersectionRatio >= .15;
+        schedule();
+      }, { threshold: .15 }).observe(carousel);
     }
     document.addEventListener('portfolio:motion', syncRotation);
     draw();
@@ -167,42 +239,11 @@
 
   const hero = document.querySelector('.v5-hero');
   if (hero) {
-    const words = [...hero.querySelectorAll('[data-hero-word]')];
-    let active = 0;
-    let interval;
     let visible = true;
-    let introFinished = false;
-
-    const finishIntro = () => {
-      clearInterval(interval);
-      interval = undefined;
-      introFinished = true;
-    };
-    const changeWord = () => {
-      words.forEach((word, index) => {
-        if (index !== active) word.removeAttribute('data-state');
-      });
-      words[active].dataset.state = 'leaving';
-      active = (active + 1) % words.length;
-      words[active].dataset.state = 'current';
-      if (active === 0) finishIntro();
-    };
-    const syncHero = () => {
-      const running = visible && canAnimate();
-      hero.classList.toggle('hero-in-view', running);
-      if (running && !introFinished && !interval) interval = setInterval(changeWord, 1500);
-      if (!running && interval) {
-        finishIntro();
-        words.forEach((word, index) => {
-          if (index === 0) word.dataset.state = 'current';
-          else word.removeAttribute('data-state');
-        });
-      }
-    };
-
+    const syncHero = () => hero.classList.toggle('hero-in-view', visible && canAnimate());
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
+      new IntersectionObserver(entries => {
+        visible = entries[entries.length - 1].intersectionRatio >= .15;
         syncHero();
       }, { threshold: .15 }).observe(hero);
     }
@@ -213,7 +254,7 @@
   document.querySelectorAll('[data-magnetic]').forEach(button => {
     const section = button.closest('section');
     button.addEventListener('pointermove', event => {
-      if (!canAnimate() || !fine.matches) return;
+      if (event.buttons || !canAnimate() || !fine.matches) return;
       const box = button.getBoundingClientRect();
       button.style.translate = `${(event.clientX - box.left - box.width / 2) * .045}px ${(event.clientY - box.top - box.height / 2) * .12}px`;
     }, { passive: true });
@@ -239,37 +280,6 @@
     }, { passive: true });
   });
 
-  const filters = document.querySelector('.v5-filters');
-  const moreProjects = document.querySelector('[data-featured-more]');
-  if (filters || moreProjects) {
-    if (filters) filters.hidden = false;
-    const buttons = [...(filters?.querySelectorAll('button') ?? [])];
-    const projects = [...document.querySelectorAll('[data-v5-category]')];
-    const status = document.querySelector('[data-featured-status]');
-    let category = '';
-    let expanded = false;
-    const updateProjects = (announce = true) => {
-      let count = 0;
-      projects.forEach(project => {
-        project.hidden = category ? project.dataset.v5Category !== category : !expanded && project.hasAttribute('data-extra-project');
-        if (!project.hidden) count += 1;
-      });
-      if (moreProjects) {
-        moreProjects.hidden = Boolean(category);
-        moreProjects.textContent = expanded ? 'Show fewer featured projects' : 'Show more featured projects';
-        moreProjects.setAttribute('aria-expanded', String(expanded));
-      }
-      if (announce) status.textContent = `${count} featured ${count === 1 ? 'project' : 'projects'} shown.`;
-    };
-    buttons.forEach(button => button.addEventListener('click', () => {
-      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      category = button.dataset.v5Filter;
-      updateProjects();
-    }));
-    moreProjects?.addEventListener('click', () => { expanded = !expanded; updateProjects(); });
-    updateProjects(false);
-  }
-
   const stackFilters = document.querySelector('.v5-stack-filters');
   if (stackFilters) {
     const buttons = [...stackFilters.querySelectorAll('[data-stack-filter]')];
@@ -292,6 +302,18 @@
         ? `Showing all ${shown} stack categories.`
         : `Showing ${button.textContent.trim()}.`;
     });
+  }
+
+  const skillsDrawer = document.querySelector('[data-skills-module]');
+  if (skillsDrawer) {
+    let enhancementRequested = false;
+    const enhanceSkills = () => {
+      if (!skillsDrawer.open || enhancementRequested) return;
+      enhancementRequested = true;
+      import(skillsDrawer.dataset.skillsModule).catch(() => { enhancementRequested = false; });
+    };
+    skillsDrawer.addEventListener('toggle', enhanceSkills);
+    enhanceSkills();
   }
 
   const form = document.querySelector('[data-v5-wizard]');

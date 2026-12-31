@@ -9,6 +9,7 @@ const origin = 'http://127.0.0.1:5025';
 const output = path.resolve(process.env.PORTFOLIO_QA_OUTPUT || 'output/portfolio-cinematic');
 fs.mkdirSync(output, { recursive: true });
 const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/contact?service=business', '/services/web-development', '/missing-v5-page'];
+const heroImage = '.home-scene img';
 
 (async () => {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
@@ -62,29 +63,39 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
         let releaseNotebook;
         const notebookGate = new Promise(resolve => { releaseNotebook = resolve; });
         await saved.route('**/notebook.js', async route => { await notebookGate; await route.fallback(); });
+        let releaseImage;
+        const imageGate = new Promise(resolve => { releaseImage = resolve; });
+        await saved.route('**/hero-processor-light-*.webp', async route => { await imageGate; await route.fallback(); });
         const requests = [];
         saved.on('request', request => {
           const filename = new URL(request.url()).pathname.split('/').pop();
-          if (/^hero-processor.*\.webp$/.test(filename)) requests.push(filename);
+          if (/^hero-processor-light-\d+\.(webp|avif)$/.test(filename)) requests.push(filename);
         });
         try {
           await saved.goto(origin, { waitUntil: 'commit' });
           await saved.waitForFunction(() => window.themeAtFirstPaint);
           assert.equal(await saved.evaluate(() => window.themeAtFirstPaint), theme);
-          const image = saved.locator('.hero-processor');
-          const filename = `hero-processor${theme === 'light' ? '-light' : ''}-${viewport.width === 390 ? '480' : '960'}.webp`;
+          assert(await saved.locator('.home-scene .media-skeleton').isVisible());
+          assert(await saved.getByRole('heading', { level: 1 }).isVisible());
+          releaseImage();
+          const image = saved.locator(heroImage);
+          const filename = `hero-processor-light-${viewport.width === 390 ? '480' : '960'}.webp`;
           assert.equal(await image.evaluate(async img => { await img.decode(); return new URL(img.currentSrc).pathname.split('/').pop(); }), filename);
+          assert(await image.evaluate(img => performance.getEntriesByName(img.currentSrc).some(entry => entry.initiatorType === 'link')));
           releaseNotebook();
           await saved.waitForLoadState('load');
           assert.deepEqual(requests, [filename]);
+          assert.equal(await saved.locator('.home-scene').getAttribute('data-media-state'), 'ready');
+          assert.equal(await saved.locator('.home-scene .media-skeleton').isVisible(), false);
         } finally {
+          releaseImage();
           releaseNotebook();
           await savedContext.close();
         }
       }
     }
 
-    for (const width of [320, 360, 390, 414, 768, 1024, 1101, 1280, 1440]) {
+    for (const width of [320, 360, 390, 414, 768, 1024, 1101, 1280, 1440, 1920]) {
       const context = await browserContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       const errors = [];
@@ -100,7 +111,7 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
             await page.locator('.site-header').screenshot({ path: path.join(output, `navbar-${width}-${theme}.png`) });
           }
           if (route === '/' && theme === 'dark' && [390, 1440].includes(width)) {
-            await page.locator('.hero-processor').evaluate(image => image.decode());
+            await page.locator(heroImage).evaluate(image => image.decode());
             await page.screenshot({ path: path.join(output, `home-${width}.png`), fullPage: true, style: '.home-page main * { content-visibility:visible!important; }' });
             await page.screenshot({ path: path.join(output, `hero-${width}.png`) });
           }
@@ -116,11 +127,6 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => {
       window.v5Metrics = { lcp: null, cls: 0, longestEvent: null };
-      window.heroWords = [];
-      new MutationObserver(() => {
-        const word = document.querySelector('[data-hero-word][data-state=current]')?.textContent;
-        if (word && window.heroWords.at(-1) !== word) window.heroWords.push(word);
-      }).observe(document, { childList: true, subtree: true, attributeFilter: ['data-state'] });
       new PerformanceObserver(list => {
         for (const entry of list.getEntries()) window.v5Metrics.lcp = entry.startTime;
       }).observe({ type: 'largest-contentful-paint', buffered: true });
@@ -135,23 +141,78 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     });
     await page.goto(origin);
     const title = () => page.locator('[data-v5-slide][data-state=active] [data-slide-title]').textContent();
-    const heroTitle = page.getByRole('heading', { name: 'I build websites, web apps, and automations.' });
+    const heroTitle = page.getByRole('heading', { name: /Ravi.*Tiwari/i, level: 1 });
     await heroTitle.waitFor();
-    const currentWord = page.locator('[data-hero-word][data-state=current]');
-    const heroActions = await page.locator('.hero-actions').boundingBox();
-    const orbit = page.locator('.hero-orbit');
-    const orbitStart = await orbit.evaluate(node => getComputedStyle(node, '::after').transform);
-    await page.waitForFunction(start => getComputedStyle(document.querySelector('.hero-orbit'), '::after').transform !== start, orbitStart);
-    assert.deepEqual(await page.locator('.hero-field').evaluate(node => node.getAnimations({ subtree: true }).map(animation => animation.animationName)), ['hero-orbit-flow']);
-    await page.waitForFunction(() => window.heroWords.length >= 4);
-    await page.waitForTimeout(1700);
-    assert.deepEqual(await page.evaluate(() => window.heroWords), ['websites.', 'web apps.', 'automations.', 'websites.']);
-    assert.equal(await currentWord.textContent(), 'websites.');
-    assert.equal((await page.locator('.hero-actions').boundingBox()).y, heroActions.y);
-    await page.mouse.move(2, 2);
-    await page.evaluate(() => window.scrollTo({ top: document.querySelector('#projects').offsetTop - 75, behavior: 'smooth' }));
+    const scene = page.locator('.camera');
+    const sceneStart = await scene.evaluate(node => getComputedStyle(node).transform);
+    await page.waitForFunction(({ selector, start }) => getComputedStyle(document.querySelector(selector)).transform !== start, { selector: '.camera', start: sceneStart });
+    assert.deepEqual(await scene.evaluate(node => node.getAnimations().map(animation => animation.animationName)), ['levitate']);
+    assert.equal(await page.locator('.home-actions a[href="/resume/download"]').count(), 1);
+    assert.match(await heroTitle.textContent(), /Ravi Kumar Tiwari/);
+    for (const selector of ['.signal-field']) {
+      const start = await page.locator(selector).evaluate(canvas => canvas.toDataURL());
+      await page.waitForFunction(({selector, start}) => document.querySelector(selector).toDataURL() !== start, {selector, start});
+    }
+    await page.locator('[data-reel-open]').click();
+    const reel = page.locator('.work-reel');
+    await reel.locator('[data-play]').click();
+    assert.equal(await reel.locator('[data-play]').textContent(), 'Play');
+    const firstShot = await reel.locator('img').getAttribute('src');
+    await reel.locator('[data-next]').click();
+    await reel.locator('img').evaluate(image => image.decode());
+    assert.notEqual(await reel.locator('img').getAttribute('src'), firstShot);
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await reel.locator('img').getAttribute('src'), firstShot);
+    await page.keyboard.press('Escape');
+    assert(!await reel.isVisible());
+    await page.mouse.move(412, 252);
+    await page.mouse.wheel(0, 220);
+    await page.waitForFunction(() => window.scrollY > 80);
+    await page.locator('.desktop-nav a[data-home-section=projects]').click();
+    await page.waitForFunction(() => {
+      const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+      return Math.abs(document.querySelector('#projects').getBoundingClientRect().top - inset) < 3;
+    });
+    assert(await page.locator('#projects').evaluate(node => node.getBoundingClientRect().top >= document.querySelector('.site-header').getBoundingClientRect().bottom));
+    const gridCards = page.locator('[data-layout=grid] [data-v5-slide]');
+    const more = page.locator('[data-featured-more]');
+    const featuredCategories = await gridCards.evaluateAll(cards => cards.map(card => card.dataset.v5Category));
+    assert(featuredCategories.length > 4);
+    assert.equal(await gridCards.filter({ visible: true }).count(), 4);
+    await more.click();
+    assert.equal(await more.getAttribute('aria-expanded'), 'true');
+    assert(await gridCards.evaluateAll(cards => cards.every(card => !card.inert && card.offsetWidth)));
+    await more.click();
+    assert.equal(await gridCards.filter({ visible: true }).count(), 4);
+    const filter = page.locator('[data-v5-filter]').last();
+    const categoryName = await filter.getAttribute('data-v5-filter');
+    const matches = featuredCategories.filter(name => name === categoryName);
+    await filter.click();
+    assert(await more.isHidden());
+    assert.deepEqual(await gridCards.filter({ visible: true }).evaluateAll(cards => cards.map(card => card.dataset.v5Category)), matches);
+    assert.match(await page.locator('[data-featured-status]').innerText(), new RegExp('^' + matches.length + ' featured'));
+    await page.locator('[data-view=slides]').click();
+    assert(await filter.isHidden());
+    assert.equal(await page.locator('#featured-grid [data-v5-slide][hidden]').count(), 0);
+    await page.locator('[data-view=grid]').click();
+    assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+    assert.equal(await gridCards.filter({ visible: true }).count(), matches.length);
+    await page.locator('[data-v5-filter=""]').click();
+    const preview = gridCards.first().locator('.study-preview');
+    await preview.locator('summary').click();
+    assert(await preview.locator('p').first().isVisible());
+    await preview.locator('summary').click();
+    assert.equal(await preview.evaluate(node => node.open), false);
+    await page.getByRole('button', { name: 'Slideshow', exact: true }).click();
     await page.locator('.v5-carousel-controls').scrollIntoViewIfNeeded();
+    await page.mouse.move(1, 1);
     await page.waitForFunction(() => !document.querySelector('.v5-hero').classList.contains('hero-in-view'));
+    await page.waitForFunction(() => {
+      const carousel = document.querySelector('[data-v5-carousel]');
+      return !carousel.matches(':hover,:focus-within') && carousel.getBoundingClientRect().top < innerHeight;
+    });
+    // Simulate a layout change where a matching leave event was never delivered.
+    await page.locator('[data-v5-carousel]').dispatchEvent('mouseenter');
     const first = await title();
     await page.waitForFunction(first => document.querySelector('[data-v5-slide][data-state=active] [data-slide-title]')?.textContent !== first, first);
     await page.getByRole('button', { name: 'Pause slideshow' }).click();
@@ -169,10 +230,8 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     await page.mouse.move(1, 1);
     const resumed = await title();
     await page.waitForFunction(previous => document.querySelector('[data-v5-slide][data-state=active] [data-slide-title]')?.textContent !== previous, resumed);
-    await page.evaluate(() => window.scrollTo({ top: document.querySelector('#services').offsetTop - 90, behavior: 'smooth' }));
-    await page.waitForTimeout(1700);
-    const movingArt = page.locator('#services .v5-art-main').first();
-    assert.equal(await movingArt.evaluate(node => getComputedStyle(node).animationPlayState), 'running');
+    await page.locator('.home-service-card').first().scrollIntoViewIfNeeded();
+    await page.locator('.home-service-card.v5-revealed').first().waitFor();
     await page.evaluate(() => window.scrollTo({ top: document.querySelector('#process').offsetTop - 90, behavior: 'smooth' }));
     await page.waitForTimeout(1600);
     assert.deepEqual(errors, []);
@@ -186,18 +245,25 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     const mobileRequests = [];
     phone.on('request', request => mobileRequests.push(request.url()));
     await phone.goto(origin);
-    const processor = phone.locator('.hero-processor');
-    await processor.evaluate(image => image.decode());
-    assert.match(await processor.evaluate(image => image.currentSrc), /hero-processor-480\.webp$/);
+    const mobileScene = phone.locator(heroImage);
+    await mobileScene.evaluate(image => image.decode());
+    assert.match(await mobileScene.evaluate(image => image.currentSrc), /hero-processor-light-480\.webp$/);
+    assert(!mobileRequests.some(url => /vendor\/|embers\.js/.test(url)));
     assert(!mobileRequests.some(url => url.endsWith('/cinematic-scene.js')));
-    const mobileWord = await phone.locator('[data-hero-word][data-state=current]').textContent();
-    await phone.waitForFunction(old => document.querySelector('[data-hero-word][data-state=current]').textContent !== old, mobileWord);
-    const mobileOrbitStart = await phone.locator('.hero-orbit').evaluate(node => getComputedStyle(node, '::after').transform);
-    await phone.waitForFunction(start => getComputedStyle(document.querySelector('.hero-orbit'), '::after').transform !== start, mobileOrbitStart);
-    const firstProject = phone.locator('#featured-grid .project-card-title a').first();
-    assert.match(await firstProject.getAttribute('href'), /^\/projects\/[^/]+$/);
-    const projectBounds = await firstProject.boundingBox();
-    assert(projectBounds.y + projectBounds.height <= 844, 'The first real featured project title should fit in the first mobile screen.');
+    const mobileSceneStart = await phone.locator(".camera").evaluate(node => getComputedStyle(node).transform);
+    await phone.waitForFunction(({ selector, start }) => getComputedStyle(document.querySelector(selector)).transform !== start, { selector: '.camera', start: mobileSceneStart });
+    const firstSlide = phone.locator('[data-v5-slide][data-state=active]').first();
+    const firstProject = firstSlide.locator('[data-slide-title]');
+    assert.match(await firstSlide.getByRole('link', { name: /Read the case study/ }).getAttribute('href'), /^\/projects\/[^/]+$/);
+    const heroBounds = await phone.locator('.v5-hero').boundingBox();
+    assert(heroBounds.height < 1000, 'Mobile intro stays compact with room for the controls.');
+    for (const action of await phone.locator('.home-actions a').all()) {
+      const rect = await action.boundingBox();
+      assert(rect.width > 0 && rect.x >= 0 && rect.x + rect.width <= 390 && rect.y + rect.height <= 844);
+    }
+    await phone.getByRole('link', { name: 'Explore my work' }).click();
+    await phone.waitForFunction(() => document.querySelector('#projects').getBoundingClientRect().top < 110);
+    assert((await firstProject.boundingBox()).y < 844, 'The first project should be visible at the work anchor.');
     const mobileHeader = phone.locator('.site-header');
     const menuButton = mobileHeader.locator('.menu-toggle');
     assert(await mobileHeader.getByRole('link', { name: 'Ravi Tiwari' }).isVisible());
@@ -222,6 +288,7 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     await phone.keyboard.press('Escape');
     assert.equal(await menuButton.getAttribute('aria-expanded'), 'false');
     assert(await menuButton.evaluate(button => button === document.activeElement));
+    await phone.getByRole('button', { name: 'Slideshow', exact: true }).click();
     const deck = phone.locator('.v5-deck');
     await deck.scrollIntoViewIfNeeded();
     const box = await deck.boundingBox();
@@ -262,36 +329,54 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     assert.equal(await reduced.locator('.site-header [data-motion-mode]').count(), 0);
     const footerMotion = reduced.getByRole('contentinfo').getByLabel('Motion mode');
     assert.equal(await footerMotion.inputValue(), 'reduced');
+    await reduced.locator('[data-reel-open]').click();
+    const still = reduced.locator('.work-reel');
+    assert.equal(await still.locator('[data-play]').textContent(), 'Play');
+    await still.locator('[data-next]').click();
+    assert.equal(await still.locator('img').evaluate(img => img.getAnimations().length), 0);
+    const originalSize = reduced.viewportSize();
+    for (const [width, height] of [[320, 568], [568, 320], [667, 375], [844, 390]]) {
+      await reduced.setViewportSize({ width, height });
+      const fits = await still.evaluate(async dialog => {
+        const image = dialog.querySelector('img');
+        await image.decode();
+        const rect = selector => dialog.querySelector(selector).getBoundingClientRect();
+        const photo = image.getBoundingClientRect();
+        const bottom = rect('.reel-bottom');
+        return photo.height > 0 && rect('.reel-top').bottom <= photo.top &&
+          photo.bottom <= bottom.top && bottom.bottom <= innerHeight && bottom.right <= innerWidth;
+      });
+      assert(fits, 'Reel must leave space for controls at ' + width + 'x' + height);
+    }
+    await reduced.setViewportSize(originalSize);
+    await still.locator('[data-close]').click();
     assert.equal(await footerMotion.locator('option[value=full]').evaluate(option => option.disabled), true);
-    assert.equal(await reduced.locator('.hero-orbit').evaluate(node => getComputedStyle(node, '::after').animationName), 'none');
+    assert.equal(await reduced.locator('.camera').evaluate(node => getComputedStyle(node).animationName), 'none');
     await reduced.waitForFunction(() => !document.querySelector('.v5-hero').classList.contains('hero-in-view'));
-    assert.equal(await reduced.locator('[data-hero-word][data-state=current]').textContent(), 'websites.');
     await footerMotion.selectOption('off');
     await reduced.reload();
     assert.equal(await footerMotion.inputValue(), 'off');
-    assert.equal(await reduced.locator('.hero-orbit').evaluate(node => getComputedStyle(node, '::after').animationName), 'none');
-    assert.equal(await reduced.locator('[data-hero-word][data-state=current]').textContent(), 'websites.');
-    const reducedProcessor = reduced.locator('.hero-processor');
-    const originalProcessor = await reducedProcessor.evaluate(async image => { await image.decode(); return image.currentSrc; });
-    const processorBounds = await reducedProcessor.boundingBox();
+    assert.equal(await reduced.locator('.camera').evaluate(node => getComputedStyle(node).animationName), 'none');
+    const reducedScene = reduced.locator(heroImage);
+    const originalScene = await reducedScene.evaluate(async image => { await image.decode(); return image.currentSrc; });
+    const sceneBounds = await reducedScene.boundingBox();
     await reduced.getByRole('button', { name: 'Switch to light theme' }).click();
-    await reduced.waitForFunction(() => document.querySelector('.hero-processor').currentSrc.includes('hero-processor-light-'));
-    await reducedProcessor.evaluate(image => image.decode());
-    assert.deepEqual(await reducedProcessor.boundingBox(), processorBounds);
+    assert.deepEqual(await reducedScene.boundingBox(), sceneBounds);
+    assert.equal(await reducedScene.evaluate(image => image.currentSrc), originalScene);
     await reduced.reload();
-    await reduced.waitForFunction(() => document.querySelector('.hero-processor').currentSrc.includes('hero-processor-light-'));
+    assert.equal(await reduced.locator('html').getAttribute('data-theme'), 'light');
     await reduced.getByRole('button', { name: 'Switch to dark theme' }).click();
-    await reduced.waitForFunction(src => document.querySelector('.hero-processor').currentSrc === src, originalProcessor);
+    assert.equal(await reduced.locator('html').getAttribute('data-theme'), 'dark');
     await reducedContext.close();
     const sweepContext = await browserContext({ reducedMotion: 'reduce' });
     const sweep = await sweepContext.newPage();
     await sweep.goto(origin);
-    const services = await sweep.locator('#services .v5-service').evaluateAll(links =>
+    const services = await sweep.locator('#services .home-service-link').evaluateAll(links =>
       links.map(link => new URL(link.href).searchParams.get('service')));
     assert.deepEqual(services, ['business', 'portfolio', 'ecommerce', 'redesign', 'custom_web_app', 'api_automation', 'hosting']);
     for (const service of services) {
       await sweep.goto(origin);
-      await sweep.locator(`#services .v5-service[href*="service=${service}"]`).click();
+      await sweep.locator(`#services .home-service-link[href*="service=${service}"]`).click();
       assert.equal(await sweep.getByLabel('Project type').inputValue(), service);
     }
     await sweep.goto(origin + '/#skills');
@@ -302,6 +387,30 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     assert(await stack.locator('.v5-stack-card:visible').count() > 1);
     await sweep.locator('#faq summary').first().click();
     assert(await sweep.locator('#faq details').first().evaluate(details => details.open));
+    const skillsDrawer = sweep.locator('.v5-stack-more');
+    assert.equal(await sweep.evaluate(() => performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/js/skills.js'))), false);
+    await skillsDrawer.locator('summary').click();
+    await skillsDrawer.locator('.skills-enhanced').waitFor();
+    const skill = skillsDrawer.locator('.skill-toggle').first();
+    await skill.press('Enter');
+    assert.equal(await skill.getAttribute('aria-expanded'), 'true');
+    await sweep.goto(origin + '/about');
+    await sweep.getByRole('link', { name: /Technical skill notes/ }).click();
+    await sweep.locator('#skills-detail').waitFor();
+    await sweep.goBack();
+    await sweep.getByText('Developer playground', { exact:true }).click();
+    for (let hits = 1; hits <= 3; hits++) {
+      await sweep.locator('[data-bug-target]').click();
+      assert.equal(await sweep.locator('[data-bug-count]').textContent(), String(hits));
+    }
+    await sweep.locator('[data-reset-bugs]').click();
+    assert.equal(await sweep.locator('[data-bug-count]').textContent(), '0');
+    await sweep.locator('#terminal-tab').click();
+    for (const button of await sweep.locator('[data-terminal-command]').all()) await button.click();
+    await sweep.locator('#terminal-command').fill('about');
+    await sweep.locator('[data-terminal-form] button').click();
+    await sweep.locator('[data-terminal-log] a[href="/projects"]').click();
+    await sweep.waitForURL('**/projects');
     await sweepContext.close();
 
     for (const mode of ['full', 'reduced', 'off']) {
@@ -381,8 +490,9 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
       assert(await staticNav.getByRole('link', { name, exact: true }).isVisible());
     }
     assert.equal(await noScript.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-    assert.equal(await noScript.locator('[data-hero-word][data-state=current]').textContent(), 'websites.');
-    assert.equal(await noScript.locator('.hero-processor').evaluate(async image => { await image.decode(); return image.naturalWidth > 0; }), true);
+    assert.equal(await noScript.locator(heroImage).evaluate(async image => { await image.decode(); return image.naturalWidth > 0; }), true);
+    assert(await noScript.getByRole('link', { name: 'Project catalogue' }).isVisible());
+    assert(await noScript.locator('[data-v5-slide]').last().isVisible());
     await noScript.goto(origin + '/contact?service=business');
     assert.equal(await noScript.getByLabel('Project type').inputValue(), 'business');
     for (const label of ['Project requirements', 'Full name', 'Email address']) assert.equal(await noScript.getByLabel(label).isVisible(), true);
@@ -437,7 +547,7 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
     if (process.env.PORTFOLIO_QA_AXE) {
       const auditContext = await browserContext({ reducedMotion: 'reduce' });
       const auditPage = await auditContext.newPage();
-      for (const route of ['/', '/projects', '/about', '/resume', '/contact?service=business', '/services/web-development']) {
+      for (const route of [...routes, '/contact']) {
         await auditPage.goto(origin + route);
         await auditPage.evaluate(fs.readFileSync(process.env.PORTFOLIO_QA_AXE, 'utf8'));
         for (const theme of ['light', 'dark']) {
@@ -452,7 +562,9 @@ const routes = ['/', '/projects', '/projects/printeze', '/about', '/resume', '/c
       }
       await auditContext.close();
     }
-    fs.writeFileSync(path.join(output, 'browser.json'), JSON.stringify({ matrix, metrics, accessibility, verified: ['autoplay', 'carousel arrows', 'keyboard', 'pause', 'resume', 'touch swipe', 'hero artwork', 'word transformation', 'hero background and motion preferences', 'service animation', 'Escape navigation', 'wizard validation and back', 'CSRF-protected inquiry', 'reduced motion', 'no JavaScript'] }, null, 2));
+    fs.writeFileSync(path.join(output, 'browser.json'), JSON.stringify({ matrix, metrics, accessibility, verified: ['autoplay', 'carousel arrows', 'keyboard', 'pause', 'resume', 'touch swipe', 'responsive hero artwork', 'image loading skeleton', 'processor float and signal field', 'service links and reveal', 'Escape navigation', 'wizard validation and back', 'CSRF-protected inquiry', 'reduced motion', 'no JavaScript'] }, null, 2));
+    const failures = Object.entries(accessibility).filter(([, audit]) => audit.violations.length);
+    assert.deepEqual(failures, [], 'Accessibility failures: ' + JSON.stringify(failures));
     console.log(`${matrix.length} route, theme and viewport checks plus interactive browser checks passed.`);
   } finally {
     await browser.close();

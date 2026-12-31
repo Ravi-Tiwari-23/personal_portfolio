@@ -5,7 +5,7 @@
 
   const root = document.documentElement;
   const anchor = document.querySelector('[data-core-anchor]');
-  const desktop = matchMedia('(min-width: 720px)');
+  const desktop = matchMedia('(min-width: 901px) and (hover:hover) and (pointer:fine)');
   const pointer = matchMedia('(hover: hover) and (pointer: fine)');
   const scenes = [
     ['services', [184, 125, 241]],
@@ -250,13 +250,14 @@
   }
 
   function schedule() {
-    if (!frame && !document.hidden && desktop.matches) frame = requestAnimationFrame(render);
+    if (!frame && !document.hidden && desktop.matches && profile() === 'full') frame = requestAnimationFrame(render);
   }
   function sync() {
     if (frame) cancelAnimationFrame(frame);
     last = 0;
     frame = 0;
     scrollDirty = true;
+    if (!desktop.matches || profile() !== 'full') context.clearRect(0,0,canvas.width,canvas.height);
     schedule();
   }
 

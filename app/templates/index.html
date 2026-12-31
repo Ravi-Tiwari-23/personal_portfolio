@@ -1,125 +1,197 @@
 {% extends "base.html" %}
+{% set processor = url_for('static', filename='images/hero-processor-light-960.webp') %}
+{% set phone_processor = url_for('static', filename='images/hero-processor-light-480.webp') %}
+{% set sources = phone_processor ~ ' 480w, ' ~ processor ~ ' 960w' %}
+{% set sizes = '(max-width: 720px) 92vw, (max-width: 1460px) 47vw, 690px' %}
 {% block body_class %}home-page{% endblock %}
-{% block extra_scripts %}<script src="{{ url_for('static', filename='js/skills.js') }}" defer></script>{% endblock %}
+{% block priority_media %}
+<link rel="preload" media="(max-width:480px)" as="image" type="image/webp" href="{{ phone_processor }}" fetchpriority="high">
+<link rel="preload" media="(width > 480px)" as="image" type="image/webp" imagesrcset="{{ sources }}" imagesizes="{{ sizes }}" fetchpriority="high">
+{% endblock %}
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+{% block extra_scripts %}<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>{% endblock %}
 {% block content %}
 {% set inquiry = url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') %}
-<section class="v5-hero">
-  <div class="hero-field" aria-hidden="true"><div class="hero-orbit"></div></div>
-  <div class="container v5-hero-grid">
-    <div class="hero-intro">
-      <p class="hero-identity">Ravi Kumar Tiwari <span>Full-stack developer</span></p>
-      <h1 class="hero-title">
-        <span class="sr-only">I build websites, web apps, and automations.</span>
-        <span class="hero-title-line" aria-hidden="true">I build</span>
-        <span class="hero-words" aria-hidden="true">
-          <span data-hero-word data-state="current">websites<span>.</span></span>
-          <span data-hero-word>web apps<span>.</span></span>
-          <span data-hero-word>automations<span>.</span></span>
-        </span>
-      </h1>
-      <p class="hero-promise">Not headaches.</p>
-      <p class="hero-lead">Fast interfaces, reliable APIs, and tools that take repetitive work off your plate.</p>
-      <div class="v5-actions hero-actions">
-        <a class="v5-button" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
-        <a class="v5-button v5-outline" href="{{ url_for('main.resume_download') }}">Download résumé <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="hero-details">
-        <a class="hero-contact" href="{{ inquiry }}">Build my website <span aria-hidden="true">↗</span></a>
-        <p class="hero-profile">Founder of PrintEze <span aria-hidden="true"></span> Bengaluru, India</p>
+
+<section class="v5-hero" aria-labelledby="home-title">
+  <div class="studio-stage container">
+    <div class="home-hero-content">
+      <p class="home-eyebrow">{{ site.professional_title.split('. ')[0] }}</p>
+      {% set names = site.name.rsplit(' ', 1) %}
+      <h1 id="home-title"><span>{{ names[0] }}</span>{% if names|length > 1 %} <span>{{ names[1] }}<b aria-hidden="true">.</b></span>{% endif %}</h1>
+      <p class="studio-pitch">I build websites. <em>Not headaches.</em></p>
+      <p class="studio-intro">Web apps and automation for startups and growing businesses, from first sketch to launch.</p>
+      <div class="home-actions">
+        <a class="home-button" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
+        <a class="resume-action" href="{{ url_for('main.resume_download') }}">Download résumé
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+        </a>
       </div>
     </div>
-    <div class="hero-stage" aria-hidden="true">
-      {% set hero_image_sizes = '(max-width: 650px) min(56vw, 260px), (max-width: 1250px) 46vw, 590px' %}
-      {% set dark_image = url_for('static', filename='images/hero-processor-960.webp') %}
-      {% set dark_srcset = url_for('static', filename='images/hero-processor-480.webp') ~ ' 480w, ' ~ dark_image ~ ' 960w' %}
-      <template data-hero-processor>
-        <img class="hero-processor" data-dark-srcset="{{ dark_srcset }}"
-             data-light-srcset="{{ url_for('static', filename='images/hero-processor-light-480.webp') }} 480w, {{ url_for('static', filename='images/hero-processor-light-960.webp') }} 960w"
-             sizes="{{ hero_image_sizes }}" width="960" height="720" fetchpriority="high" decoding="async" alt="">
-      </template>
-      <noscript>
-        <img class="hero-processor" src="{{ dark_image }}" srcset="{{ dark_srcset }}"
-             sizes="{{ hero_image_sizes }}"
-             width="960" height="720" fetchpriority="high" decoding="async" alt="">
-      </noscript>
+    <div class="studio-display">
+      <div class="home-scene" aria-hidden="true" data-loading-media>
+        <canvas class="signal-field"></canvas>
+        <div class="camera">
+          <div class="media-skeleton"></div>
+          <picture>
+            <source media="(max-width:480px)" srcset="{{ phone_processor }}">
+            <img src="{{ processor }}" srcset="{{ sources }}" sizes="{{ sizes }}" width="960" height="720" fetchpriority="high" alt="">
+          </picture>
+        </div>
+        <svg class="orbit" viewBox="0 0 600 450" fill="none">
+          <defs><path id="signal-arc" d="M24 329C31 428 574 236 576 121C574 98 539 93 476 107"/></defs>
+          <use href="#signal-arc" id="trajectory"/>
+          <use href="#signal-arc" class="current"/>
+          <circle cx="476" cy="107" r="3" fill="currentColor"/>
+          <circle cx="24" cy="329" r="3" fill="currentColor"/>
+        </svg>
+      </div>
+      <button class="watch-reel" data-reel-open hidden type="button" aria-haspopup="dialog"><i aria-hidden="true"></i>Play project reel</button>
+    </div>
+    <div class="studio-foot">
+      {% set tools = stack|map(attribute=4)|sum(start=[])|map(attribute='name')|list %}
+      <a class="core-tools" href="#skills" title="Explore my stack">
+        {% for tool in ['Python', 'Django', 'React', 'Next.js', 'PostgreSQL', 'AWS EC2'] if tool in tools %}<span>{{ tool }}</span>{% else %}My stack{% endfor %}
+      </a>
+      <a class="home-link" href="#services">View services <span aria-hidden="true">↘</span></a>
     </div>
   </div>
 </section>
-<section class="v5-section v5-work" id="projects">
+<dialog data-lenis-prevent class="work-reel" aria-label="Project reel">
+  <div class="reel-frame"><img alt=""></div>
+  <div class="reel-top"><span>Selected work <b></b></span><button type="button" aria-label="Close reel" data-close>×</button></div>
+  <div class="reel-bottom">
+    <a class="reel-link" href="{{ url_for('projects.index') }}">Project catalogue</a>
+    <div class="reel-controls">
+      <button type="button" aria-label="Previous shot" data-prev>←</button>
+      <button type="button" data-play>Pause</button>
+      <button type="button" aria-label="Next shot" data-next>→</button>
+    </div>
+  </div>
+  <div class="reel-progress" aria-hidden="true"></div>
+</dialog>
+
+<section class="home-section home-work" id="projects" aria-labelledby="home-work-title">
   <div class="container">
-    <header class="v5-heading v5-heading-split"><h2>Featured work<span>.</span></h2><a href="{{ url_for('projects.index') }}">All projects <span aria-hidden="true">↗</span></a></header>
+    <header class="home-section-head">
+      <div>
+        <h2 id="home-work-title">Selected <em>work</em><span>.</span></h2>
+        <p>Explore the product, the code and the decisions behind each build.</p>
+      </div>
+      <div class="work-options">
+        {% if projects|length > 1 %}
+        <div data-work-views role="group" aria-label="Project layout" hidden>
+          <button type="button" data-view="grid" aria-pressed="true">Grid</button>
+          <button type="button" data-view="slides" aria-pressed="false">Slideshow</button>
+        </div>
+        {% endif %}
+        <a class="home-link" href="{{ url_for('projects.index') }}">Project catalogue <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    {% if projects %}
     {% if project_categories|length > 1 %}
     <div class="v5-filters" role="group" aria-label="Filter selected projects" hidden>
-      <button data-v5-filter="" aria-pressed="true">All</button>
-      {% for category in project_categories %}<button data-v5-filter="{{ category }}" aria-pressed="false">{{ category }}</button>{% endfor %}
+      <button type="button" data-v5-filter="" aria-pressed="true" aria-controls="featured-grid">All</button>
+      {% for category in project_categories %}
+      <button type="button" data-v5-filter="{{ category }}" aria-pressed="false" aria-controls="featured-grid">{{ category }}</button>
+      {% endfor %}
     </div>
     {% endif %}
-    <div class="studio-grid v5-project-grid" id="featured-grid">
-      {% for project in projects %}
-        {% set note = project_notes.get(project.slug, {}) %}
-        {% set extra_project = loop.index > 4 %}
-        {% include "_v5_project_card.html" %}
-      {% else %}<p>No featured projects yet. <a href="{{ url_for('projects.index') }}">Browse the catalogue</a>.</p>{% endfor %}
+    <div class="featured-slideshow">
+      {% include "_cinematic_showcase.html" %}
     </div>
     <p class="sr-only" role="status" data-featured-status></p>
-    {% if projects|length > 4 %}<button class="v5-button v5-outline featured-more" type="button" data-featured-more aria-controls="featured-grid" aria-expanded="false" hidden>Show more featured projects</button>{% endif %}
-    {% if projects %}<h3 class="featured-carousel-heading">Project slideshow</h3>{% endif %}
-    {% include "_cinematic_showcase.html" %}
+    {% if projects|length > 4 %}
+    <button class="featured-more" type="button" data-featured-more aria-controls="featured-grid" aria-expanded="false" hidden>Show more featured projects</button>
+    {% endif %}
+    {% else %}
+    <p class="home-empty">Case studies will appear here as they’re published.</p>
+    {% endif %}
   </div>
 </section>
-<section class="v5-section container" id="experience" aria-labelledby="experience-title">
-  <header class="v5-heading v5-heading-split"><h2 id="experience-title">Experience<span>.</span></h2><a href="{{ url_for('main.about') }}#experience">Full timeline &amp; education <span aria-hidden="true">↗</span></a></header>
-  <div class="experience-summary">
-    <article><h3>Avgova Solutions</h3><p>Software Developer</p></article>
-    <article><h3>PrintEze</h3><p>Founder &amp; Software Developer</p></article>
-    <article><h3>GenVilla.in</h3><p>Backend Developer Intern / Web Contributor</p></article>
-  </div>
-</section>
-{% include "_v5_stack.html" %}
-<section class="v5-section container" id="services">
-  <header class="v5-heading"><h2>Web development services<span>.</span></h2><p>Your idea. My keyboard.</p></header>
-  <div class="v5-service-grid">
+
+<section class="home-section home-services" id="services" aria-labelledby="home-services-title">
+  <div class="container">
+    <header class="home-section-head">
+      <div>
+        <h2 id="home-services-title">Pick what to build<span>.</span></h2>
+        <p>Start with one deliverable or put together a larger project.</p>
+      </div>
+      {% if website_offer %}<a id="website-development" class="home-link" href="{{ url_for('main.web_development') }}">Service details <span aria-hidden="true">↗</span></a>{% endif %}
+    </header>
+    {% set offers = [
+      ('web', 'Websites', 'Clear pages that make it easy for people to find you, understand your offer, and take the next step.', ['business', 'portfolio', 'ecommerce', 'redesign']),
+      ('app', 'Web applications', 'A focused product for your customers or an internal tool for the work your team does every day.', ['custom_web_app']),
+      ('ops', 'Automation & delivery', 'Connect the systems you already use or get your application live with a repeatable setup.', ['api_automation', 'hosting'])
+    ] %}
     {% set service_names = {'portfolio': 'Personal portfolios', 'ecommerce': 'E-commerce websites', 'redesign': 'Website redesign', 'custom_web_app': 'Custom web applications'} %}
-    {% for key, title, caption, fallback in v5_services %}
-    <a class="v5-service" href="{{ url_for('main.contact', inquiry='website', service=key) if website_offer else url_for('main.contact', service=fallback) }}" data-ambient>
-      {% include "_v5_service_art.html" %}
-      <div><h3>{{ service_names.get(key, title) }}</h3><p>{{ caption }}</p></div><span class="v5-service-arrow" aria-hidden="true">↗</span>
-    </a>
-    {% endfor %}
-  </div>
-  <div class="v5-actions">
-    <a class="v5-button" href="{{ inquiry }}">Let’s build it <span aria-hidden="true">→</span></a>
-    {% if website_offer %}<a id="website-development" class="hero-contact" href="{{ url_for('main.web_development') }}">Website development details ↗</a>{% endif %}
-  </div>
-</section>
-<section class="v5-section container v5-about" id="about">
-  <div data-ambient>{% include "_v5_character.html" %}</div>
-  <div class="v5-heading" data-v5-reveal><h2>Human.<br>Mostly caffeinated<span>.</span></h2><h3>Ravi Kumar Tiwari</h3><p>Software Developer, Founder of PrintEze.</p><p>Python, full-stack systems, and the occasional stubborn bug.</p><a class="v5-button v5-outline" href="{{ url_for('main.about') }}">More about me <span aria-hidden="true">↗</span></a></div>
-</section>
-<section class="v5-section container" id="process">
-  <header class="v5-heading" data-v5-reveal><h2>No mystery. Just commits<span>.</span></h2></header>
-  <ol class="v5-process" data-ambient>
-    {% for title, copy, icon in [('Talk','Share your idea.','◌'), ('Design','Plan a clean, modern UI.','◇'), ('Build','Turn it into reality.','⌘'), ('Launch','Ship it and go live.','↗')] %}
-    <li class="v5-step"><span aria-hidden="true">{{ icon }}</span><h3>{{ title }}</h3><p>{{ copy }}</p></li>
-    {% endfor %}
-  </ol>
-</section>
-<section class="v5-section v5-faq container" id="faq">
-  <header class="v5-heading" data-v5-reveal><h2>Before you ask<span>...</span></h2></header>
-  <div>
-    {% for question, answer in [
-      ('Can you redesign my site?', 'Yes. Share the URL and what feels slow, confusing or dated. We’ll work out what to keep and what to improve.'),
-      ('How much does it cost?', 'It depends on the scope. Tell me what you need and I can put together an estimate.'),
-      ('Can you build a custom web application?', 'Yes. I build dashboards, portals, APIs and tools that connect to existing systems.'),
-      ('Can you help with hosting and deployment?', 'Yes. We can plan hosting, domain setup, deployment and handover around your project.'),
-      ('How do we get started?', 'Send a short note with your goals, audience and any links or timing you already have.') ] %}
-    <details><summary>{{ question }}</summary><p>{{ answer }}</p></details>
-    {% endfor %}
+    <div class="home-service-grid">
+      {% for kind, title, description, keys in offers %}
+      <article class="home-service-card" data-service-kind="{{ kind }}" data-v5-reveal>
+        <h3>{{ title }}</h3>
+        <p>{{ description }}</p>
+        <ul>
+          {% for key, service_title, caption, fallback in v5_services if key in keys %}
+          <li><a class="home-service-link" href="{{ url_for('main.contact', inquiry='website', service=key) if website_offer else url_for('main.contact', service=fallback) }}">
+            {{ service_names.get(key, service_title) }} <span aria-hidden="true">↗</span>
+          </a></li>
+          {% endfor %}
+        </ul>
+      </article>
+      {% endfor %}
+    </div>
   </div>
 </section>
+
+<section class="home-section home-process" id="process" aria-labelledby="home-process-title">
+  <div class="container">
+    <header class="home-section-head"><h2 id="home-process-title">How we’ll <em>work</em><span>.</span></h2>
+    </header>
+    <ol class="home-process-list">
+      <li data-v5-reveal><h3>Scope it</h3><p>Agree on the audience, the first release, and what success looks like.</p></li>
+      <li data-v5-reveal><h3>Build in the open</h3><p>Review a working version early while there’s still time to change course.</p></li>
+      <li data-v5-reveal><h3>Hand it over</h3><p>Launch with the source, access, and notes your team needs to maintain it.</p></li>
+    </ol>
+  </div>
+</section>
+
+{% include "_v5_stack.html" %}
+
+<section class="home-section home-profile" id="about" aria-labelledby="home-profile-title">
+  <div class="container home-profile-grid">
+    <div class="profile-frame" data-loading-media aria-hidden="true">
+      <div class="media-skeleton"></div>
+      <img src="{{ url_for('static', filename='images/home-cinema-960.webp') }}"
+           srcset="{{ url_for('static', filename='images/home-cinema-600.webp') }} 600w, {{ url_for('static', filename='images/home-cinema-960.webp') }} 960w, {{ url_for('static', filename='images/home-cinema-1440.webp') }} 1440w"
+           sizes="(max-width:720px) 100vw, (max-width:1320px) 45vw, 590px" width="1440" height="960" alt="" loading="lazy" decoding="async">
+    </div>
+    <div id="experience">
+      <h2 id="home-profile-title">Who’s building <em>it</em><span>?</span></h2>
+      <p>I’m {{ site.name }}. I work across interface design, backend engineering, and the practical details of getting a product online.</p>
+      <a class="home-link" href="{{ url_for('main.about') }}#experience">Experience &amp; background <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
 {% include "_v5_certificates.html" %}
-<section class="v5-section v5-final" id="contact">
-  {% include "_v5_circuit.html" %}
-  <div class="container v5-final-copy"><h2>Got an idea?<br>Let’s make it click<span>.</span></h2><a class="v5-button" data-magnetic href="{{ inquiry }}">Start a project <span aria-hidden="true">→</span></a><a class="recruiter-link" href="{{ url_for('main.contact', inquiry='general') }}">Talk to me about a role</a></div>
+
+<section class="home-section home-faq" id="faq" aria-labelledby="home-faq-title">
+  <div class="container home-faq-grid">
+    <h2 id="home-faq-title">Before we start<span>.</span></h2>
+    <div>
+      <details><summary>Can you work with my existing code?</summary><p>Yes. I can review what already works, identify the parts holding you back, and scope the changes from there.</p></details>
+      <details><summary>What should I bring to the first conversation?</summary><p>A short description of the problem, who it affects, and any deadline or budget you already know.</p></details>
+      <details><summary>Can we start with a smaller release?</summary><p>Yes. A focused first release gives you something to test with real users before committing to more.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="home-section home-contact" id="contact" aria-labelledby="home-contact-title">
+  <div class="container">
+    <h2 id="home-contact-title">What are you building<span>?</span></h2>
+    <a class="home-button" data-magnetic href="{{ inquiry }}">Send a project brief <span aria-hidden="true">↗</span></a>
+  </div>
 </section>
 {% endblock %}

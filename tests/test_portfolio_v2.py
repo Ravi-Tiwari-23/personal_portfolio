@@ -114,15 +114,23 @@ def test_public_v2_is_progressive(app, client):
         prepare_baseline()
         apply_v2_update(plan_v2_update())
     home = client.get("/").text
-    for text in ["PrintEze", "Explore my work", 'href="/resume"', "data-motion-toggle", 'aria-hidden="true"', 'class="v5-circuit"']:
+    for text in ["PrintEze", "Explore my work", 'href="/resume"', "data-motion-toggle", 'aria-hidden="true"', 'class="media-skeleton"']:
         assert text in home
-    order = ['class="v5-hero"', 'id="projects"', 'id="experience"', 'id="skills"', 'id="services"', 'id="about"', 'id="process"', 'id="faq"', 'id="certificates"', 'id="contact"']
+    order = ['class="v5-hero"', 'id="projects"', 'id="services"', 'id="process"', 'id="skills"', 'id="about"', 'id="experience"', 'id="certificates"', 'id="faq"', 'id="contact"']
     assert [home.index(item) for item in order] == sorted(home.index(item) for item in order)
+    assert home.count('data-v5-carousel role="region"') == 1
+    assert home.count('id="featured-grid"') == 1
+    assert 'data-v5-filter=""' in home and 'data-v5-category=' in home
+    assert 'data-featured-more aria-controls="featured-grid"' in home
+    assert 'data-featured-status' in home
+    assert 'id="skills-detail"' in home
+    assert 'css/workbench.css' in home and 'css/inner-pages.css' not in home
     assert 'https://fonts.googleapis.com' not in home
     assert 'js/hero-3d.js' not in home
     assert "tel:" not in home and "7.27" not in home and "7.23" not in home
     assert not any(mark in home for mark in "✳✦✧★☆")
     about = client.get("/about").text
+    assert 'css/inner-pages.css' in about
     for text in ["October 2026", "August 2026", "2027 (expected)", "Cloud Foundations", "Top 10 Team"]:
         assert text in about
 
@@ -158,7 +166,7 @@ def test_service_references_exclude_drafts_and_contact_errors_are_linked(app, cl
         prepare_baseline()
         Project.query.filter_by(slug="bookloom").one().published = False
         db.session.commit()
-    projects = client.get("/").text.split('id="projects"', 1)[1].split('id="about"', 1)[0]
+    projects = client.get("/").text.split('id="projects"', 1)[1].split('id="services"', 1)[0]
     assert '/projects/bookloom' not in projects
     assert '/projects/printeze' in projects
     response = client.post('/contact?service=automation', data={'name':'', 'email':'bad', 'subject':'My own brief', 'message':'short'})
