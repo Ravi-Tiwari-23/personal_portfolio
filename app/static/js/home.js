@@ -119,12 +119,14 @@ function projectReel(dialog) {
   }
   stackedHero.addEventListener('change', syncTriggerOrder);
   syncTriggerOrder();
-  const image = dialog.querySelector('img');
+  const frame = dialog.querySelector('.reel-frame');
+  const counter = dialog.querySelector('.reel-top b');
   const link = dialog.querySelector('.reel-link');
   const play = dialog.querySelector('[data-play]');
   const bar = dialog.querySelector('.reel-progress');
   const motion = () => document.documentElement.dataset.motionProfile === 'full';
-  let index, playing, progress, pan;
+  let index, playing, progress, pan, upcoming;
+  let request = 0;
   function sync() {
     play.textContent = playing ? 'Pause' : 'Play';
     for (const effect of [progress, pan]) {
@@ -137,30 +139,45 @@ function projectReel(dialog) {
     if (progress) progress.onfinish = null;
     progress?.cancel();
     pan?.cancel();
+    progress = pan = null;
   }
-  function show(i) {
+  async function prepare(card) {
+    const media = artwork(card);
+    // Try the CMS artwork, then the local capture if the upload is unavailable.
+    for (const source of media.querySelectorAll('img')) {
+      const image = new Image();
+      image.alt = source.alt;
+      image.src = source.getAttribute('src');
+      try {
+        await image.decode();
+        return image;
+      } catch { /* Try the next source. */ }
+    }
+    return null;
+  }
+  async function show(i) {
+    const id = ++request;
     cancel();
     index = (i + slides.length) % slides.length;
     const card = slides[index];
-    const media = artwork(card);
-    const primary = media.querySelector('img');
-    const fallback = media.querySelector('.site-capture');
-    const source = primary.isConnected && primary.complete && !primary.naturalWidth && fallback ? fallback : primary;
-    image.onerror = fallback && source !== fallback ? () => {
-      image.onerror = null;
-      image.src = fallback.getAttribute('src');
-      image.alt = fallback.alt;
-    } : null;
-    image.src = source.getAttribute('src');
-    image.alt = source.alt;
+    frame.setAttribute('aria-busy', 'true');
+    const image = await (upcoming?.card === card ? upcoming.image : prepare(card));
+    // Rapid navigation or closing the dialog supersedes an in-flight decode.
+    if (id !== request || !dialog.open) return;
+
+    frame.replaceChildren(image || 'Preview unavailable');
+    frame.removeAttribute('aria-busy');
     link.href = card.querySelector('.project-visual-link').href;
     link.textContent = card.querySelector('[data-slide-title]').textContent;
+    link.hidden = false;
     const label = local(card)?.textContent;
-    dialog.querySelector('.reel-top b').textContent = (index + 1) + ' / ' + slides.length + (label ? ' · ' + label : '');
+    counter.textContent = (index + 1) + ' / ' + slides.length + (label ? ' · ' + label : '');
+    const next = slides[(index + 1) % slides.length];
+    upcoming = next !== card && !navigator.connection?.saveData ? {card:next, image:prepare(next)} : null;
     const duration = 5200;
     progress = bar.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration, fill:'both'});
     progress.onfinish = () => { if (dialog.open && playing) show(index + 1); };
-    pan = playing && motion() ? image.animate([
+    pan = image && playing && motion() ? image.animate([
       {transform:'translateZ(-150px) rotateY(' + (index % 2 ? -13 : 13) + 'deg)', opacity:.3},
       {transform:'translateZ(0)', opacity:1, offset:.26},
       {transform:'translateZ(75px)', opacity:1}
@@ -170,6 +187,10 @@ function projectReel(dialog) {
   trigger.hidden = false;
   trigger.addEventListener('click', () => {
     playing = motion();
+    frame.replaceChildren();
+    counter.textContent = '';
+    link.hidden = true;
+    sync();
     dialog.showModal();
     show(0);
   });
@@ -181,7 +202,12 @@ function projectReel(dialog) {
     if (e.key === 'ArrowRight') show(index + 1);
     if (e.key === 'ArrowLeft') show(index - 1);
   });
-  dialog.addEventListener('close', cancel);
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    request++;
+    upcoming = null;
+    cancel();
+  });
   window.addEventListener('pagehide', () => { if (dialog.open) dialog.close(); });
   document.addEventListener('visibilitychange', () => { if (dialog.open) sync(); });
   document.addEventListener('portfolio:motion', () => {

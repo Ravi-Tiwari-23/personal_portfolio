@@ -263,8 +263,12 @@ html:has(.work-reel[open]) { overflow:hidden; }
   padding:4dvh 5vw 6dvh; gap:clamp(8px,2dvh,24px);
 }
 .reel-frame {
-  grid-row:2; min-width:0; display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr);
+  grid-row:2; min-width:0; position:relative; display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr);
   place-items:center; perspective:1200px;
+}
+.reel-frame[aria-busy=true]::after {
+  content:"Loading preview…"; position:absolute; bottom:0; padding:6px 12px;
+  border-radius:8px; background:#101010eb; font-size:.85rem;
 }
 /* Leave room for the final translateZ zoom without obscuring the link or controls. */
 .reel-frame img { max-width:100%; max-height:min(93%,63dvh); border-radius:10px; box-shadow:0 30px 80px #000a; }
@@ -276,7 +280,7 @@ html:has(.work-reel[open]) { overflow:hidden; }
 .work-reel button { color:white; background:#101010b0; border:1px solid #fffa; border-radius:50px; min-width:46px; height:46px; padding:0 13px; cursor:pointer; }
 .work-reel [data-close] { font-size:25px; }
 .work-reel button:hover { color:black; background:white; }
-.reel-progress { position:absolute; bottom:0; left:0; width:100%; height:4px; transform-origin:left; background:#ff7536; }
+.reel-progress { position:absolute; bottom:0; left:0; width:100%; height:4px; transform:scaleX(0); transform-origin:left; background:#ff7536; }
 @media(max-width:680px) {
   .reel-bottom { flex-direction:column; text-align:center; gap:clamp(8px,3dvh,25px); }
   .reel-link { font-size:24px; }

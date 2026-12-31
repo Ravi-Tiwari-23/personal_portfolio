@@ -237,11 +237,11 @@ html[data-motion-profile=full] details[open] > :not(summary) { animation:studio-
   .ravi-exe *,.ravi-exe *::before,.ravi-exe *::after { animation:none!important; transition:none!important; }
 }
 /* Keep shots complete, with breathing room on narrow and wide panels. */
-.ravi-exe :is(.v5-slide-image,.project-visual):has(> .site-capture) {
+.ravi-exe :is(.v5-slide-image,.project-visual):has(> .site-capture, > noscript > .site-capture) {
   background:radial-gradient(ellipse at 15% 100%,var(--hot-light),transparent 65%),
     radial-gradient(ellipse at 95% 4%,var(--cold-light),transparent 73%),var(--soft);
 }
-.ravi-exe :is(.v5-slide-image,.project-visual) > img.site-capture {
+.ravi-exe :is(.v5-slide-image,.project-visual,.v5-slide-image > noscript) > img.site-capture {
   position:absolute; inset:0; margin:auto; width:92%; height:90%;
   object-fit:contain; object-position:center; filter:drop-shadow(0 9px 10px #12101c30);
 }

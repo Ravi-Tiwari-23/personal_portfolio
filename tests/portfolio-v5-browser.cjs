@@ -165,9 +165,10 @@ const heroImage = '.home-scene img';
     assert.equal(await reel.locator('[data-play]').textContent(), 'Play');
     const firstShot = await reel.locator('img').getAttribute('src');
     await reel.locator('[data-next]').click();
-    await reel.locator('img').evaluate(image => image.decode());
+    await reel.locator('.reel-frame:not([aria-busy]) img').waitFor();
     assert.notEqual(await reel.locator('img').getAttribute('src'), firstShot);
     await page.keyboard.press('ArrowLeft');
+    await reel.locator('.reel-frame:not([aria-busy]) img').waitFor();
     assert.equal(await reel.locator('img').getAttribute('src'), firstShot);
     await page.keyboard.press('Escape');
     assert(!await reel.isVisible());
@@ -288,6 +289,55 @@ const heroImage = '.home-scene img';
     assert(await focused(heroWork));
     await phone.keyboard.press('Tab');
     assert(await focused(heroResume));
+
+    // Hold two shots independently to exercise both a slow transition and a stale response.
+    const mobileReel = phone.locator('.work-reel');
+    const shot = mobileReel.locator('.reel-frame:not([aria-busy]) img');
+    const busy = mobileReel.locator('.reel-frame[aria-busy]');
+    const readShot = () => mobileReel.evaluate(dialog => ({
+      image: new URL(dialog.querySelector('img').currentSrc).pathname,
+      link: dialog.querySelector('.reel-link').pathname,
+      title: dialog.querySelector('.reel-link').textContent,
+      counter: dialog.querySelector('.reel-top b').textContent,
+    }));
+    let releaseVilla, releaseBook;
+    const villaGate = new Promise(resolve => { releaseVilla = resolve; });
+    const bookGate = new Promise(resolve => { releaseBook = resolve; });
+    await phone.route('**/genvilla-in.webp', async route => { await villaGate; await route.fallback(); });
+    await phone.route('**/bookloom.webp', async route => { await bookGate; await route.fallback(); });
+    try {
+      await heroReel.click();
+      await shot.waitFor();
+      const initial = await readShot();
+      await mobileReel.locator('[data-next]').click();
+      await busy.waitFor();
+      assert.deepEqual(await readShot(), initial);
+      assert.equal(await mobileReel.locator('.reel-progress').evaluate(el => el.getAnimations().length), 0);
+      releaseVilla();
+      await shot.waitFor();
+      const villa = await readShot();
+      assert.match(villa.image, /genvilla-in\.webp$/);
+      assert.equal(villa.link, '/projects/genvilla-in');
+      assert.match(villa.title, /GenVilla/);
+      assert.match(villa.counter, /^2 \/ /);
+      assert.equal(await mobileReel.locator('.reel-progress').evaluate(el => el.getAnimations().length), 1);
+      await mobileReel.locator('[data-next]').click();
+      await busy.waitFor();
+      assert.deepEqual(await readShot(), villa);
+      await phone.keyboard.press('ArrowRight');
+      await shot.waitFor();
+      const skipped = await readShot();
+      assert.match(skipped.image, /campustrack\.webp$/);
+      const late = phone.waitForResponse('**/bookloom.webp');
+      releaseBook();
+      await (await late).finished();
+      await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.deepEqual(await readShot(), skipped);
+      await phone.keyboard.press('Escape');
+    } finally {
+      releaseVilla();
+      releaseBook();
+    }
     await phone.getByRole('link', { name: 'Explore my work' }).click();
     await phone.waitForFunction(() => document.querySelector('#projects').getBoundingClientRect().top < 110);
     assert((await firstProject.boundingBox()).y < 844, 'The first project should be visible at the work anchor.');
@@ -362,6 +412,7 @@ const heroImage = '.home-scene img';
     const still = reduced.locator('.work-reel');
     assert.equal(await still.locator('[data-play]').textContent(), 'Play');
     await still.locator('[data-next]').click();
+    await still.locator('.reel-frame:not([aria-busy]) img').waitFor();
     assert.equal(await still.locator('img').evaluate(img => img.getAnimations().length), 0);
     const originalSize = reduced.viewportSize();
     for (const [width, height] of [[320, 568], [568, 320], [667, 375], [844, 390]]) {
@@ -535,6 +586,18 @@ const heroImage = '.home-scene img';
     const lastArtwork = noScript.locator('[data-v5-slide]').last().locator('.v5-slide-image img').first();
     await lastArtwork.scrollIntoViewIfNeeded();
     await lastArtwork.evaluate(image => image.decode());
+    for (const width of [320, 1440]) {
+      await noScript.setViewportSize({ width, height: 844 });
+      const fit = await noScript.locator('.v5-slide-image img.site-capture').evaluateAll(images =>
+        images.map(image => {
+          const frame = image.closest('.v5-slide-image');
+          return getComputedStyle(image).objectFit === 'contain' &&
+            Math.abs(image.offsetWidth - frame.clientWidth * .92) <= 1 &&
+            Math.abs(image.offsetHeight - frame.clientHeight * .90) <= 1;
+        }));
+      assert(fit.length > 1 && fit.every(Boolean), 'All screenshots should fit without cropping at ' + width);
+    }
+    await noScript.setViewportSize({ width: 320, height: 844 });
     await noScript.goto(origin + '/contact?service=business');
     assert.equal(await noScript.getByLabel('Project type').inputValue(), 'business');
     for (const label of ['Project requirements', 'Full name', 'Email address']) assert.equal(await noScript.getByLabel(label).isVisible(), true);
