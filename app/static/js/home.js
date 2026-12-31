@@ -1,4 +1,6 @@
-document.querySelectorAll('[data-loading-media]').forEach(frame => {
+function loadArtwork(frame) {
+  const template = frame.querySelector('[data-card-art]');
+  if (template) template.replaceWith(template.content);
   const image = frame.querySelector('img');
   const finish = () => { frame.dataset.mediaState = image.naturalWidth ? 'ready' : 'failed'; };
   if (image.complete) {
@@ -7,6 +9,20 @@ document.querySelectorAll('[data-loading-media]').forEach(frame => {
   }
   image.addEventListener('load', finish, { once: true });
   image.addEventListener('error', finish, { once: true });
+}
+
+// Native lazy loading can fetch a whole deck on a slow connection. Keep the
+// first preview native and mount the remaining artwork just ahead of scrolling.
+const nearCard = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    nearCard.unobserve(entry.target);
+    loadArtwork(entry.target);
+  }
+}, { rootMargin: '320px 0px' });
+document.querySelectorAll('[data-loading-media]').forEach(frame => {
+  if (nearCard && frame.querySelector('[data-card-art]')) nearCard.observe(frame);
+  else loadArtwork(frame);
 });
 
 // A projected wire surface. The processor and its orbit also work without canvas.
@@ -82,8 +98,10 @@ function signalField(hero, dialog) {
 
 function projectReel(dialog) {
   const trigger = document.querySelector('[data-reel-open]');
-  const slides = [...document.querySelectorAll('[data-v5-slide]')].filter(card => card.querySelector('img'));
-  const local = card => card.querySelector('.v5-slide-image > .capture-label');
+  // Read the original image and source label even before a grid card has mounted.
+  const artwork = card => card.querySelector('[data-card-art]')?.content || card.querySelector('.v5-slide-image');
+  const slides = [...document.querySelectorAll('[data-v5-slide]')].filter(card => artwork(card).querySelector('img'));
+  const local = card => artwork(card).querySelector('.capture-label:not(.home-project-fallback *)');
   slides.sort((a, b) => Number(!!local(a)) - Number(!!local(b)));
   if (!slides.length || !dialog.showModal || !dialog.animate) return;
   const actions = document.querySelector('.home-actions');
@@ -124,9 +142,16 @@ function projectReel(dialog) {
     cancel();
     index = (i + slides.length) % slides.length;
     const card = slides[index];
-    const primary = card.querySelector('img');
-    const source = primary.complete && !primary.naturalWidth ? card.querySelector('.site-capture') || primary : primary;
-    image.src = source.src;
+    const media = artwork(card);
+    const primary = media.querySelector('img');
+    const fallback = media.querySelector('.site-capture');
+    const source = primary.isConnected && primary.complete && !primary.naturalWidth && fallback ? fallback : primary;
+    image.onerror = fallback && source !== fallback ? () => {
+      image.onerror = null;
+      image.src = fallback.getAttribute('src');
+      image.alt = fallback.alt;
+    } : null;
+    image.src = source.getAttribute('src');
     image.alt = source.alt;
     link.href = card.querySelector('.project-visual-link').href;
     link.textContent = card.querySelector('[data-slide-title]').textContent;

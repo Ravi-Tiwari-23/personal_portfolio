@@ -9,14 +9,21 @@
         <article class="v5-slide" data-v5-slide data-v5-category="{{ project.category }}"{% if project.slug == 'printeze' %} data-featured-product{% endif %} data-project-tone="{{ loop.index0 % 6 }}" data-state="{{ 'active' if loop.first else 'hidden' }}">
           {% set media = project.thumbnail or (project.images[0].image_path if project.images else none) %}
           <div class="v5-slide-image"{% if media or project.slug in sources %} data-loading-media{% endif %}>
+            {% set artwork %}
             {% if media %}
-            <div class="media-skeleton" aria-hidden="true"></div>
             <img src="{{ responsive_image_url(media, 800) }}" srcset="{{ responsive_image_url(media, 400) }} 400w, {{ responsive_image_url(media, 800) }} 800w" sizes="(max-width: 850px) 86vw, 480px" decoding="async" loading="lazy" alt="{{ project.images[0].alt_text if not project.thumbnail and project.images else project.title ~ ' project artwork' }}" width="800" height="450">
             <div class="home-project-fallback">{{ capture(project) }}</div>
             {% elif project.slug in sources %}
-            <div class="media-skeleton" aria-hidden="true"></div>
             {{ capture(project) }}
             {% else %}<span class="project-letter" aria-hidden="true">{{ project.title[0] }}</span>{% endif %}
+            {% endset %}
+            {% if not loop.first and (media or project.slug in sources) %}
+            <template data-card-art><div class="media-skeleton" aria-hidden="true"></div>{{ artwork }}</template>
+            <noscript>{{ artwork }}</noscript>
+            {% else %}
+            {% if media or project.slug in sources %}<div class="media-skeleton" aria-hidden="true"></div>{% endif %}
+            {{ artwork }}
+            {% endif %}
             <a class="project-visual-link" href="{{ case_url }}" aria-label="Open {{ project.title }} case study"></a>
           </div>
           <div class="v5-slide-copy">

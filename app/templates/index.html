@@ -44,13 +44,15 @@
             <img src="{{ processor }}" srcset="{{ sources }}" sizes="{{ sizes }}" width="960" height="720" fetchpriority="high" alt="">
           </picture>
         </div>
-        <svg class="orbit" viewBox="0 0 600 450" fill="none">
-          <defs><path id="signal-arc" d="M24 329C31 428 574 236 576 121C574 98 539 93 476 107"/></defs>
-          <use href="#signal-arc" id="trajectory"/>
-          <use href="#signal-arc" class="current"/>
-          <circle cx="476" cy="107" r="3" fill="currentColor"/>
-          <circle cx="24" cy="329" r="3" fill="currentColor"/>
-        </svg>
+        <div class="orbit">
+          <svg viewBox="0 0 600 450" fill="none" width="100%" height="100%">
+            <defs><path id="signal-arc" d="M24 329C31 428 574 236 576 121C574 98 539 93 476 107"/></defs>
+            <use href="#signal-arc" id="trajectory"/>
+            <use href="#signal-arc" class="current"/>
+            <circle cx="476" cy="107" r="3" fill="currentColor"/>
+            <circle cx="24" cy="329" r="3" fill="currentColor"/>
+          </svg>
+        </div>
       </div>
       <button class="watch-reel" data-reel-open hidden type="button" aria-haspopup="dialog">
         <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
