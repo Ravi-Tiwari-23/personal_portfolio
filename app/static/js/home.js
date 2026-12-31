@@ -86,6 +86,21 @@ function projectReel(dialog) {
   const local = card => card.querySelector('.v5-slide-image > .capture-label');
   slides.sort((a, b) => Number(!!local(a)) - Number(!!local(b)));
   if (!slides.length || !dialog.showModal || !dialog.animate) return;
+  const actions = document.querySelector('.home-actions');
+  const display = trigger.parentElement;
+  // In the stacked hero, the reel sits above the main links. Keep the native
+  // tab order in sync when switching between stacked and side-by-side layouts.
+  const stackedHero = matchMedia('(max-width:720px) and (orientation:portrait), (max-width:720px) and (height > 450px)');
+  function syncTriggerOrder() {
+    const stacked = stackedHero.matches;
+    if (stacked ? trigger.nextElementSibling === actions : trigger.parentElement === display) return;
+    const wasFocused = document.activeElement === trigger;
+    if (stacked) actions.before(trigger);
+    else display.append(trigger);
+    if (wasFocused) trigger.focus({ preventScroll: true });
+  }
+  stackedHero.addEventListener('change', syncTriggerOrder);
+  syncTriggerOrder();
   const image = dialog.querySelector('img');
   const link = dialog.querySelector('.reel-link');
   const play = dialog.querySelector('[data-play]');
@@ -114,7 +129,7 @@ function projectReel(dialog) {
     image.src = source.src;
     image.alt = source.alt;
     link.href = card.querySelector('.project-visual-link').href;
-    link.textContent = card.querySelector('[data-slide-title]').textContent + ' ↗';
+    link.textContent = card.querySelector('[data-slide-title]').textContent;
     const label = local(card)?.textContent;
     dialog.querySelector('.reel-top b').textContent = (index + 1) + ' / ' + slides.length + (label ? ' · ' + label : '');
     const duration = 5200;

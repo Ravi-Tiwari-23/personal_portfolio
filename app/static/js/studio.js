@@ -1,5 +1,27 @@
 // Native scrolling keeps hash links, history, keyboard and touch gestures in sync.
 (() => {
+  // Change the shared button palette between long holds, without a per-frame loop.
+  const palettes = ['coral', 'iris', 'jade'];
+  let paletteIndex = 0, paletteTimer;
+  function syncPalette() {
+    clearInterval(paletteTimer);
+    if (document.documentElement.dataset.motionProfile !== 'full') {
+      paletteIndex = 0;
+      delete document.body.dataset.palette;
+      return;
+    }
+    if (document.hidden) return;
+    paletteTimer = setInterval(() => {
+      paletteIndex = (paletteIndex + 1) % palettes.length;
+      document.body.dataset.palette = palettes[paletteIndex];
+    }, 6000);
+  }
+  // portfolio:motion also fires on visibility changes.
+  document.addEventListener('portfolio:motion', syncPalette);
+  window.addEventListener('pagehide', () => clearInterval(paletteTimer));
+  window.addEventListener('pageshow', syncPalette);
+  syncPalette();
+
   const hero = document.querySelector('.v5-hero');
   const desktop = matchMedia('(min-width: 901px) and (hover:hover) and (pointer:fine)');
   const economy = navigator.connection?.saveData || navigator.deviceMemory < 4 || navigator.hardwareConcurrency < 4;

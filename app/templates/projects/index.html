@@ -3,11 +3,10 @@
 {% block description %}Selected software, data, automation, and product engineering work by {{ site.name }}.{% endblock %}
 {% block content %}
 <section class="page-hero work-hero container" data-cursor-theme="theme">
-  <p class="eyebrow" data-reveal>PROJECTS</p>
-  <h1>Down the project <span class="outline">rabbit hole.</span></h1>
-  <div class="page-hero-foot"><p>Some shipped. Some still baking. All taught me something.</p></div>
+  <h1>Project <span class="outline">catalogue</span></h1>
 </section>
 <section class="all-work container section-pad" data-cursor-theme="theme">
+  <div class="catalogue-tools">
   {% if categories %}
   {% set active_key = active_category|lower %}
   {% set applied = namespace(label='Unlisted category' if active_category else 'All projects') %}
@@ -31,6 +30,7 @@
   {% endif %}
   {% set count = projects|length %}
   <p class="catalogue-count" role="status">{{ 'No projects' if count == 0 else '1 project' if count == 1 else count ~ ' projects' }}</p>
+  </div>
   <div class="project-list" id="project-list">
     {% for project in projects %}{% include "_project_row.html" %}{% else %}<div class="empty-state">{% if active_category %}<h2>No projects match this category.</h2><a href="{{ url_for('projects.index') }}">View all published projects</a>{% else %}<h2>No published projects yet.</h2><p>New work will appear here soon.</p>{% endif %}</div>{% endfor %}
   </div>

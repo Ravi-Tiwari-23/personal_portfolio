@@ -3,7 +3,6 @@
   <a class="v5-service" href="{{ url_for('main.contact', inquiry='website', service=key) }}" data-ambient data-v5-reveal>
     {% include "_v5_service_art.html" %}
     <div><h2>{{ title }}</h2><p>{{ description }}</p></div>
-    <span class="v5-service-arrow" aria-hidden="true">↗</span>
   </a>
   {% endfor %}
 </div>
@@ -12,7 +11,7 @@
   <h2>See how I build</h2>
   <ul>
   {% for project, contribution in website_proof %}
-    <li><a href="{{ url_for('projects.detail', slug=project.slug) }}">{{ project.title }} <span aria-hidden="true">↗</span></a><small>{{ contribution }}</small></li>
+    <li><a href="{{ url_for('projects.detail', slug=project.slug) }}">{{ project.title }}</a><small>{{ contribution }}</small></li>
   {% endfor %}
   </ul>
 </div>

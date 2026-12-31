@@ -12,8 +12,8 @@
     </div>
     {% if resume_source %}
     <div class="resume-actions">
-      <a class="v5-button" href="{{ url_for('main.resume_download') }}">Download PDF <span aria-hidden="true">↓</span></a>
-      <a class="v5-button v5-outline" href="{{ url_for('main.resume_pdf') }}" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></a>
+      <a class="v5-button" href="{{ url_for('main.resume_download') }}">Download PDF</a>
+      <a class="v5-button v5-outline" href="{{ url_for('main.resume_pdf') }}" target="_blank" rel="noopener">Open PDF<span class="sr-only">(opens in a new tab)</span></a>
     </div>
     {% endif %}
   </header>
@@ -42,7 +42,7 @@
   {% elif resume_source %}
   <p class="resume-note">Open the PDF to read the full résumé.</p>
   {% else %}
-  <p class="resume-note">The résumé is available on request. <a href="{{ url_for('main.contact') }}">Get in touch <span aria-hidden="true">↗</span></a></p>
+  <p class="resume-note">The résumé is available on request. <a href="{{ url_for('main.contact') }}">Get in touch</a></p>
   {% endif %}
 </section>
 {% endblock %}
