@@ -272,6 +272,17 @@ const heroImage = '.home-scene img';
       const rect = await action.boundingBox();
       assert(rect.width > 0 && rect.x >= 0 && rect.x + rect.width <= 390 && rect.y + rect.height <= 844);
     }
+    const heroWork = phone.locator('.home-actions .home-button');
+    const heroResume = phone.locator('.home-actions .resume-action');
+    const heroReel = phone.locator('[data-reel-open]');
+    const focused = locator => locator.evaluate(node => node === document.activeElement);
+    await heroWork.focus();
+    await phone.keyboard.press('Shift+Tab');
+    assert(await focused(heroReel));
+    await phone.keyboard.press('Tab');
+    assert(await focused(heroWork));
+    await phone.keyboard.press('Tab');
+    assert(await focused(heroResume));
     await phone.getByRole('link', { name: 'Explore my work' }).click();
     await phone.waitForFunction(() => document.querySelector('#projects').getBoundingClientRect().top < 110);
     assert((await firstProject.boundingBox()).y < 844, 'The first project should be visible at the work anchor.');
