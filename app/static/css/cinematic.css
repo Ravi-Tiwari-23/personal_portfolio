@@ -57,7 +57,6 @@ body.ravi-exe { background:var(--bg); }
 .v5-service-grid .v5-service:hover,.v5-service-grid .v5-service:focus-visible {
   box-shadow:0 12px 44px #9770d32d; border-color:var(--accent);
 }
-.v5-service-grid .v5-service-arrow { color:var(--amber); bottom:17px; }
 .v5-service-grid .v5-service-art { width:min(100%,190px); margin-bottom:3px; }
 .v5-service-grid .v5-service:last-child { grid-column:span 2; grid-template-columns:1fr 1fr; align-items:center; }
 .v5-service-grid .v5-service:last-child .v5-service-art { grid-column:2; grid-row:1; }
@@ -152,7 +151,6 @@ html[data-motion-profile=reduced] .v5-slide { transition:opacity .18s; }
 @media(max-width:600px) {
   .v5-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
   .v5-service-grid .v5-service { padding:10px 11px 26px; min-height:150px; }
-  .v5-service-grid .v5-service-arrow { bottom:6px; }
   .v5-service-grid .v5-service:last-child { grid-column:1 / -1; grid-template-columns:1fr 1fr; }
   .v5-service-grid .v5-service:last-child .v5-service-art { grid-column:2; grid-row:1; }
   .v5-service-grid .v5-service:last-child>div { grid-column:1; grid-row:1; }
@@ -369,8 +367,8 @@ html[data-motion-profile=reduced] .v5-slide { transition:opacity .18s; }
   .catalogue-filter-compact summary::-webkit-details-marker { display:none; }
   .catalogue-filter-compact summary span { color:var(--muted); font-size:.875rem; }
   .catalogue-filter-compact summary strong { margin-inline-start:auto; min-width:0; overflow-wrap:anywhere; }
-  .catalogue-filter-compact summary::after { content:""; flex:none; width:8px; height:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
-  .catalogue-filter-compact[open] summary::after { transform:translateY(2px) rotate(225deg); }
+  .catalogue-filter-compact summary::after { content:"+"; font-size:1.2rem; color:var(--action); }
+  .catalogue-filter-compact[open] summary::after { content:"−"; }
   .catalogue-filter-compact nav { display:grid; gap:2px; margin-top:6px; padding:6px; border:1px solid var(--line); border-radius:9px; background:var(--surface); }
   .catalogue-filter-compact nav a { display:flex; align-items:center; min-height:44px; padding:6px 10px; border-radius:6px; overflow-wrap:anywhere; }
   .catalogue-filter-compact nav a:is(:hover,[aria-current]) { background:var(--soft); }

@@ -57,7 +57,7 @@
         <span class="theme-icon theme-icon-moon" aria-hidden="true">◑</span>
         <span class="sr-only" data-theme-label>Dark mode active</span>
       </button>
-      <a class="v5-button v5-hire" data-magnetic href="{{ project_inquiry }}">Start a project <span aria-hidden="true">↗</span></a>
+      <a class="v5-button v5-hire" data-magnetic href="{{ project_inquiry }}">Start a project</a>
       <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span>Menu</span><i aria-hidden="true"></i></button>
     </div>
   </header>
@@ -73,7 +73,7 @@
       <a href="{{ url_for('main.resume') }}"{% if request.endpoint == 'main.resume' %} aria-current="page"{% endif %}>Résumé</a>
       <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}" data-home-section="certificates">Certificates</a>
       <a href="{{ url_for('main.contact') }}"{% if request.endpoint == 'main.contact' %} aria-current="page"{% endif %}>Contact</a>
-      <a class="nav-website" href="{{ project_inquiry }}">Start a project <span aria-hidden="true">↗</span></a>
+      <a class="nav-website" href="{{ project_inquiry }}">Start a project</a>
       <p class="mobile-menu-contact">{{ site.email }} · {{ site.location }}</p>
     </nav>
   </div>
@@ -91,8 +91,8 @@
     <div class="footer-grid">
       {% if not on_home %}
       <div class="footer-lead">
-        <p>Got an idea?<br>I’ve got an editor<br>and too many open tabs.</p>
-        <a href="mailto:{{ site.email }}">Send me an email <span aria-hidden="true">↗</span></a>
+        <p>Have a question<br>about my work?</p>
+        <a href="mailto:{{ site.email }}">Send me an email</a>
       </div>
       {% endif %}
       <nav class="footer-links" aria-label="Footer navigation">
@@ -109,9 +109,9 @@
       </nav>
       <nav class="footer-links footer-connect" aria-label="Connect with Ravi Kumar Tiwari">
         <h2>Connect</h2>
-        <a href="mailto:{{ site.email }}" aria-label="Email Ravi Kumar Tiwari">Email <span aria-hidden="true">↗</span></a>
-        {% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener noreferrer" aria-label="Ravi Kumar Tiwari on GitHub, opens in a new tab" data-cursor="OPEN ↗">GitHub <span aria-hidden="true">↗</span></a>{% endif %}
-        {% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="Ravi Kumar Tiwari on LinkedIn, opens in a new tab" data-cursor="OPEN ↗">LinkedIn <span aria-hidden="true">↗</span></a>{% endif %}
+        <a href="mailto:{{ site.email }}" aria-label="Email Ravi Kumar Tiwari">Email</a>
+        {% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener noreferrer" aria-label="Ravi Kumar Tiwari on GitHub, opens in a new tab" data-cursor="OPEN">GitHub</a>{% endif %}
+        {% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="Ravi Kumar Tiwari on LinkedIn, opens in a new tab" data-cursor="OPEN">LinkedIn</a>{% endif %}
       </nav>
     </div>
     <div class="footer-bottom">
@@ -125,7 +125,7 @@
           <option value="off">Motion off</option>
         </select>
       </label>
-      <button class="back-to-top" type="button">Back to top <span aria-hidden="true">↑</span></button>
+      <button class="back-to-top" type="button">Back to top</button>
     </div>
   </footer>
 

@@ -21,13 +21,17 @@
       <p class="home-eyebrow">{{ site.professional_title.split('. ')[0] }}</p>
       {% set names = site.name.rsplit(' ', 1) %}
       <h1 id="home-title"><span>{{ names[0] }}</span>{% if names|length > 1 %} <span>{{ names[1] }}<b aria-hidden="true">.</b></span>{% endif %}</h1>
-      <p class="studio-pitch">I build websites. <em>Not headaches.</em></p>
-      <p class="studio-intro">Web apps and automation for startups and growing businesses, from first sketch to launch.</p>
+      <p class="studio-pitch">I build websites and <em>web apps.</em></p>
+      <p class="studio-intro">
+        {% if projects|selectattr('slug', 'equalto', 'printeze')|list %}
+        I built PrintEze so students can send files to a print shop without sharing their phone number.
+        {% else %}
+        I help small teams sell online, manage orders and spend less time copying data between apps.
+        {% endif %}
+      </p>
       <div class="home-actions">
-        <a class="home-button" href="#projects">Explore my work <span aria-hidden="true">↓</span></a>
-        <a class="resume-action" href="{{ url_for('main.resume_download') }}">Download résumé
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-        </a>
+        <a class="home-button" href="#projects">Explore my work</a>
+        <a class="resume-action" href="{{ url_for('main.resume_download') }}">Download résumé</a>
       </div>
     </div>
     <div class="studio-display">
@@ -48,14 +52,20 @@
           <circle cx="24" cy="329" r="3" fill="currentColor"/>
         </svg>
       </div>
-      <button class="watch-reel" data-reel-open hidden type="button" aria-haspopup="dialog"><i aria-hidden="true"></i>Play project reel</button>
+      <button class="watch-reel" data-reel-open hidden type="button" aria-haspopup="dialog">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="2" y="4" width="20" height="16" rx="3"/>
+          <path d="M7 4v16M17 4v16M2 9h5m10 0h5M2 15h5m10 0h5"/>
+        </svg>
+        Play project reel
+      </button>
     </div>
     <div class="studio-foot">
       {% set tools = stack|map(attribute=4)|sum(start=[])|map(attribute='name')|list %}
       <a class="core-tools" href="#skills" title="Explore my stack">
         {% for tool in ['Python', 'Django', 'React', 'Next.js', 'PostgreSQL', 'AWS EC2'] if tool in tools %}<span>{{ tool }}</span>{% else %}My stack{% endfor %}
       </a>
-      <a class="home-link" href="#services">View services <span aria-hidden="true">↘</span></a>
+      <a class="home-link" href="#services">View services</a>
     </div>
   </div>
 </section>
@@ -65,9 +75,9 @@
   <div class="reel-bottom">
     <a class="reel-link" href="{{ url_for('projects.index') }}">Project catalogue</a>
     <div class="reel-controls">
-      <button type="button" aria-label="Previous shot" data-prev>←</button>
+      <button type="button" aria-label="Previous shot" data-prev>Previous</button>
       <button type="button" data-play>Pause</button>
-      <button type="button" aria-label="Next shot" data-next>→</button>
+      <button type="button" aria-label="Next shot" data-next>Next</button>
     </div>
   </div>
   <div class="reel-progress" aria-hidden="true"></div>
@@ -78,7 +88,6 @@
     <header class="home-section-head">
       <div>
         <h2 id="home-work-title">Selected <em>work</em><span>.</span></h2>
-        <p>Explore the product, the code and the decisions behind each build.</p>
       </div>
       <div class="work-options">
         {% if projects|length > 1 %}
@@ -87,7 +96,12 @@
           <button type="button" data-view="slides" aria-pressed="false">Slideshow</button>
         </div>
         {% endif %}
-        <a class="home-link" href="{{ url_for('projects.index') }}">Project catalogue <span aria-hidden="true">↗</span></a>
+        <a class="catalogue-button" href="{{ url_for('projects.index') }}">
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/>
+          </svg>
+          Project catalogue
+        </a>
       </div>
     </header>
     {% if projects %}
@@ -116,15 +130,14 @@
   <div class="container">
     <header class="home-section-head">
       <div>
-        <h2 id="home-services-title">Pick what to build<span>.</span></h2>
-        <p>Start with one deliverable or put together a larger project.</p>
+        <h2 id="home-services-title">Services<span>.</span></h2>
       </div>
-      {% if website_offer %}<a id="website-development" class="home-link" href="{{ url_for('main.web_development') }}">Service details <span aria-hidden="true">↗</span></a>{% endif %}
+      {% if website_offer %}<a id="website-development" class="home-link" href="{{ url_for('main.web_development') }}">Service details</a>{% endif %}
     </header>
     {% set offers = [
-      ('web', 'Websites', 'Clear pages that make it easy for people to find you, understand your offer, and take the next step.', ['business', 'portfolio', 'ecommerce', 'redesign']),
-      ('app', 'Web applications', 'A focused product for your customers or an internal tool for the work your team does every day.', ['custom_web_app']),
-      ('ops', 'Automation & delivery', 'Connect the systems you already use or get your application live with a repeatable setup.', ['api_automation', 'hosting'])
+      ('web', 'Websites', 'A place for customers to browse your products, book a service or ask for a quote.', ['business', 'portfolio', 'ecommerce', 'redesign']),
+      ('app', 'Web applications', 'Customer portals, order dashboards and internal tools built around how your team works.', ['custom_web_app']),
+      ('ops', 'Automation & hosting', 'I connect your apps, automate repeat tasks and set up hosting for your site.', ['api_automation', 'hosting'])
     ] %}
     {% set service_names = {'portfolio': 'Personal portfolios', 'ecommerce': 'E-commerce websites', 'redesign': 'Website redesign', 'custom_web_app': 'Custom web applications'} %}
     <div class="home-service-grid">
@@ -135,7 +148,7 @@
         <ul>
           {% for key, service_title, caption, fallback in v5_services if key in keys %}
           <li><a class="home-service-link" href="{{ url_for('main.contact', inquiry='website', service=key) if website_offer else url_for('main.contact', service=fallback) }}">
-            {{ service_names.get(key, service_title) }} <span aria-hidden="true">↗</span>
+            {{ service_names.get(key, service_title) }}
           </a></li>
           {% endfor %}
         </ul>
@@ -150,9 +163,9 @@
     <header class="home-section-head"><h2 id="home-process-title">How we’ll <em>work</em><span>.</span></h2>
     </header>
     <ol class="home-process-list">
-      <li data-v5-reveal><h3>Scope it</h3><p>Agree on the audience, the first release, and what success looks like.</p></li>
-      <li data-v5-reveal><h3>Build in the open</h3><p>Review a working version early while there’s still time to change course.</p></li>
-      <li data-v5-reveal><h3>Hand it over</h3><p>Launch with the source, access, and notes your team needs to maintain it.</p></li>
+      <li data-v5-reveal><h3>Show me the problem</h3><p>Walk me through a task that takes too long. We’ll pick one thing to fix first.</p></li>
+      <li data-v5-reveal><h3>Try the first version</h3><p>I’ll send you a working link so you can try it with your team and flag what feels off.</p></li>
+      <li data-v5-reveal><h3>Go live</h3><p>I’ll set up hosting and hand over the code, account access and a guide to making updates.</p></li>
     </ol>
   </div>
 </section>
@@ -168,9 +181,9 @@
            sizes="(max-width:720px) 100vw, (max-width:1320px) 45vw, 590px" width="1440" height="960" alt="" loading="lazy" decoding="async">
     </div>
     <div id="experience">
-      <h2 id="home-profile-title">Who’s building <em>it</em><span>?</span></h2>
-      <p>I’m {{ site.name }}. I work across interface design, backend engineering, and the practical details of getting a product online.</p>
-      <a class="home-link" href="{{ url_for('main.about') }}#experience">Experience &amp; background <span aria-hidden="true">↗</span></a>
+      <h2 id="home-profile-title">About <em>me</em><span>.</span></h2>
+      <p>I’m {{ site.name }}{% if site.location %}, based in {{ site.location }}{% endif %}. I write the code for both sides of a web app, from the form you fill out to the database that saves it.</p>
+      <a class="home-link" href="{{ url_for('main.about') }}#experience">Experience &amp; background</a>
     </div>
   </div>
 </section>
@@ -191,7 +204,7 @@
 <section class="home-section home-contact" id="contact" aria-labelledby="home-contact-title">
   <div class="container">
     <h2 id="home-contact-title">What are you building<span>?</span></h2>
-    <a class="home-button" data-magnetic href="{{ inquiry }}">Send a project brief <span aria-hidden="true">↗</span></a>
+    <a class="home-button" data-magnetic href="{{ inquiry }}">Send a project brief</a>
   </div>
 </section>
 {% endblock %}

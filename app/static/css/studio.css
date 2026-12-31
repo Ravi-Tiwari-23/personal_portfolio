@@ -2,7 +2,9 @@
 body.ravi-exe {
   --bg:#f6f2ed; --surface:#fffcf7; --soft:#ece7e2; --ink:#171923; --muted:#565665;
   --line:#d8d1c8; --control:#85776f; --accent:#a63720; --cool:#5140a8;
-  --cold-light:#a18bf839; --hot-light:#ff9a5947; --warm:#ff956f; --action:#211710; --button-ink:#fff7f0;
+  --cold-light:#a18bf839; --hot-light:#ff9a5947; --warm:#ff956f; --button-ink:#fff;
+  --coral:#af391c; --iris:#5841b4; --jade:#006959;
+  --action:var(--coral); --action-hover:var(--iris);
   --amber:var(--accent); --orange:var(--accent); --pop:var(--accent); --blue:var(--cool); --trace:var(--line);
   --panel:var(--surface); --v5-shadow:0 15px 36px #2514300c; --card-radius:15px;
   --ease:cubic-bezier(.16,.82,.25,1); --gutter:clamp(16px,4.6vw,64px);
@@ -10,9 +12,12 @@ body.ravi-exe {
 }
 html[data-theme=dark] body.ravi-exe {
   --bg:#0b0c10; --surface:#171922; --soft:#20222e; --ink:#f6f3ef; --muted:#b7b8c3;
-  --line:#393b49; --control:#80818e; --accent:#ff956f; --cool:#b9a7ff; --action:#ffb394; --button-ink:#211710;
+  --line:#393b49; --control:#80818e; --accent:#ff956f; --cool:#b9a7ff; --button-ink:#12111a;
+  --coral:#ffad88; --iris:#c3adff; --jade:#80debf;
   --cold-light:#664fd450; --hot-light:#fa5e292f; --v5-shadow:0 22px 52px #0003;
 }
+body.ravi-exe[data-palette=iris] { --action:var(--iris); --action-hover:var(--jade); }
+body.ravi-exe[data-palette=jade] { --action:var(--jade); --action-hover:var(--coral); }
 .ravi-exe :focus-visible { outline:3px solid var(--cool); outline-offset:4px; }
 .ravi-exe .site-header {
   width:var(--container); min-height:68px; height:auto; top:14px; margin:14px auto 2px;
@@ -75,13 +80,30 @@ html[data-theme=dark] body.ravi-exe {
 }
 
 /* One set of CMS cards with a selectable deck layout and a native, script-free grid. */
-.work-options,[data-work-views]:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; gap:10px 24px; }
-[data-work-views]:not([hidden]) { gap:0; background:var(--soft); border-radius:40px; padding:3px; }
+.work-options,[data-work-views]:not([hidden]) { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+[data-work-views]:not([hidden]) { gap:0; background:var(--soft); border-radius:11px; padding:3px; }
 [data-work-views] button {
-  border:none; padding:10px 15px; min-height:42px; border-radius:40px; cursor:pointer;
+  border:none; padding:10px 15px; min-height:42px; border-radius:8px; cursor:pointer;
   color:var(--ink); font-size:.86rem; font-weight:600; background:none;
 }
-[data-work-views] button[aria-pressed=true] { background:var(--ink); color:var(--bg); }
+.catalogue-button {
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:48px; padding:10px 17px; border-radius:11px; font-size:.94rem; font-weight:650;
+  border:1px solid var(--action); color:var(--action); background:color-mix(in srgb,var(--action) 7%,var(--bg));
+}
+.catalogue-tools {
+  padding:clamp(12px,2vw,24px); margin-bottom:24px; background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--card-radius);
+}
+.catalogue-tools .catalogue-count { margin:0; font:500 .875rem/1.4 var(--mono); }
+.skill-indicator::before { content:"+"; }
+.skill-toggle[aria-expanded=true] .skill-indicator::before { content:"−"; }
+@media(max-width:720px) {
+  .home-work .work-options { width:100%; margin-top:14px; gap:10px; }
+  .work-options > * { flex:auto; }
+  [data-work-views] button { padding-inline:10px; flex:auto; }
+  .catalogue-button { padding-inline:10px; gap:7px; font-size:.875rem; }
+}
 .home-work [data-layout=grid] { padding:0; animation:none; }
 [data-layout=grid]::before,[data-layout=grid] .v5-deck::before { display:none; }
 [data-layout=grid] .v5-deck,.ravi-exe .all-work .project-list {
@@ -169,8 +191,6 @@ html[data-theme=dark] body.ravi-exe {
 .home-page .home-service-card li:first-child { border-top:0; }
 .home-page .home-service-card ul { margin-top:-8px; }
 .home-page .home-service-card h3 { font-size:clamp(28px,3vw,44px); }
-.home-service-link span { transition:translate .2s; }
-.home-service-link:hover span { translate:3px -3px; }
 .home-page .home-process {
   background:radial-gradient(ellipse at 16% 80%,#f04c1015,transparent 50%),var(--bg);
 }
@@ -247,7 +267,6 @@ html[data-theme=light] .ravi-exe .v5-button:not(.v5-outline) { background:var(--
 .home-page .home-service-card h3 { font-size:clamp(25px,2.45vw,36px); }
 .home-process-list li { border-top:2px solid var(--cool); }
 .home-process-list li::before { color:var(--cool); }
-.home-service-card::before { content:"↗"; font-size:1.3rem; }
 .ravi-exe .case-hero { padding-block:clamp(36px,5vw,80px); }
 .ravi-exe .case-hero > * { min-width:0; margin-block:0; }
 .ravi-exe .case-hero,.ravi-exe .case-heading { display:grid; gap:22px; }
@@ -270,8 +289,26 @@ html[data-theme=light] .ravi-exe .v5-button:not(.v5-outline) { background:var(--
 .ravi-exe .contact-form :is(.inquiry-privacy,.submit-status) { font-size:.9rem; line-height:1.6; }
 .ravi-exe .footer-lead p { font-size:clamp(18px,1.8vw,24px); }
 .ravi-exe .site-footer a:focus-visible,.ravi-exe .back-to-top:focus-visible { outline-offset:1px; }
-.ravi-exe :is(.website-cta,.project-action-detail):hover { background:var(--ink); color:var(--bg); }
-.ravi-exe .site-header .v5-hire:hover { background:var(--ink); color:var(--bg); }
+/* Maintain the same contrast throughout a palette transition. */
+.ravi-exe :is(.home-button,.v5-button,.website-cta,.project-action,.nav-website,.catalogue-button,.resume-action,
+  .featured-more,.v5-filters button,.v5-stack-filters button,.filters button,[data-view],.v5-carousel-controls > button,
+  .watch-reel,.work-reel button,.back-to-top,.theme-toggle,.menu-toggle) {
+  transition:background-color .65s ease,border-color .65s ease,color .35s ease,translate .24s,transform .2s;
+}
+.ravi-exe :is(.v5-filters,.v5-stack-filters,.filters,[data-work-views]) button[aria-pressed=true],
+.ravi-exe .catalogue-filter-compact nav a[aria-current] {
+  background:var(--action); color:var(--button-ink); border-color:var(--action);
+}
+.ravi-exe :is(.v5-button,.website-cta,.nav-website,.home-button,.resume-action,.catalogue-button,.featured-more,
+  .project-actions .project-action,.v5-carousel-controls > button,.work-reel button,.theme-toggle,.menu-toggle,
+  .v5-filters button,.v5-stack-filters button,.filters button,[data-view]):is(:hover,:focus-visible):not(:disabled,[aria-disabled=true]) {
+  background:var(--action-hover); color:var(--button-ink); border-color:transparent;
+  transition-duration:.18s; box-shadow:none;
+}
+.ravi-exe :is(.home-link,.home-service-link,.back-to-top,.home-project-actions .project-action):is(:hover,:focus-visible) {
+  color:var(--action); border-color:currentColor;
+}
+.ravi-exe .v5-dots button[aria-pressed=true]::before { background:var(--action); }
 .ravi-exe .footer-bottom { font-size:.8rem; }
 .ravi-exe .footer-links a,.ravi-exe .back-to-top { min-height:40px; }
 @media(min-width:901px) {

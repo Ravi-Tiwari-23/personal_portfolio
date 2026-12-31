@@ -114,7 +114,7 @@ function projectReel(dialog) {
     image.src = source.src;
     image.alt = source.alt;
     link.href = card.querySelector('.project-visual-link').href;
-    link.textContent = card.querySelector('[data-slide-title]').textContent + ' ↗';
+    link.textContent = card.querySelector('[data-slide-title]').textContent;
     const label = local(card)?.textContent;
     dialog.querySelector('.reel-top b').textContent = (index + 1) + ' / ' + slides.length + (label ? ' · ' + label : '');
     const duration = 5200;

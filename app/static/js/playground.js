@@ -126,7 +126,7 @@
       answer.append(command === 'projects' ? 'The things I built are right this way: ' : 'An excellent command. Let’s make something: ');
       const link = document.createElement('a');
       link.href = command === 'projects' ? '/projects' : '/contact';
-      link.textContent = command === 'projects' ? 'Explore projects ↗' : 'Start a conversation ↗';
+      link.textContent = command === 'projects' ? 'Explore projects' : 'Start a conversation';
       answer.append(link);
     } else answer.textContent = responses[command] || `“${raw.trim().slice(0,60)}” is not on the menu. Try help. Inventing commands is, however, very developer of you.`;
     log.append(entered, answer);

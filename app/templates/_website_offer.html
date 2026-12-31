@@ -6,7 +6,7 @@
       <p>From your first landing page to a full-stack web application, I build websites that look good, work properly and make life easier.</p>
       <div class="website-actions">
         <a class="website-cta" href="{{ url_for('main.contact', service='web-apps') }}">Let’s build your website</a>
-        <a href="{{ url_for('main.web_development') }}">See website services <span aria-hidden="true">↗</span></a>
+        <a href="{{ url_for('main.web_development') }}">See website services</a>
       </div>
     </div>
     <figure class="website-illustration">
@@ -18,5 +18,5 @@
     </figure>
   </div>
   {% include "_website_services.html" %}
-  <a class="website-catalogue" href="{{ url_for('projects.index') }}">See my work <span aria-hidden="true">↗</span></a>
+  <a class="website-catalogue" href="{{ url_for('projects.index') }}">See my work</a>
 </section>

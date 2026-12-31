@@ -163,7 +163,7 @@
     function syncRotation() {
       if (rotate) {
         rotate.disabled = mode() !== 'full';
-        rotate.textContent = requestedPause || rotate.disabled ? '▶' : 'Ⅱ';
+        rotate.textContent = requestedPause || rotate.disabled ? 'Resume' : 'Pause';
         rotate.setAttribute('aria-label', requestedPause || rotate.disabled ? 'Resume slideshow' : 'Pause slideshow');
         rotate.setAttribute('aria-pressed', String(requestedPause || rotate.disabled));
       }

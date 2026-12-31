@@ -27,7 +27,7 @@
       {% set display_tools = shown.primary + shown.supporting %}
       <article class="v5-stack-card" data-stack-category="{{ key }}" data-v5-reveal>
         <div class="v5-stack-card-top">
-          <span class="v5-stack-symbol" aria-hidden="true">{{ mark }}</span>
+          <span class="v5-stack-symbol" aria-hidden="true">{% if key == 'cloud' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 19a5 5 0 0 1-.6-10A7 7 0 0 1 19 10.5 4.3 4.3 0 0 1 18 19Z"/></svg>{% else %}{{ mark }}{% endif %}</span>
           <span class="v5-stack-category-count">{{ display_tools|length }} {{ 'tool' if display_tools|length == 1 else 'tools' }}</span>
         </div>
         <h3>{{ title }}</h3>
@@ -48,7 +48,7 @@
             {% for tool in examples %}
             <div>
               <dt>{{ tool.name }}</dt>
-              <dd>{% if tool.project_slug %}<a href="{{ url_for('projects.detail', slug=tool.project_slug) }}">{{ tool.project_title }} <span aria-hidden="true">↗</span></a>{% else %}This portfolio{% endif %}</dd>
+              <dd>{% if tool.project_slug %}<a href="{{ url_for('projects.detail', slug=tool.project_slug) }}">{{ tool.project_title }}</a>{% else %}This portfolio{% endif %}</dd>
             </div>
             {% endfor %}
           </dl>

@@ -1,6 +1,6 @@
 {% set note = project_notes.get(project.slug, {}) %}
 <div class="workflow-cover cover-{{ note.get('kind', 'build') }}" aria-hidden="true">
-  <div class="flow-topline"><span>{{ project.title }}</span><span>idea → working flow</span></div>
+  <div class="flow-topline"><span>{{ project.title }}</span><span>Workflow</span></div>
   <div class="flow-system">
     <svg class="flow-rail" viewBox="0 0 480 160" preserveAspectRatio="none"><path d="M60 80H420"/></svg>
     {% for node in note.get('nodes', ['Input', 'Application', 'Output']) %}<div class="flow-step"><div class="flow-node">

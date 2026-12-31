@@ -30,7 +30,7 @@
             </details>
             {% endif %}
             <div class="home-project-actions">
-              <a class="project-action project-action-detail" href="{{ case_url }}" aria-label="Read the case study for {{ project.title }}">Read the case study <span aria-hidden="true">↗</span></a>
+              <a class="project-action project-action-detail" href="{{ case_url }}" aria-label="Read the case study for {{ project.title }}">Read the case study</a>
               {% include "_project_links.html" %}
             </div>
           </div>
@@ -39,10 +39,10 @@
       </div>
       {% if projects|length > 1 %}
       <div class="v5-carousel-controls" hidden>
-        <button type="button" data-v5-prev aria-label="Previous featured project">←</button>
+        <button type="button" data-v5-prev aria-label="Previous featured project">Previous</button>
         <div class="v5-dots" role="group" aria-label="Choose a featured project">{% for project in selected %}<button type="button" data-v5-dot="{{ loop.index0 }}" aria-label="{{ project.title }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% endfor %}</div>
-        <button type="button" data-v5-next aria-label="Next featured project">→</button>
-        <button type="button" data-v5-rotation aria-label="Pause slideshow" aria-pressed="false">Ⅱ</button>
+        <button type="button" data-v5-next aria-label="Next featured project">Next</button>
+        <button type="button" data-v5-rotation aria-label="Pause slideshow" aria-pressed="false">Pause</button>
       </div>
       <p class="sr-only" data-v5-announcement aria-live="polite"></p>
       {% endif %}

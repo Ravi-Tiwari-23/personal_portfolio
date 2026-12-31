@@ -103,6 +103,10 @@ const heroImage = '.home-scene img';
       for (const route of routes) {
         const response = await page.goto(origin + route);
         assert.equal(response.status(), route.startsWith('/missing') ? 404 : 200, route);
+        if (width === 390) {
+          const controls = await page.locator('a, button, summary').allTextContents();
+          assert(!controls.some(text => /[←↑→↓↖↗↘↙]/.test(text)), route + ' has an arrow in a control');
+        }
         for (const theme of ['light', 'dark']) {
           await page.locator('html').evaluate((root, value) => { root.dataset.theme = value; }, theme);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, [width, theme, route].join(' '));
@@ -144,6 +148,8 @@ const heroImage = '.home-scene img';
     const heroTitle = page.getByRole('heading', { name: /Ravi.*Tiwari/i, level: 1 });
     await heroTitle.waitFor();
     const scene = page.locator('.camera');
+    const primary = page.locator('.home-actions .home-button');
+    const initialColor = await primary.evaluate(node => getComputedStyle(node).backgroundColor);
     const sceneStart = await scene.evaluate(node => getComputedStyle(node).transform);
     await page.waitForFunction(({ selector, start }) => getComputedStyle(document.querySelector(selector)).transform !== start, { selector: '.camera', start: sceneStart });
     assert.deepEqual(await scene.evaluate(node => node.getAnimations().map(animation => animation.animationName)), ['levitate']);
@@ -175,6 +181,11 @@ const heroImage = '.home-scene img';
     });
     assert(await page.locator('#projects').evaluate(node => node.getBoundingClientRect().top >= document.querySelector('.site-header').getBoundingClientRect().bottom));
     const gridCards = page.locator('[data-layout=grid] [data-v5-slide]');
+    const catalogue = page.locator('.catalogue-button');
+    assert.equal(await catalogue.getAttribute('href'), '/projects');
+    assert(await catalogue.evaluate(node => getComputedStyle(node).borderTopStyle === 'solid'));
+    await page.waitForFunction(color =>
+      getComputedStyle(document.querySelector('.home-actions .home-button')).backgroundColor !== color, initialColor);
     const more = page.locator('[data-featured-more]');
     const featuredCategories = await gridCards.evaluateAll(cards => cards.map(card => card.dataset.v5Category));
     assert(featuredCategories.length > 4);
@@ -329,6 +340,7 @@ const heroImage = '.home-scene img';
     assert.equal(await reduced.locator('.site-header [data-motion-mode]').count(), 0);
     const footerMotion = reduced.getByRole('contentinfo').getByLabel('Motion mode');
     assert.equal(await footerMotion.inputValue(), 'reduced');
+    assert.equal(await reduced.locator('body').getAttribute('data-palette'), null);
     await reduced.locator('[data-reel-open]').click();
     const still = reduced.locator('.work-reel');
     assert.equal(await still.locator('[data-play]').textContent(), 'Play');
@@ -356,6 +368,7 @@ const heroImage = '.home-scene img';
     await footerMotion.selectOption('off');
     await reduced.reload();
     assert.equal(await footerMotion.inputValue(), 'off');
+    assert.equal(await reduced.locator('body').getAttribute('data-palette'), null);
     assert.equal(await reduced.locator('.camera').evaluate(node => getComputedStyle(node).animationName), 'none');
     const reducedScene = reduced.locator(heroImage);
     const originalScene = await reducedScene.evaluate(async image => { await image.decode(); return image.currentSrc; });
