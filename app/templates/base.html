@@ -6,7 +6,8 @@
   <meta name="description" content="{% block description %}{{ site.seo_description }}{% endblock %}">
   <meta name="theme-color" content="#0b0c10">
   <script data-theme-bootstrap>{{ theme_bootstrap|safe }}</script>
-  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  {% set brand_mark = url_for('static', filename='images/rt-monogram.png') %}
+  <link rel="icon" href="{{ brand_mark }}" type="image/png" sizes="144x144">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{% block og_title %}{{ site.site_title }}{% endblock %}">
   <meta property="og:description" content="{{ self.description()|striptags|trim }}">
@@ -39,7 +40,7 @@
 
   <header class="site-header">
     <a class="brand" href="{{ url_for('main.index') }}">
-      <span class="brand-emblem" aria-hidden="true"><span></span></span>
+      <img class="brand-emblem" src="{{ brand_mark }}" width="38" height="38" alt="">
       <span class="brand-name">Ravi Tiwari</span>
     </a>
     <nav class="desktop-nav" aria-label="Primary navigation">

@@ -40,8 +40,6 @@ body.ravi-exe[data-palette=jade] { --action:var(--jade); --action-hover:var(--co
 @media(max-width:365px) {
   .site-header .brand-name { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
 }
-.brand-emblem { background:var(--warm); color:#110c09; }
-.brand-emblem::after { background:currentColor; }
 .ravi-exe .site-header .desktop-nav a { font-size:14px; }
 .ravi-exe .mobile-menu { background:var(--bg); }
 .ravi-exe .site-footer { background:var(--surface); }

@@ -89,7 +89,8 @@ html[data-theme=dark] .camera img { filter:contrast(1.32) brightness(.81) satura
 }
 .studio-foot .home-link { border-bottom:0; font-size:.925rem; }
 .core-tools { flex-wrap:wrap; gap:8px 0; min-height:44px; font:500 .89rem/1.6 var(--mono); color:var(--muted); }
-.core-tools span:not(:last-child)::after { content:"/"; margin:0 clamp(10px,1.5vw,24px); color:var(--accent); }
+.core-tool:has(+ .core-tool)::after { content:"/"; margin:0 clamp(10px,1.5vw,24px); color:var(--accent); }
+.core-tools:has(.core-tool) .stack-label { display:none; }
 .core-tools:hover { color:var(--ink); }
 @media(prefers-reduced-motion:no-preference) {
   html[data-motion-profile=full] .home-hero-content h1 > span { animation:typeset .64s var(--ease) backwards; }
@@ -112,25 +113,97 @@ html[data-theme=dark] .camera img { filter:contrast(1.32) brightness(.81) satura
 }
 @media(max-width:720px) {
   .home-page .v5-hero {
-    margin-top:-72px; padding-top:72px;
-    background:radial-gradient(ellipse 85% 30% at 68% 66%,var(--cold-light),transparent),
-      radial-gradient(ellipse 60% 30% at 27% 64%,var(--hot-light),transparent),var(--bg);
+    margin-top:-72px; padding-top:72px; background:var(--bg);
   }
-  .studio-stage { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto; min-height:0; padding-top:32px; }
-  .home-hero-content { padding-bottom:0; }
-  .home-page .home-hero-content h1 { font-size:min(16.1vw,85px); margin-bottom:18px; }
-  .home-hero-content h1 span + span { font-size:1.18em; }
-  .home-eyebrow { margin-bottom:16px; }
-  .studio-intro { margin:9px 0 19px; }
-  .home-actions { gap:8px; }
-  .home-actions > a { flex:auto; padding-inline:9px; font-size:clamp(.8rem,3.6vw,.96rem); }
-  .studio-display { padding:0 0 17px; }
-  .home-scene { width:min(93vw,410px); }
+  .home-page .v5-hero::before { content:none; }
+  .studio-stage {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:none;
+    grid-template-areas:
+      "eyebrow"
+      "name"
+      "pitch"
+      "intro"
+      "visual"
+      "actions"
+      "footer";
+    min-height:0; padding-top:clamp(16px,3svh,30px); row-gap:clamp(7px,1.4svh,12px);
+  }
+  .home-hero-content,.studio-display { display:contents; }
+  .home-page .home-hero-content h1 {
+    grid-area:name; font-size:clamp(1.9rem,9.8vw,4.4rem); line-height:1; margin:0;
+  }
+  .home-hero-content h1 span { display:inline; }
+  .home-hero-content h1 span + span { font-size:inherit; letter-spacing:inherit; }
+  .home-eyebrow { grid-area:eyebrow; margin:0; }
+  .home-eyebrow::before { width:18px; }
+  .studio-pitch { grid-area:pitch; font-size:clamp(1.1rem,5vw,1.65rem); }
+  .studio-intro { grid-area:intro; margin:0; line-height:1.45; }
+  .home-actions { grid-area:actions; gap:8px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .home-actions > a { padding:10px 5px; text-align:center; font-size:clamp(.8rem,3.6vw,.96rem); }
+  .home-scene,.watch-reel:not([hidden]) { grid-area:visual; }
+  .home-scene {
+    width:100%; height:clamp(132px,25svh,235px); aspect-ratio:auto; overflow:hidden;
+    border:1px solid var(--line); border-radius:14px;
+    background:radial-gradient(ellipse at 43% 55%,var(--hot-light),transparent 66%),
+      radial-gradient(ellipse at 75% 28%,var(--cold-light),transparent 75%),var(--surface);
+  }
+  .home-scene::before { content:none; }
+  .camera,.orbit { width:auto; aspect-ratio:4/3; inset:0 auto; left:48%; translate:-50% 0; }
   .camera { filter:none; }
+  .camera::after { font-size:clamp(22px,5vw,36px); }
   .orbit .current { filter:none; }
-  .watch-reel:not([hidden]) { margin-top:-13px; font-size:.9rem; }
-  .core-tools { font-size:.8rem; }
-  .studio-foot { gap:0; }
+  .watch-reel:not([hidden]) {
+    align-self:end; justify-self:end; gap:6px; margin:6px;
+    min-height:44px; padding:0 9px; font-size:.8rem;
+    background:var(--surface); border:1px solid var(--control); border-radius:8px;
+  }
+  .watch-reel svg { width:16px; height:16px; }
+  .reel-label-project { display:none; }
+  .core-tool { display:none; }
+  .core-tools:has(.core-tool) .stack-label { display:inline; }
+  .core-tools,.studio-foot .home-link { font:650 .85rem/1.2 var(--sans); }
+  .studio-foot {
+    grid-area:footer; display:grid; grid-template-columns:minmax(0,1fr) auto;
+    gap:10px; padding:0;
+  }
+}
+@media(max-width:720px) and (max-height:570px) {
+  .studio-stage { padding-top:12px; row-gap:6px; }
+  .studio-intro { font-size:.875rem; }
+  .home-scene { height:clamp(99px,23svh,132px); }
+}
+@media(max-width:900px) and (orientation:landscape) and (max-height:450px) {
+  .home-page .v5-hero { margin-top:-72px; padding-top:72px; }
+  .home-page .v5-hero::before { content:""; }
+  .studio-stage {
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); grid-template-rows:none;
+    grid-template-areas:"copy visual" "footer footer";
+    min-height:0; padding-top:6px; gap:2px 18px;
+  }
+  .home-hero-content { display:block; grid-area:copy; padding:0; }
+  .home-eyebrow { margin-bottom:5px; }
+  .home-page .home-hero-content h1 { font-size:clamp(1.65rem,5.2vw,2.75rem); margin-bottom:6px; }
+  .home-hero-content h1 span { display:inline; }
+  .home-hero-content h1 span + span { font-size:inherit; }
+  .studio-pitch { font-size:18px; }
+  .studio-intro { font-size:.875rem; line-height:1.35; margin:4px 0 8px; }
+  .home-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .home-actions > a { padding:8px 4px; font-size:.8rem; text-align:center; }
+  .studio-display { display:grid; grid-area:visual; padding:0; justify-items:center; }
+  .home-scene {
+    grid-area:auto; width:min(100%,22rem,calc(43svh * 4 / 3)); height:auto;
+    aspect-ratio:4/3; overflow:visible; border:0; background:none;
+  }
+  .camera,.orbit { inset:0; width:100%; aspect-ratio:auto; translate:none; }
+  .watch-reel:not([hidden]) {
+    grid-area:auto; align-self:center; justify-self:center; min-height:44px;
+    margin:0; padding:4px; border:0; background:none;
+  }
+  .core-tools { font-size:.75rem; }
+  .core-tool:has(+ .core-tool)::after { margin-inline:6px; }
+  .studio-foot .home-link { font-size:.8rem; }
+  .studio-foot { grid-area:footer; padding-block:0; }
 }
 .work-reel {
   border:0; width:100vw; max-width:none; height:100dvh; max-height:none; padding:0;

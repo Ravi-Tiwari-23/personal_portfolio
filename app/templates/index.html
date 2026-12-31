@@ -2,7 +2,7 @@
 {% set processor = url_for('static', filename='images/hero-processor-light-960.webp') %}
 {% set phone_processor = url_for('static', filename='images/hero-processor-light-480.webp') %}
 {% set sources = phone_processor ~ ' 480w, ' ~ processor ~ ' 960w' %}
-{% set sizes = '(max-width: 720px) 92vw, (max-width: 1460px) 47vw, 690px' %}
+{% set sizes = '(max-width: 720px) 39vw, (max-width: 1460px) 47vw, 690px' %}
 {% block body_class %}home-page{% endblock %}
 {% block priority_media %}
 <link rel="preload" media="(max-width:480px)" as="image" type="image/webp" href="{{ phone_processor }}" fetchpriority="high">
@@ -57,13 +57,14 @@
           <rect x="2" y="4" width="20" height="16" rx="3"/>
           <path d="M7 4v16M17 4v16M2 9h5m10 0h5M2 15h5m10 0h5"/>
         </svg>
-        Play project reel
+        <span class="reel-label">Play <span class="reel-label-project">project </span>reel</span>
       </button>
     </div>
     <div class="studio-foot">
       {% set tools = stack|map(attribute=4)|sum(start=[])|map(attribute='name')|list %}
       <a class="core-tools" href="#skills" title="Explore my stack">
-        {% for tool in ['Python', 'Django', 'React', 'Next.js', 'PostgreSQL', 'AWS EC2'] if tool in tools %}<span>{{ tool }}</span>{% else %}My stack{% endfor %}
+        {% for tool in ['Python', 'Django', 'React', 'Next.js', 'PostgreSQL', 'AWS EC2'] if tool in tools %}<span class="core-tool">{{ tool }}</span>{% endfor %}
+        <span class="stack-label">My stack</span>
       </a>
       <a class="home-link" href="#services">View services</a>
     </div>
