@@ -285,30 +285,78 @@
     const buttons = [...stackFilters.querySelectorAll('[data-stack-filter]')];
     const cards = [...document.querySelectorAll('[data-stack-category]')];
     const status = document.querySelector('[data-stack-results]');
+    const stage = stackFilters.closest('.stack-console');
+    const assembly = stage.querySelector('.stack-assembly');
+    const model = stage.querySelector('.stack-stage');
+    assembly.hidden = false;
+    assembly.addEventListener('click', () => {
+      const assembled = model.toggleAttribute('data-assembled');
+      assembly.querySelector('span').textContent = assembled ? 'Separate layers' : 'Assemble layers';
+    });
     function showStackCategory(button, notify = true) {
       const category = button.dataset.stackFilter;
+      stage.dataset.layer = category;
       let shown = 0;
       buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
       cards.forEach(card => {
         card.hidden = category !== 'all' && card.dataset.stackCategory !== category;
         if (card.hidden) return;
         shown += 1;
-        if (notify && category !== 'all' && canAnimate()) {
-          card.animate([{ opacity: .5, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], 220);
-        }
       });
       if (!notify) return;
+      const left = button.offsetLeft - (stackFilters.clientWidth - button.offsetWidth) / 2;
+      stackFilters.scrollTo({left, behavior:canAnimate() ? 'smooth' : 'instant'});
+      stage.dispatchEvent(new CustomEvent('stack:change', {detail:category}));
       status.textContent = category === 'all'
         ? `Showing all ${shown} stack categories.`
         : `Showing ${button.querySelector('[data-stack-label]').textContent.trim()}.`;
     }
     showStackCategory(buttons[0], false);
     stackFilters.hidden = false;
+    function updateEdges() {
+      const {scrollLeft, scrollWidth, clientWidth} = stackFilters;
+      stackFilters.classList.toggle('fade-start', scrollLeft > 1);
+      stackFilters.classList.toggle('fade-end', scrollLeft + clientWidth < scrollWidth - 1);
+    }
+    stackFilters.addEventListener('scroll', updateEdges, {passive:true});
+    if ('ResizeObserver' in window) new ResizeObserver(updateEdges).observe(stackFilters);
+    const scene = model.querySelector('.stack-space');
+    let swipe;
+    scene.addEventListener('pointerdown', event => {
+      swipe = event.isPrimary && event.pointerType === 'touch' ? event : null;
+    });
+    scene.addEventListener('pointercancel', () => { swipe = null; });
+    scene.addEventListener('pointerup', event => {
+      if (swipe?.pointerId !== event.pointerId) return;
+      const dx = event.clientX - swipe.clientX, dy = event.clientY - swipe.clientY;
+      swipe = null;
+      if (Math.abs(dx) < Math.max(44, Math.abs(dy) * 1.5)) return;
+      const current = buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true');
+      showStackCategory(buttons[(current + (dx < 0 ? 1 : -1) + buttons.length) % buttons.length]);
+    });
     stackFilters.addEventListener('click', event => {
       const button = event.target.closest('[data-stack-filter]');
       if (!button || button.getAttribute('aria-pressed') === 'true') return;
       showStackCategory(button);
     });
+    stackFilters.addEventListener('keydown', event => {
+      const i = buttons.indexOf(event.target);
+      const next = {ArrowLeft:i-1, ArrowRight:i+1, Home:0, End:buttons.length-1}[event.key];
+      if (i < 0 || next === undefined) return;
+      event.preventDefault();
+      const button = buttons[(next + buttons.length) % buttons.length];
+      button.focus({preventScroll:true});
+      showStackCategory(button);
+    });
+    // Keep the controls and data independent from the optional motion module.
+    if ('IntersectionObserver' in window) {
+      const approach = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        approach.disconnect();
+        import('./stack-motion.js').then(module => module.connect(stage)).catch(() => {});
+      }, { rootMargin:'500px 0px' });
+      approach.observe(stage);
+    }
   }
 
   const skillsDrawer = document.querySelector('[data-skills-module]');

@@ -1,5 +1,8 @@
 .theme-toggle,.menu-toggle { display:none!important; }
 .media-skeleton { display:none; }
+.home-work .v5-slide-image > noscript > img:not(.site-capture) {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+}
 .ravi-exe .site-header { position:relative; top:0; }
 .studio-display { grid-template-rows:auto; }
 .site-header .resume-quick-link { display:none; }

@@ -1,4 +1,6 @@
-document.querySelectorAll('[data-loading-media]').forEach(frame => {
+function loadArtwork(frame) {
+  const template = frame.querySelector('[data-card-art]');
+  if (template) template.replaceWith(template.content);
   const image = frame.querySelector('img');
   const finish = () => { frame.dataset.mediaState = image.naturalWidth ? 'ready' : 'failed'; };
   if (image.complete) {
@@ -7,6 +9,20 @@ document.querySelectorAll('[data-loading-media]').forEach(frame => {
   }
   image.addEventListener('load', finish, { once: true });
   image.addEventListener('error', finish, { once: true });
+}
+
+// Native lazy loading can fetch a whole deck on a slow connection. Keep the
+// first preview native and mount the remaining artwork just ahead of scrolling.
+const nearCard = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    nearCard.unobserve(entry.target);
+    loadArtwork(entry.target);
+  }
+}, { rootMargin: '320px 0px' });
+document.querySelectorAll('[data-loading-media]').forEach(frame => {
+  if (nearCard && frame.querySelector('[data-card-art]')) nearCard.observe(frame);
+  else loadArtwork(frame);
 });
 
 // A projected wire surface. The processor and its orbit also work without canvas.
@@ -82,8 +98,10 @@ function signalField(hero, dialog) {
 
 function projectReel(dialog) {
   const trigger = document.querySelector('[data-reel-open]');
-  const slides = [...document.querySelectorAll('[data-v5-slide]')].filter(card => card.querySelector('img'));
-  const local = card => card.querySelector('.v5-slide-image > .capture-label');
+  // Read the original image and source label even before a grid card has mounted.
+  const artwork = card => card.querySelector('[data-card-art]')?.content || card.querySelector('.v5-slide-image');
+  const slides = [...document.querySelectorAll('[data-v5-slide]')].filter(card => artwork(card).querySelector('img'));
+  const local = card => artwork(card).querySelector('.capture-label:not(.home-project-fallback *)');
   slides.sort((a, b) => Number(!!local(a)) - Number(!!local(b)));
   if (!slides.length || !dialog.showModal || !dialog.animate) return;
   const actions = document.querySelector('.home-actions');
@@ -101,12 +119,14 @@ function projectReel(dialog) {
   }
   stackedHero.addEventListener('change', syncTriggerOrder);
   syncTriggerOrder();
-  const image = dialog.querySelector('img');
+  const frame = dialog.querySelector('.reel-frame');
+  const counter = dialog.querySelector('.reel-top b');
   const link = dialog.querySelector('.reel-link');
   const play = dialog.querySelector('[data-play]');
   const bar = dialog.querySelector('.reel-progress');
   const motion = () => document.documentElement.dataset.motionProfile === 'full';
-  let index, playing, progress, pan;
+  let index, playing, progress, pan, upcoming;
+  let request = 0;
   function sync() {
     play.textContent = playing ? 'Pause' : 'Play';
     for (const effect of [progress, pan]) {
@@ -119,23 +139,45 @@ function projectReel(dialog) {
     if (progress) progress.onfinish = null;
     progress?.cancel();
     pan?.cancel();
+    progress = pan = null;
   }
-  function show(i) {
+  async function prepare(card) {
+    const media = artwork(card);
+    // Try the CMS artwork, then the local capture if the upload is unavailable.
+    for (const source of media.querySelectorAll('img')) {
+      const image = new Image();
+      image.alt = source.alt;
+      image.src = source.getAttribute('src');
+      try {
+        await image.decode();
+        return image;
+      } catch { /* Try the next source. */ }
+    }
+    return null;
+  }
+  async function show(i) {
+    const id = ++request;
     cancel();
     index = (i + slides.length) % slides.length;
     const card = slides[index];
-    const primary = card.querySelector('img');
-    const source = primary.complete && !primary.naturalWidth ? card.querySelector('.site-capture') || primary : primary;
-    image.src = source.src;
-    image.alt = source.alt;
+    frame.setAttribute('aria-busy', 'true');
+    const image = await (upcoming?.card === card ? upcoming.image : prepare(card));
+    // Rapid navigation or closing the dialog supersedes an in-flight decode.
+    if (id !== request || !dialog.open) return;
+
+    frame.replaceChildren(image || 'Preview unavailable');
+    frame.removeAttribute('aria-busy');
     link.href = card.querySelector('.project-visual-link').href;
     link.textContent = card.querySelector('[data-slide-title]').textContent;
+    link.hidden = false;
     const label = local(card)?.textContent;
-    dialog.querySelector('.reel-top b').textContent = (index + 1) + ' / ' + slides.length + (label ? ' · ' + label : '');
+    counter.textContent = (index + 1) + ' / ' + slides.length + (label ? ' · ' + label : '');
+    const next = slides[(index + 1) % slides.length];
+    upcoming = next !== card && !navigator.connection?.saveData ? {card:next, image:prepare(next)} : null;
     const duration = 5200;
     progress = bar.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration, fill:'both'});
     progress.onfinish = () => { if (dialog.open && playing) show(index + 1); };
-    pan = playing && motion() ? image.animate([
+    pan = image && playing && motion() ? image.animate([
       {transform:'translateZ(-150px) rotateY(' + (index % 2 ? -13 : 13) + 'deg)', opacity:.3},
       {transform:'translateZ(0)', opacity:1, offset:.26},
       {transform:'translateZ(75px)', opacity:1}
@@ -145,6 +187,10 @@ function projectReel(dialog) {
   trigger.hidden = false;
   trigger.addEventListener('click', () => {
     playing = motion();
+    frame.replaceChildren();
+    counter.textContent = '';
+    link.hidden = true;
+    sync();
     dialog.showModal();
     show(0);
   });
@@ -156,7 +202,12 @@ function projectReel(dialog) {
     if (e.key === 'ArrowRight') show(index + 1);
     if (e.key === 'ArrowLeft') show(index - 1);
   });
-  dialog.addEventListener('close', cancel);
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    request++;
+    upcoming = null;
+    cancel();
+  });
   window.addEventListener('pagehide', () => { if (dialog.open) dialog.close(); });
   document.addEventListener('visibilitychange', () => { if (dialog.open) sync(); });
   document.addEventListener('portfolio:motion', () => {

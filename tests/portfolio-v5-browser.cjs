@@ -99,6 +99,7 @@ const heroImage = '.home-scene img';
       const context = await browserContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       const errors = [];
+      const footersByTheme = new Map();
       page.on('pageerror', error => errors.push(error.message));
       for (const route of routes) {
         const response = await page.goto(origin + route);
@@ -110,6 +111,27 @@ const heroImage = '.home-scene img';
         for (const theme of ['light', 'dark']) {
           await page.locator('html').evaluate((root, value) => { root.dataset.theme = value; }, theme);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, [width, theme, route].join(' '));
+          if ([390, 1440].includes(width)) {
+            const footer = page.getByRole('contentinfo');
+            await footer.scrollIntoViewIfNeeded();
+            const signature = await footer.evaluate(node => {
+              const grid = node.querySelector('.footer-grid');
+              const style = getComputedStyle(node);
+              return {
+                links: [...node.querySelectorAll('a')].map(link => [link.textContent.trim(), link.getAttribute('href')]),
+                background: style.background,
+                columns: getComputedStyle(grid).gridTemplateColumns,
+                height: Math.round(node.getBoundingClientRect().height),
+              };
+            });
+            if (route === '/') {
+              footersByTheme.set(theme, signature);
+              await footer.screenshot({ path: path.join(output, `footer-${width}-${theme}.png`) });
+            } else {
+              assert.deepEqual(signature, footersByTheme.get(theme), `Footer differs on ${route}, ${width}px, ${theme}`);
+            }
+            await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+          }
           matrix.push({ width, theme, route });
           if (route === '/' && [390, 1440].includes(width)) {
             await page.locator('.site-header').screenshot({ path: path.join(output, `navbar-${width}-${theme}.png`) });
@@ -165,9 +187,10 @@ const heroImage = '.home-scene img';
     assert.equal(await reel.locator('[data-play]').textContent(), 'Play');
     const firstShot = await reel.locator('img').getAttribute('src');
     await reel.locator('[data-next]').click();
-    await reel.locator('img').evaluate(image => image.decode());
+    await reel.locator('.reel-frame:not([aria-busy]) img').waitFor();
     assert.notEqual(await reel.locator('img').getAttribute('src'), firstShot);
     await page.keyboard.press('ArrowLeft');
+    await reel.locator('.reel-frame:not([aria-busy]) img').waitFor();
     assert.equal(await reel.locator('img').getAttribute('src'), firstShot);
     await page.keyboard.press('Escape');
     assert(!await reel.isVisible());
@@ -263,6 +286,11 @@ const heroImage = '.home-scene img';
     assert(!mobileRequests.some(url => url.endsWith('/cinematic-scene.js')));
     const mobileSceneStart = await phone.locator(".camera").evaluate(node => getComputedStyle(node).transform);
     await phone.waitForFunction(({ selector, start }) => getComputedStyle(document.querySelector(selector)).transform !== start, { selector: '.camera', start: mobileSceneStart });
+    const pulse = await phone.locator('.orbit').evaluate(node => getComputedStyle(node, '::after').transform);
+    assert.notEqual(pulse, 'none');
+    await phone.waitForFunction(start => getComputedStyle(document.querySelector('.orbit'), '::after').transform !== start, pulse);
+    // The first card is near the fold. Hidden screenshots must wait until needed.
+    assert.deepEqual(mobileRequests.filter(url => url.includes('/images/projects/')).map(url => url.split('/').pop()), ['printeze.webp']);
     const firstSlide = phone.locator('[data-v5-slide][data-state=active]').first();
     const firstProject = firstSlide.locator('[data-slide-title]');
     assert.match(await firstSlide.getByRole('link', { name: /Read the case study/ }).getAttribute('href'), /^\/projects\/[^/]+$/);
@@ -283,6 +311,55 @@ const heroImage = '.home-scene img';
     assert(await focused(heroWork));
     await phone.keyboard.press('Tab');
     assert(await focused(heroResume));
+
+    // Hold two shots independently to exercise both a slow transition and a stale response.
+    const mobileReel = phone.locator('.work-reel');
+    const shot = mobileReel.locator('.reel-frame:not([aria-busy]) img');
+    const busy = mobileReel.locator('.reel-frame[aria-busy]');
+    const readShot = () => mobileReel.evaluate(dialog => ({
+      image: new URL(dialog.querySelector('img').currentSrc).pathname,
+      link: dialog.querySelector('.reel-link').pathname,
+      title: dialog.querySelector('.reel-link').textContent,
+      counter: dialog.querySelector('.reel-top b').textContent,
+    }));
+    let releaseVilla, releaseBook;
+    const villaGate = new Promise(resolve => { releaseVilla = resolve; });
+    const bookGate = new Promise(resolve => { releaseBook = resolve; });
+    await phone.route('**/genvilla-in.webp', async route => { await villaGate; await route.fallback(); });
+    await phone.route('**/bookloom.webp', async route => { await bookGate; await route.fallback(); });
+    try {
+      await heroReel.click();
+      await shot.waitFor();
+      const initial = await readShot();
+      await mobileReel.locator('[data-next]').click();
+      await busy.waitFor();
+      assert.deepEqual(await readShot(), initial);
+      assert.equal(await mobileReel.locator('.reel-progress').evaluate(el => el.getAnimations().length), 0);
+      releaseVilla();
+      await shot.waitFor();
+      const villa = await readShot();
+      assert.match(villa.image, /genvilla-in\.webp$/);
+      assert.equal(villa.link, '/projects/genvilla-in');
+      assert.match(villa.title, /GenVilla/);
+      assert.match(villa.counter, /^2 \/ /);
+      assert.equal(await mobileReel.locator('.reel-progress').evaluate(el => el.getAnimations().length), 1);
+      await mobileReel.locator('[data-next]').click();
+      await busy.waitFor();
+      assert.deepEqual(await readShot(), villa);
+      await phone.keyboard.press('ArrowRight');
+      await shot.waitFor();
+      const skipped = await readShot();
+      assert.match(skipped.image, /campustrack\.webp$/);
+      const late = phone.waitForResponse('**/bookloom.webp');
+      releaseBook();
+      await (await late).finished();
+      await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.deepEqual(await readShot(), skipped);
+      await phone.keyboard.press('Escape');
+    } finally {
+      releaseVilla();
+      releaseBook();
+    }
     await phone.getByRole('link', { name: 'Explore my work' }).click();
     await phone.waitForFunction(() => document.querySelector('#projects').getBoundingClientRect().top < 110);
     assert((await firstProject.boundingBox()).y < 844, 'The first project should be visible at the work anchor.');
@@ -321,6 +398,7 @@ const heroImage = '.home-scene img';
     await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 100, y }] });
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     assert.notEqual(await deck.locator('[data-state=active] [data-slide-title]').textContent(), before);
+    await deck.locator('[data-state=active] .v5-slide-image img').first().evaluate(image => image.decode());
     await phone.getByRole('link', { name: /Business websites/ }).click();
     assert.equal(await phone.getByLabel('Project type').inputValue(), 'business');
     await phone.getByRole('button', { name: 'Continue' }).click();
@@ -356,6 +434,7 @@ const heroImage = '.home-scene img';
     const still = reduced.locator('.work-reel');
     assert.equal(await still.locator('[data-play]').textContent(), 'Play');
     await still.locator('[data-next]').click();
+    await still.locator('.reel-frame:not([aria-busy]) img').waitFor();
     assert.equal(await still.locator('img').evaluate(img => img.getAnimations().length), 0);
     const originalSize = reduced.viewportSize();
     for (const [width, height] of [[320, 568], [568, 320], [667, 375], [844, 390]]) {
@@ -375,6 +454,7 @@ const heroImage = '.home-scene img';
     await still.locator('[data-close]').click();
     assert.equal(await footerMotion.locator('option[value=full]').evaluate(option => option.disabled), true);
     assert.equal(await reduced.locator('.camera').evaluate(node => getComputedStyle(node).animationName), 'none');
+    assert.equal(await reduced.locator('.orbit').evaluate(node => getComputedStyle(node, '::after').animationName), 'none');
     await reduced.waitForFunction(() => !document.querySelector('.v5-hero').classList.contains('hero-in-view'));
     await footerMotion.selectOption('off');
     await reduced.reload();
@@ -392,6 +472,32 @@ const heroImage = '.home-scene img';
     await reduced.getByRole('button', { name: 'Switch to dark theme' }).click();
     assert.equal(await reduced.locator('html').getAttribute('data-theme'), 'dark');
     await reducedContext.close();
+    const stackContext = await browserContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const experience = await stackContext.newPage();
+    await experience.goto(origin);
+    assert.equal(await experience.evaluate(() =>
+      performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/stack-motion.js'))), false);
+    await experience.locator('#skills').evaluate(section => section.scrollIntoView({ behavior: 'instant' }));
+    await experience.locator('.stack-live').waitFor();
+    assert.equal(await experience.locator('.stack-camera').evaluate(node => getComputedStyle(node).animationName), 'stack-hover');
+    const lid = experience.locator('.stack-lid');
+    const depth = () => lid.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m43);
+    await experience.getByRole('button', { name: 'Assemble layers' }).click();
+    await experience.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('.stack-lid')).transform).m43 < 20);
+    const assembled = await depth();
+    await experience.getByRole('button', { name: 'Separate layers' }).click();
+    await experience.waitForFunction(z => new DOMMatrix(getComputedStyle(document.querySelector('.stack-lid')).transform).m43 > z * 2, assembled);
+    const filters = experience.locator('[data-stack-filter]');
+    await filters.first().press('ArrowRight');
+    assert.equal(await filters.nth(1).getAttribute('aria-pressed'), 'true');
+    assert.equal(await experience.locator('[data-stack-category]:visible').getAttribute('data-stack-category'),
+      await filters.nth(1).getAttribute('data-stack-filter'));
+    await filters.nth(1).press('End');
+    assert.equal(await filters.last().getAttribute('aria-pressed'), 'true');
+    await experience.emulateMedia({ reducedMotion: 'reduce' });
+    await experience.locator('.stack-live').waitFor({ state: 'detached' });
+    assert.equal(await experience.locator('.stack-camera').evaluate(node => getComputedStyle(node).animationName), 'none');
+    await stackContext.close();
     const sweepContext = await browserContext({ reducedMotion: 'reduce' });
     const sweep = await sweepContext.newPage();
     await sweep.goto(origin);
@@ -517,6 +623,9 @@ const heroImage = '.home-scene img';
     const noScriptContext = await browserContext({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
     const noScript = await noScriptContext.newPage();
     await noScript.goto(origin);
+    assert.equal(await noScript.locator('.stack-assembly').isVisible(), false);
+    assert.equal(await noScript.locator('.v5-stack-filters').isVisible(), false);
+    assert(await noScript.locator('[data-stack-category]:visible').count() > 1);
     const staticNav = noScript.getByRole('navigation', { name: 'Primary navigation' });
     for (const name of ['Work', 'Services', 'About', 'Résumé', 'Contact']) {
       assert(await staticNav.getByRole('link', { name, exact: true }).isVisible());
@@ -525,11 +634,30 @@ const heroImage = '.home-scene img';
     assert.equal(await noScript.locator(heroImage).evaluate(async image => { await image.decode(); return image.naturalWidth > 0; }), true);
     assert(await noScript.getByRole('link', { name: 'Project catalogue' }).isVisible());
     assert(await noScript.locator('[data-v5-slide]').last().isVisible());
+    const lastArtwork = noScript.locator('[data-v5-slide]').last().locator('.v5-slide-image img').first();
+    await lastArtwork.scrollIntoViewIfNeeded();
+    await lastArtwork.evaluate(image => image.decode());
+    for (const width of [320, 1440]) {
+      await noScript.setViewportSize({ width, height: 844 });
+      const fit = await noScript.locator('.v5-slide-image img.site-capture').evaluateAll(images =>
+        images.map(image => {
+          const frame = image.closest('.v5-slide-image');
+          return getComputedStyle(image).objectFit === 'contain' &&
+            Math.abs(image.offsetWidth - frame.clientWidth * .92) <= 1 &&
+            Math.abs(image.offsetHeight - frame.clientHeight * .90) <= 1;
+        }));
+      assert(fit.length > 1 && fit.every(Boolean), 'All screenshots should fit without cropping at ' + width);
+    }
+    await noScript.setViewportSize({ width: 320, height: 844 });
     await noScript.goto(origin + '/contact?service=business');
     assert.equal(await noScript.getByLabel('Project type').inputValue(), 'business');
     for (const label of ['Project requirements', 'Full name', 'Email address']) assert.equal(await noScript.getByLabel(label).isVisible(), true);
     await noScript.goto(origin + '/resume');
     assert.equal(await noScript.locator('.resume-document img').isVisible(), true);
+    await noScript.getByRole('contentinfo').getByRole('link', { name: 'Back to top' }).click();
+    await noScript.waitForFunction(() => location.hash === '#page-top' && window.scrollY === 0);
+    await noScript.getByRole('navigation', { name: 'Footer navigation' }).getByRole('link', { name: 'Certificates' }).click();
+    await noScript.waitForURL(origin + '/#certificates');
     await noScriptContext.close();
 
     for (const javaScriptEnabled of [true, false]) {

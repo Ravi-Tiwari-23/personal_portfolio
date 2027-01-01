@@ -1,0 +1,52 @@
+{# The three planes share a local 3D coordinate system. No canvas or textures to download. #}
+<div class="stack-stage">
+  <div class="stack-space" aria-hidden="true">
+    <div class="stack-dust"></div>
+    <div class="stack-halo"></div>
+    <div class="stack-orbits">
+      <i></i><i></i><i></i>
+    </div>
+    <div class="stack-camera">
+      <div class="stack-object">
+        {% for kind in ['base', 'core', 'lid'] %}
+        <div class="stack-plane stack-{{ kind }}">
+          <div class="stack-slab">
+            <i class="stack-rim"></i>
+            <i class="stack-rim"></i>
+            <i class="stack-rim"></i>
+            <i class="stack-rim"></i>
+            <div class="stack-face">
+              {% if kind == 'lid' %}
+              <svg class="stack-engraving" viewBox="0 0 240 240" fill="none" stroke="currentColor">
+                <rect x="10" y="10" width="220" height="220" rx="19" stroke-opacity=".38"/>
+                <path d="M25 50V25h25m140 0h25v25m0 140v25h-25m-140 0H25v-25" stroke-width="2"/>
+                <circle cx="120" cy="120" r="86" stroke-dasharray="1 5" stroke-opacity=".6"/>
+                <path d="M113 23h14m-7-7v14m-7 187h14m-7-7v14M23 113v14m-7-7h14m187-7v14m-7-7h14"/>
+              </svg>
+              <svg class="stack-sigil" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+                <path data-symbol="backend" d="M28 29 6 50l22 21m44-42 22 21-22 21M60 17 40 83"/>
+                <path data-symbol="frontend" d="M10 18h80v64H10zM10 37h80M23 28h1m10 0h1M42 37v45"/>
+                <g data-symbol="data"><ellipse cx="50" cy="24" rx="34" ry="13"/><path d="M16 24v52a34 13 0 0 0 68 0V24M16 50a34 13 0 0 0 68 0"/></g>
+                <path data-symbol="cloud" d="M28 75a19 19 0 0 1-3-38 27 27 0 0 1 52 7 16 16 0 0 1-1 31H28z"/>
+                <path data-symbol="automation" d="M22 10h37l20 21v59H22zM58 10v22h21M38 50h26M38 67h18"/>
+                <path data-symbol="testing" d="M50 9 85 23v24q0 27-35 44Q15 74 15 47V23zM33 48l12 12 23-25"/>
+                <path data-symbol="other" d="M50 12v76M12 50h76M24 24l52 52M24 76l52-52"/>
+                <path data-symbol="all" d="m50 10 41 22-41 22L9 32zM9 50l41 22 41-22M9 68l41 22 41-22"/>
+              </svg>
+              {% else %}
+              <i class="stack-traces"></i>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <button class="stack-assembly" type="button" hidden>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+      <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+    </svg>
+    <span>Assemble layers</span>
+  </button>
+</div>

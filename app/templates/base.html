@@ -33,7 +33,7 @@
   {% block extra_scripts %}{% endblock %}
   <script src="{{ url_for('static', filename='js/studio.js') }}" defer></script>
 </head>
-<body class="galaxy-site notebook-site ravi-exe {% block body_class %}{% endblock %}">
+<body id="page-top" class="galaxy-site notebook-site ravi-exe {% block body_class %}{% endblock %}">
   {% if not on_home %}<div class="cinema-backdrop" aria-hidden="true"><canvas data-cinema-scene data-renderer="{{ url_for('static', filename='js/cinematic-scene.js') }}"></canvas></div>{% endif %}
   <div class="reading-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -81,54 +81,7 @@
 
   <main id="main-content" tabindex="-1">{% block content %}{% endblock %}</main>
 
-  <footer class="site-footer" data-footer data-cursor-theme="theme">
-    {% if not on_home %}
-    <div class="footer-name" data-footer-name>
-      <p>{{ site.name }}</p>
-      <span>Full-stack development · Backend systems · Business tools</span>
-    </div>
-    <div class="footer-divider" aria-hidden="true"></div>
-    {% endif %}
-    <div class="footer-grid">
-      {% if not on_home %}
-      <div class="footer-lead">
-        <p>Have a question<br>about my work?</p>
-        <a href="mailto:{{ site.email }}">Send me an email</a>
-      </div>
-      {% endif %}
-      <nav class="footer-links" aria-label="Footer navigation">
-        <h2>Navigation</h2>
-        <a href="{{ url_for('main.index') }}#services" data-home-section="services"{% if request.endpoint == 'main.web_development' %} aria-current="location"{% endif %}>Services</a>
-        <a href="{{ url_for('main.index') }}">Home</a>
-        <a href="{{ url_for('main.about') }}">About</a>
-        <a href="{{ url_for('main.index') }}#experience">Experience</a>
-        <a href="{{ url_for('main.index') }}#skills">Skills</a>
-        <a href="{{ url_for('projects.index') }}">Projects</a>
-        <a href="{{ url_for('main.resume') }}">Résumé</a>
-        <a href="{{ '#certificates' if request.endpoint == 'main.index' else url_for('main.index') ~ '#certificates' }}">Certificates</a>
-        <a href="{{ url_for('main.contact') }}">Contact</a>
-      </nav>
-      <nav class="footer-links footer-connect" aria-label="Connect with Ravi Kumar Tiwari">
-        <h2>Connect</h2>
-        <a href="mailto:{{ site.email }}" aria-label="Email Ravi Kumar Tiwari">Email</a>
-        {% if site.github %}<a href="{{ site.github }}" target="_blank" rel="noopener noreferrer" aria-label="Ravi Kumar Tiwari on GitHub, opens in a new tab" data-cursor="OPEN">GitHub</a>{% endif %}
-        {% if site.linkedin %}<a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="Ravi Kumar Tiwari on LinkedIn, opens in a new tab" data-cursor="OPEN">LinkedIn</a>{% endif %}
-      </nav>
-    </div>
-    <div class="footer-bottom">
-      <p>© 2026 {{ site.name }}</p>
-      <p>{{ site.footer_text }}</p>
-      <label class="cinema-motion" data-motion-toggle data-motion-owner="v5" hidden>
-        <span>Motion mode</span>
-        <select data-motion-mode>
-          <option value="full">Full motion</option>
-          <option value="reduced">Less motion</option>
-          <option value="off">Motion off</option>
-        </select>
-      </label>
-      <button class="back-to-top" type="button">Back to top</button>
-    </div>
-  </footer>
+  {% include "_site_footer.html" %}
 
   <div class="flash-stack" aria-live="polite">
     {% for category, message in get_flashed_messages(with_categories=true) %}

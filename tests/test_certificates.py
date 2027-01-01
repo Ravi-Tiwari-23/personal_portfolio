@@ -120,7 +120,7 @@ def test_certificate_anchor_and_navigation_remain_visible_without_records(client
     desktop = markup.split('class="desktop-nav"', 1)[1].split('</nav>', 1)[0]
     assert desktop.index(">Work</a>") < desktop.index(">Contact</a>")
     footer = markup.split('aria-label="Footer navigation"', 1)[1].split("</nav>", 1)[0]
-    assert 'href="#certificates">Certificates</a>' in footer
+    assert 'href="/#certificates">Certificates</a>' in footer
     assert '<section class="certificates section-pad" id="certificates"' in markup
     assert 'class="certificate-drawer"' not in markup
     assert '>Certificates</a>' in markup
