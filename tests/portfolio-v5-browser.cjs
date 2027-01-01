@@ -114,6 +114,10 @@ const heroImage = '.home-scene img';
           if ([390, 1440].includes(width)) {
             const footer = page.getByRole('contentinfo');
             await footer.scrollIntoViewIfNeeded();
+            assert.equal(await footer.getByRole('link', { name: 'Send a project brief' }).getAttribute('href'),
+              '/contact?inquiry=website');
+            assert.equal(await footer.evaluate(node => node.getAnimations({ subtree: true }).length), 0,
+              'The footer must stay still with reduced motion');
             const signature = await footer.evaluate(node => {
               const grid = node.querySelector('.footer-grid');
               const style = getComputedStyle(node);
@@ -145,6 +149,38 @@ const heroImage = '.home-scene img';
       }
       assert.deepEqual(errors, []);
       await context.close();
+    }
+
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      const mobile = viewport.width < 720;
+      const view = await browserContext({ viewport, isMobile: mobile, hasTouch: mobile });
+      const tab = await view.newPage();
+      await tab.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: {
+          writeText: async text => { window.copiedEmail = text; }
+        } });
+      });
+      await tab.goto(origin + '/about');
+      const footer = tab.getByRole('contentinfo');
+      await footer.evaluate(node => window.scrollBy({
+        top: node.getBoundingClientRect().top - innerHeight + node.offsetHeight * .32, behavior: 'instant'
+      }));
+      await tab.waitForFunction(() => document.querySelector('[data-footer]').classList.contains('v5-in-view'));
+      const noteOffset = () => new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.letter-note')).transform).m42;
+      if (await tab.evaluate(() => CSS.supports('animation-timeline:view()'))) {
+        assert(await tab.evaluate(noteOffset) > 50, 'The note starts inside the envelope');
+        assert(await footer.evaluate(node => node.getAnimations({ subtree: true })
+          .some(a => a.animationName === 'mail-lift' && a.timeline instanceof ViewTimeline)));
+      }
+      await tab.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+      await tab.waitForFunction(() => document.querySelector('.letter-note').getAnimations()
+        .some(a => a.effect.getComputedTiming().progress === 1));
+      assert.equal(await tab.evaluate(noteOffset), 0, 'The note lifts out as the footer enters');
+      const email = await footer.locator('.footer-email a').textContent();
+      await footer.getByRole('button', { name: 'Copy email address' }).click();
+      assert.equal(await tab.evaluate(() => window.copiedEmail), email);
+      assert.equal(await footer.getByRole('status').textContent(), 'Email copied');
+      await view.close();
     }
 
     const context = await browserContext({ viewport: { width: 1180, height: 760 }, recordVideo: { dir: output, size: { width: 1180, height: 760 } } });
@@ -410,7 +446,7 @@ const heroImage = '.home-scene img';
     assert.equal(await phone.getByLabel('Project requirements').inputValue(), 'A responsive website for a local business.');
     await phone.getByRole('button', { name: 'Continue' }).click();
     await phone.getByLabel('Full name').fill('V5 Browser QA');
-    await phone.getByLabel('Email address').fill('v5-browser@example.com');
+    await phone.getByRole('textbox', { name: 'Email address', exact: true }).fill('v5-browser@example.com');
     let contactPosts = 0;
     phone.on('request', request => { if (request.method() === 'POST') contactPosts += 1; });
     const [submission] = await Promise.all([
@@ -651,7 +687,11 @@ const heroImage = '.home-scene img';
     await noScript.setViewportSize({ width: 320, height: 844 });
     await noScript.goto(origin + '/contact?service=business');
     assert.equal(await noScript.getByLabel('Project type').inputValue(), 'business');
-    for (const label of ['Project requirements', 'Full name', 'Email address']) assert.equal(await noScript.getByLabel(label).isVisible(), true);
+    for (const label of ['Project requirements', 'Full name', 'Email address']) {
+      assert(await noScript.getByRole('textbox', { name: label, exact: true }).isVisible());
+    }
+    assert(await noScript.locator('[data-copy-email]').isHidden());
+    assert(await noScript.locator('.footer-email a[href^="mailto:"]').isVisible());
     await noScript.goto(origin + '/resume');
     assert.equal(await noScript.locator('.resume-document img').isVisible(), true);
     await noScript.getByRole('contentinfo').getByRole('link', { name: 'Back to top' }).click();

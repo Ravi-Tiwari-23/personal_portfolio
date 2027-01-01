@@ -14,7 +14,6 @@
 {% endblock %}
 {% block extra_scripts %}<script src="{{ url_for('static', filename='js/home.js') }}" defer></script>{% endblock %}
 {% block content %}
-{% set inquiry = url_for('main.contact', inquiry='website') if website_offer else url_for('main.contact', service='web-apps') %}
 
 <section class="v5-hero" aria-labelledby="home-title">
   <div class="studio-stage container">
@@ -205,10 +204,4 @@
   </div>
 </section>
 
-<section class="home-section home-contact" id="contact" aria-labelledby="home-contact-title">
-  <div class="container">
-    <h2 id="home-contact-title">What are you building<span>?</span></h2>
-    <a class="home-button" data-magnetic href="{{ inquiry }}">Send a project brief</a>
-  </div>
-</section>
 {% endblock %}

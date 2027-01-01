@@ -411,13 +411,6 @@ html[data-motion-profile=full] .media-skeleton::after { animation:media-sheen 1.
 .home-faq details:first-child { border-top:1px solid var(--line); }
 .home-faq summary { min-height:44px; padding-block:9px; cursor:pointer; font-weight:650; }
 .home-faq details p { padding-bottom:12px; color:var(--muted); }
-.home-contact {
-  background:radial-gradient(ellipse at 90% 105%,#744a2c 0%,#2b2018 50%,#1b1713 83%);
-  color:#fcf4e8;
-}
-.home-contact .container { display:flex; justify-content:space-between; align-items:center; gap:24px; }
-.home-contact h2 { max-width:15ch; }
-.home-contact h2 span { color:#ffad76; }
 
 @media(max-width:850px) {
   .home-work .v5-slide { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
@@ -432,7 +425,6 @@ html[data-motion-profile=full] .media-skeleton::after { animation:media-sheen 1.
     contain-intrinsic-block-size:auto calc(360px + 53vw);
   }
   .home-page .home-services { content-visibility:auto; contain-intrinsic-block-size:auto 920px; }
-  .home-page .home-contact { content-visibility:auto; contain-intrinsic-block-size:auto 180px; }
   .home-work .v5-filters {
     flex-wrap:nowrap; overflow-x:auto; scroll-snap-type:x proximity; scroll-padding-inline:8px;
     margin:-8px -8px 12px; padding:8px; scrollbar-width:thin; scrollbar-color:var(--control) transparent;
@@ -455,5 +447,4 @@ html[data-motion-profile=full] .media-skeleton::after { animation:media-sheen 1.
   .home-process-list,.home-profile-grid,.home-faq-grid { grid-template-columns:minmax(0,1fr); }
   .home-process-list { gap:20px; }
   .home-process-list li { padding-top:8px; }
-  .home-contact .container { align-items:flex-start; flex-direction:column; gap:14px; }
 }

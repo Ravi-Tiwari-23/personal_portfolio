@@ -1,5 +1,24 @@
 // Native scrolling keeps hash links, history, keyboard and touch gestures in sync.
 (() => {
+  const copyEmail = document.querySelector('[data-copy-email]');
+  if (copyEmail && navigator.clipboard?.writeText) {
+    const address = copyEmail.previousElementSibling;
+    const status = copyEmail.nextElementSibling;
+    let clearStatus;
+    copyEmail.hidden = false;
+    copyEmail.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(address.textContent);
+        status.textContent = 'Email copied';
+      } catch {
+        window.getSelection()?.selectAllChildren(address);
+        status.textContent = 'Select and copy the address';
+      }
+      clearTimeout(clearStatus);
+      clearStatus = setTimeout(() => { status.textContent = ''; }, 2600);
+    });
+  }
+
   // Change the shared button palette between long holds, without a per-frame loop.
   const palettes = ['coral', 'iris', 'jade'];
   let paletteIndex = 0, paletteTimer;
