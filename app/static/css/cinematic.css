@@ -36,7 +36,7 @@ body.ravi-exe { background:var(--bg); }
 .v5-packets path:nth-child(odd) { stroke:var(--accent); }
 .v5-label { letter-spacing:.14em; color:var(--amber); }
 
-.v5-section:not(.v5-final), .site-footer { border-top:1px solid var(--line); }
+.v5-section:not(.v5-final) { border-top:1px solid var(--line); }
 .v5-heading h2,.v5-final h2 { font-size:clamp(40px,6.7vw,97px); line-height:.98; letter-spacing:-.075em; }
 .v5-heading h2>span { color:var(--amber); }
 .v5-service-link { padding-block:10px; }
@@ -91,7 +91,7 @@ body.ravi-exe { background:var(--bg); }
 .v5-slide-copy p:first-child { color:var(--amber); }
 .v5-slide-copy a { border-bottom:1px solid var(--line); margin-top:3px; }
 .v5-carousel-controls { margin-top:23px; }
-.v5-step,.contact-form,.website-offer,.site-footer { background:var(--panel); }
+.v5-step,.contact-form,.website-offer { background:var(--panel); }
 .ravi-exe .workflow-cover { background:color-mix(in srgb,var(--surface) 87%,var(--flow)); }
 .ravi-exe .flow-topline,.ravi-exe .workflow-cover-label { color:var(--muted); }
 .v5-step>span { background:var(--warm); color:var(--button-ink); }
@@ -106,7 +106,6 @@ body.ravi-exe { background:var(--bg); }
 .ravi-exe :is(.case-visual,.catalogue-visual) { border-color:var(--line); box-shadow:var(--v5-shadow); }
 .ravi-exe :is(.website-offer-intro,.website-proof) { --offer-muted:var(--muted); }
 .ravi-exe .project-panel { background:var(--panel); border-color:var(--line); }
-.ravi-exe .site-footer { color:var(--ink); }
 .resume-page { padding-block:clamp(36px,6vw,90px); }
 .resume-intro {
   display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between;

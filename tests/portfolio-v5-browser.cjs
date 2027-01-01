@@ -99,6 +99,7 @@ const heroImage = '.home-scene img';
       const context = await browserContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       const errors = [];
+      const footersByTheme = new Map();
       page.on('pageerror', error => errors.push(error.message));
       for (const route of routes) {
         const response = await page.goto(origin + route);
@@ -110,6 +111,27 @@ const heroImage = '.home-scene img';
         for (const theme of ['light', 'dark']) {
           await page.locator('html').evaluate((root, value) => { root.dataset.theme = value; }, theme);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, [width, theme, route].join(' '));
+          if ([390, 1440].includes(width)) {
+            const footer = page.getByRole('contentinfo');
+            await footer.scrollIntoViewIfNeeded();
+            const signature = await footer.evaluate(node => {
+              const grid = node.querySelector('.footer-grid');
+              const style = getComputedStyle(node);
+              return {
+                links: [...node.querySelectorAll('a')].map(link => [link.textContent.trim(), link.getAttribute('href')]),
+                background: style.background,
+                columns: getComputedStyle(grid).gridTemplateColumns,
+                height: Math.round(node.getBoundingClientRect().height),
+              };
+            });
+            if (route === '/') {
+              footersByTheme.set(theme, signature);
+              await footer.screenshot({ path: path.join(output, `footer-${width}-${theme}.png`) });
+            } else {
+              assert.deepEqual(signature, footersByTheme.get(theme), `Footer differs on ${route}, ${width}px, ${theme}`);
+            }
+            await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+          }
           matrix.push({ width, theme, route });
           if (route === '/' && [390, 1440].includes(width)) {
             await page.locator('.site-header').screenshot({ path: path.join(output, `navbar-${width}-${theme}.png`) });
@@ -632,6 +654,10 @@ const heroImage = '.home-scene img';
     for (const label of ['Project requirements', 'Full name', 'Email address']) assert.equal(await noScript.getByLabel(label).isVisible(), true);
     await noScript.goto(origin + '/resume');
     assert.equal(await noScript.locator('.resume-document img').isVisible(), true);
+    await noScript.getByRole('contentinfo').getByRole('link', { name: 'Back to top' }).click();
+    await noScript.waitForFunction(() => location.hash === '#page-top' && window.scrollY === 0);
+    await noScript.getByRole('navigation', { name: 'Footer navigation' }).getByRole('link', { name: 'Certificates' }).click();
+    await noScript.waitForURL(origin + '/#certificates');
     await noScriptContext.close();
 
     for (const javaScriptEnabled of [true, false]) {

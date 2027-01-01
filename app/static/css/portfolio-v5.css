@@ -26,7 +26,7 @@ body.ravi-exe { background:var(--bg); }
 }
 .desktop-nav a:hover::after,.desktop-nav a[aria-current]::after { transform:scaleX(1); }
 .reading-progress { background:var(--orange); z-index:40; }
-.site-footer, .website-offer, html[data-theme=dark] .website-offer { background:var(--soft); color:var(--ink); }
+.website-offer, html[data-theme=dark] .website-offer { background:var(--soft); color:var(--ink); }
 .v5-button, .ravi-exe .sketch-button, .ravi-exe .website-cta, .ravi-exe .project-action-detail {
   display:inline-flex; align-items:center; justify-content:center; gap:.55em;
   padding:.75em 1.22em; min-height:46px; border:1px solid transparent; border-radius:12px;

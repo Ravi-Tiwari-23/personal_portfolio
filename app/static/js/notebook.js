@@ -63,7 +63,8 @@
   });
   matchMedia('(min-width: 1101px)').addEventListener('change', event => { if (event.matches) setMenu(false); });
 
-  document.querySelector('.back-to-top')?.addEventListener('click', () => {
+  document.querySelector('.back-to-top')?.addEventListener('click', event => {
+    event.preventDefault();
     header?.querySelector('.brand')?.focus({preventScroll:true});
     window.scrollTo({ top: 0, behavior: motion.matches || root.dataset.motion === 'paused' ? 'instant' : 'smooth' });
   });

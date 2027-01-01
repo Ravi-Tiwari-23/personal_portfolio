@@ -1,0 +1,61 @@
+{% set home_url = url_for('main.index') %}
+{% set footer_links = [
+  ('Home', home_url, 'main.index'),
+  ('Projects', url_for('projects.index'), 'projects.index'),
+  ('Services', home_url ~ '#services', ''),
+  ('About', url_for('main.about'), 'main.about'),
+  ('Skills', home_url ~ '#skills', ''),
+  ('Experience', home_url ~ '#experience', ''),
+  ('Résumé', url_for('main.resume'), 'main.resume'),
+  ('Certificates', home_url ~ '#certificates', ''),
+  ('Contact', url_for('main.contact'), 'main.contact')
+] %}
+<footer class="site-footer" id="site-footer" data-footer data-cursor-theme="theme" data-ambient>
+  <div class="footer-scene" aria-hidden="true">
+    <div class="footer-light"></div>
+  </div>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-identity">
+        <a class="footer-brand" href="{{ home_url }}">
+          <img src="{{ brand_mark }}" width="44" height="44" alt="" loading="lazy" decoding="async">
+          <span>{{ site.name }}</span>
+        </a>
+        <p>Full-stack developer{% if site.location %} <span>·</span> {{ site.location }}{% endif %}</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <h2>Explore</h2>
+        <ul class="footer-links-grid">
+          {% for label, href, endpoint in footer_links %}
+          <li><a href="{{ href }}"{% if endpoint and request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <nav class="footer-links" aria-labelledby="footer-connect">
+        <h2 id="footer-connect">Connect</h2>
+        <ul>
+          <li><a href="mailto:{{ site.email }}">Email</a></li>
+          {% if site.github %}<li><a href="{{ site.github }}" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub</a></li>{% endif %}
+          {% if site.linkedin %}<li><a href="{{ site.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">LinkedIn</a></li>{% endif %}
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-meta">
+        <p>© 2026 {{ site.name }}</p>
+        {% if site.footer_text %}<p>{{ site.footer_text }}</p>{% endif %}
+      </div>
+      <div class="footer-controls">
+        <label class="cinema-motion" data-motion-toggle data-motion-owner="v5" hidden>
+          <span>Motion mode</span>
+          <select data-motion-mode>
+            <option value="full">Full motion</option>
+            <option value="reduced">Less motion</option>
+            <option value="off">Motion off</option>
+          </select>
+        </label>
+        <a class="back-to-top" href="#page-top">Back to top</a>
+      </div>
+    </div>
+  </div>
+</footer>
