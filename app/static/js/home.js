@@ -26,7 +26,7 @@ document.querySelectorAll('[data-loading-media]').forEach(frame => {
 });
 
 // A projected wire surface. The processor and its orbit also work without canvas.
-function signalField(hero, dialog) {
+function signalField(hero) {
   const canvas = hero.querySelector('.signal-field');
   const capable = matchMedia('(min-width:901px) and (hover:hover) and (pointer:fine)');
   if (navigator.connection?.saveData || navigator.deviceMemory < 4 || navigator.hardwareConcurrency < 4) return;
@@ -76,7 +76,7 @@ function signalField(hero, dialog) {
   }
   function sync() {
     stop();
-    if (document.hidden || dialog.open || !capable.matches || !hero.classList.contains('hero-in-view')) return;
+    if (document.hidden || !capable.matches || !hero.classList.contains('hero-in-view')) return;
     ctx ||= canvas.getContext('2d');
     if (!ctx) return;
     resize();
@@ -85,7 +85,6 @@ function signalField(hero, dialog) {
   }
   const observer = new MutationObserver(sync);
   observer.observe(hero, {attributes:true, attributeFilter:['class']});
-  observer.observe(dialog, {attributes:true, attributeFilter:['open']});
   capable.addEventListener('change', sync);
   document.addEventListener('portfolio:theme', resize);
   window.addEventListener('resize', resize, {passive:true});
@@ -96,127 +95,5 @@ function signalField(hero, dialog) {
   sync();
 }
 
-function projectReel(dialog) {
-  const trigger = document.querySelector('[data-reel-open]');
-  // Read the original image and source label even before a grid card has mounted.
-  const artwork = card => card.querySelector('[data-card-art]')?.content || card.querySelector('.v5-slide-image');
-  const slides = [...document.querySelectorAll('[data-v5-slide]')].filter(card => artwork(card).querySelector('img'));
-  const local = card => artwork(card).querySelector('.capture-label:not(.home-project-fallback *)');
-  slides.sort((a, b) => Number(!!local(a)) - Number(!!local(b)));
-  if (!slides.length || !dialog.showModal || !dialog.animate) return;
-  const actions = document.querySelector('.home-actions');
-  const display = trigger.parentElement;
-  // In the stacked hero, the reel sits above the main links. Keep the native
-  // tab order in sync when switching between stacked and side-by-side layouts.
-  const stackedHero = matchMedia('(max-width:720px) and (orientation:portrait), (max-width:720px) and (height > 450px)');
-  function syncTriggerOrder() {
-    const stacked = stackedHero.matches;
-    if (stacked ? trigger.nextElementSibling === actions : trigger.parentElement === display) return;
-    const wasFocused = document.activeElement === trigger;
-    if (stacked) actions.before(trigger);
-    else display.append(trigger);
-    if (wasFocused) trigger.focus({ preventScroll: true });
-  }
-  stackedHero.addEventListener('change', syncTriggerOrder);
-  syncTriggerOrder();
-  const frame = dialog.querySelector('.reel-frame');
-  const counter = dialog.querySelector('.reel-top b');
-  const link = dialog.querySelector('.reel-link');
-  const play = dialog.querySelector('[data-play]');
-  const bar = dialog.querySelector('.reel-progress');
-  const motion = () => document.documentElement.dataset.motionProfile === 'full';
-  let index, playing, progress, pan, upcoming;
-  let request = 0;
-  function sync() {
-    play.textContent = playing ? 'Pause' : 'Play';
-    for (const effect of [progress, pan]) {
-      if (!effect) continue;
-      if (playing && !document.hidden) effect.play();
-      else effect.pause();
-    }
-  }
-  function cancel() {
-    if (progress) progress.onfinish = null;
-    progress?.cancel();
-    pan?.cancel();
-    progress = pan = null;
-  }
-  async function prepare(card) {
-    const media = artwork(card);
-    // Try the CMS artwork, then the local capture if the upload is unavailable.
-    for (const source of media.querySelectorAll('img')) {
-      const image = new Image();
-      image.alt = source.alt;
-      image.src = source.getAttribute('src');
-      try {
-        await image.decode();
-        return image;
-      } catch { /* Try the next source. */ }
-    }
-    return null;
-  }
-  async function show(i) {
-    const id = ++request;
-    cancel();
-    index = (i + slides.length) % slides.length;
-    const card = slides[index];
-    frame.setAttribute('aria-busy', 'true');
-    const image = await (upcoming?.card === card ? upcoming.image : prepare(card));
-    // Rapid navigation or closing the dialog supersedes an in-flight decode.
-    if (id !== request || !dialog.open) return;
-
-    frame.replaceChildren(image || 'Preview unavailable');
-    frame.removeAttribute('aria-busy');
-    link.href = card.querySelector('.project-visual-link').href;
-    link.textContent = card.querySelector('[data-slide-title]').textContent;
-    link.hidden = false;
-    const label = local(card)?.textContent;
-    counter.textContent = (index + 1) + ' / ' + slides.length + (label ? ' · ' + label : '');
-    const next = slides[(index + 1) % slides.length];
-    upcoming = next !== card && !navigator.connection?.saveData ? {card:next, image:prepare(next)} : null;
-    const duration = 5200;
-    progress = bar.animate([{transform:'scaleX(0)'}, {transform:'scaleX(1)'}], {duration, fill:'both'});
-    progress.onfinish = () => { if (dialog.open && playing) show(index + 1); };
-    pan = image && playing && motion() ? image.animate([
-      {transform:'translateZ(-150px) rotateY(' + (index % 2 ? -13 : 13) + 'deg)', opacity:.3},
-      {transform:'translateZ(0)', opacity:1, offset:.26},
-      {transform:'translateZ(75px)', opacity:1}
-    ], {duration, easing:'ease-out', fill:'both'}) : null;
-    sync();
-  }
-  trigger.hidden = false;
-  trigger.addEventListener('click', () => {
-    playing = motion();
-    frame.replaceChildren();
-    counter.textContent = '';
-    link.hidden = true;
-    sync();
-    dialog.showModal();
-    show(0);
-  });
-  dialog.querySelector('[data-close]').onclick = () => dialog.close();
-  dialog.querySelector('[data-next]').onclick = () => show(index + 1);
-  dialog.querySelector('[data-prev]').onclick = () => show(index - 1);
-  play.onclick = () => { playing = !playing; sync(); };
-  dialog.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') show(index + 1);
-    if (e.key === 'ArrowLeft') show(index - 1);
-  });
-  dialog.addEventListener('close', () => {
-    if (dialog.open) return;
-    request++;
-    upcoming = null;
-    cancel();
-  });
-  window.addEventListener('pagehide', () => { if (dialog.open) dialog.close(); });
-  document.addEventListener('visibilitychange', () => { if (dialog.open) sync(); });
-  document.addEventListener('portfolio:motion', () => {
-    if (dialog.open && !motion()) { playing = false; show(index); }
-  });
-}
-
-const reel = document.querySelector('.work-reel');
-if (reel) {
-  projectReel(reel);
-  signalField(document.querySelector('.v5-hero'), reel);
-}
+const hero = document.querySelector('.v5-hero');
+if (hero) signalField(hero);

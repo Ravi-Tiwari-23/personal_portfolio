@@ -38,7 +38,7 @@
           <img src="{{ brand_mark }}" width="44" height="44" alt="" loading="lazy" decoding="async">
           <span>{{ site.name }}</span>
         </a>
-        <p>Full-stack developer{% if site.location %} <span class="footer-location">{{ site.location }}</span>{% endif %}</p>
+        <p>Full-stack developer</p>
       </div>
       <nav class="footer-links" aria-label="Footer navigation">
         {% for heading, links in footer_groups %}
@@ -62,21 +62,7 @@
       </nav>
     </div>
     <div class="footer-bottom">
-      <div class="footer-meta">
-        <p>© 2026 {{ site.name }}</p>
-        {% if site.footer_text %}<p>{{ site.footer_text }}</p>{% endif %}
-      </div>
-      <div class="footer-controls">
-        <label class="cinema-motion" data-motion-toggle data-motion-owner="v5" hidden>
-          <span class="sr-only">Motion mode</span>
-          <select data-motion-mode>
-            <option value="full">Full motion</option>
-            <option value="reduced">Less motion</option>
-            <option value="off">Motion off</option>
-          </select>
-        </label>
-        <a class="back-to-top" href="#page-top">Back to top</a>
-      </div>
+      <p class="footer-meta">{% if site.location %}Based in {{ site.location.split('·')[0].split(',')[0]|trim }}. {% endif %}Working worldwide.</p>
     </div>
   </div>
 </footer>

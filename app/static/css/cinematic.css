@@ -21,12 +21,6 @@ body.ravi-exe { background:var(--bg); }
              radial-gradient(ellipse at 79% 74%,#db81501e,transparent 55%);
 }
 .cinema-backdrop canvas { position:absolute; inset:0; width:100%; height:100%; }
-.cinema-motion { display:inline-flex; align-items:center; gap:8px; font-size:12px; }
-.cinema-motion[hidden] { display:none; }
-.cinema-motion select {
-  max-width:100%; appearance:auto; font:600 13px var(--sans); cursor:pointer; min-height:40px;
-  background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:6px 9px;
-}
 .ravi-exe .v5-button,.ravi-exe .website-cta,.ravi-exe .project-action-detail {
   background:var(--action,var(--warm)); color:var(--button-ink); border-radius:9px; box-shadow:none;
 }
@@ -216,7 +210,7 @@ html[data-motion-profile=reduced] .v5-slide { transition:opacity .18s; }
 .menu-toggle i::after { bottom:2px; }
 .menu-toggle[aria-expanded=true] i::before { top:5px; transform:rotate(45deg); }
 .menu-toggle[aria-expanded=true] i::after { bottom:5px; transform:rotate(-45deg); }
-.ravi-exe :is(.desktop-nav a,.cinema-motion select,.project-action,.filters button,.v5-filters button,.v5-stack-filters button,.v5-carousel-controls button) { min-height:44px; }
+.ravi-exe :is(.desktop-nav a,.project-action,.filters button,.v5-filters button,.v5-stack-filters button,.v5-carousel-controls button) { min-height:44px; }
 .ravi-exe .mobile-menu {
   overflow-y:auto; padding:16px var(--gutter) 24px; background:var(--bg); color:var(--ink);
   transition:opacity .18s;

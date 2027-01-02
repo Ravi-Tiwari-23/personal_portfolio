@@ -283,7 +283,7 @@ html[data-theme=light] .ravi-exe .v5-button:not(.v5-outline) { background:var(--
 /* Maintain the same contrast throughout a palette transition. */
 .ravi-exe :is(.home-button,.v5-button,.website-cta,.project-action,.nav-website,.catalogue-button,.resume-action,
   .featured-more,.v5-filters button,.filters button,[data-view],.v5-carousel-controls > button,
-  .watch-reel,.work-reel button,.theme-toggle,.menu-toggle) {
+  .theme-toggle,.menu-toggle) {
   transition:background-color .65s ease,border-color .65s ease,color .35s ease,translate .24s,transform .2s;
 }
 .ravi-exe :is(.v5-filters,.filters,[data-work-views]) button[aria-pressed=true],
@@ -291,7 +291,7 @@ html[data-theme=light] .ravi-exe .v5-button:not(.v5-outline) { background:var(--
   background:var(--action); color:var(--button-ink); border-color:var(--action);
 }
 .ravi-exe :is(.v5-button,.website-cta,.nav-website,.home-button,.resume-action,.catalogue-button,.featured-more,
-  .project-actions .project-action,.v5-carousel-controls > button,.work-reel button,.theme-toggle,.menu-toggle,
+  .project-actions .project-action,.v5-carousel-controls > button,.theme-toggle,.menu-toggle,
   .v5-filters button,.filters button,[data-view]):is(:hover,:focus-visible):not(:disabled,[aria-disabled=true]) {
   background:var(--action-hover); color:var(--button-ink); border-color:transparent;
   transition-duration:.18s; box-shadow:none;
@@ -369,11 +369,10 @@ html[data-theme=dark] .site-footer {
 }
 .footer-brand img { flex:none; width:44px; height:44px; }
 .footer-identity p { color:var(--muted); font-size:.9375rem; margin-top:10px; }
-.footer-location { display:block; }
 .footer-links { display:grid; grid-template-columns:1fr 1.1fr .7fr; gap:12px; }
 .footer-links h2 { color:var(--muted); font:600 .75rem/1.5 var(--mono); letter-spacing:.12em; text-transform:uppercase; }
 .footer-links ul { list-style:none; margin-top:8px; }
-.site-footer :is(.footer-links a,.back-to-top) {
+.site-footer .footer-links a {
   min-height:44px; display:inline-flex; align-items:center; position:relative;
   font-size:.9375rem; font-weight:500;
 }
@@ -384,21 +383,14 @@ html[data-theme=dark] .site-footer {
 }
 .site-footer a:not(.v5-button):is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:4px; }
 .site-footer :is(a,button,select):focus-visible { outline-color:var(--ink); outline-offset:3px; }
-.footer-bottom,.footer-meta,.footer-controls { display:flex; flex-wrap:wrap; align-items:center; }
 .footer-bottom {
-  justify-content:space-between; gap:12px 24px;
   padding-block:12px max(22px,env(safe-area-inset-bottom));
 }
-.footer-meta,.footer-controls { gap:2px 22px; }
 .footer-meta { color:var(--muted); font-size:.8125rem; overflow-wrap:anywhere; }
-.footer-meta p + p { margin-top:0; }
-.site-footer .cinema-motion select { background:var(--surface); border-color:var(--control); }
-.site-footer .back-to-top { font-size:.875rem; }
 @media(max-width:960px) {
   .footer-invite { grid-template-rows:auto auto; }
   .footer-grid { grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:20px; }
   .footer-actions { flex-direction:column; align-items:flex-start; gap:6px; }
-  .footer-meta { display:block; }
 }
 @media(max-width:720px) {
   .footer-invite { grid-template-columns:1.5fr 1fr; column-gap:4px; padding-block:34px; }
@@ -414,11 +406,6 @@ html[data-theme=dark] .site-footer {
   .footer-links { grid-template-columns:1fr 1.15fr .8fr; gap:10px; }
   .footer-links h2 { font-size:.7rem; }
   .site-footer .footer-links a { font-size:.875rem; overflow-wrap:anywhere; }
-  .footer-controls { gap:14px; }
-}
-@media(min-width:365px) and (max-width:720px) {
-  .footer-location { display:inline; }
-  .footer-location::before { content:"· "; }
 }
 @media(max-width:520px) {
   .footer-invite { grid-template-columns:1fr 1fr; padding-bottom:18px; }
@@ -426,9 +413,7 @@ html[data-theme=dark] .site-footer {
   .footer-actions { align-items:flex-start; flex-direction:column; gap:6px; }
   .footer-actions .v5-button { width:100%; padding-block:11px; }
   .footer-email { width:100%; justify-content:center; }
-  .footer-bottom { gap:12px; padding-top:8px; }
-  .footer-controls { width:100%; justify-content:space-between; }
-  .footer-meta { display:flex; column-gap:12px; }
+  .footer-bottom { padding-top:8px; }
 }
 /* Fold the cover away before lifting the letter. Only the artwork moves. */
 @media(prefers-reduced-motion:no-preference) {

@@ -54,13 +54,6 @@
           </svg>
         </div>
       </div>
-      <button class="watch-reel" data-reel-open hidden type="button" aria-haspopup="dialog">
-        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-          <rect x="2" y="4" width="20" height="16" rx="3"/>
-          <path d="M7 4v16M17 4v16M2 9h5m10 0h5M2 15h5m10 0h5"/>
-        </svg>
-        <span class="reel-label">Play <span class="reel-label-project">project </span>reel</span>
-      </button>
     </div>
     <div class="studio-foot">
       {% set tools = stack|map(attribute=4)|sum(start=[])|map(attribute='name')|list %}
@@ -72,19 +65,6 @@
     </div>
   </div>
 </section>
-<dialog data-lenis-prevent class="work-reel" aria-label="Project reel">
-  <div class="reel-frame"><img alt=""></div>
-  <div class="reel-top"><span>Selected work <b></b></span><button type="button" aria-label="Close reel" data-close>×</button></div>
-  <div class="reel-bottom">
-    <a class="reel-link" href="{{ url_for('projects.index') }}">Project catalogue</a>
-    <div class="reel-controls">
-      <button type="button" aria-label="Previous shot" data-prev>Previous</button>
-      <button type="button" data-play>Pause</button>
-      <button type="button" aria-label="Next shot" data-next>Next</button>
-    </div>
-  </div>
-  <div class="reel-progress" aria-hidden="true"></div>
-</dialog>
 
 <section class="home-section home-work" id="projects" aria-labelledby="home-work-title">
   <div class="container">

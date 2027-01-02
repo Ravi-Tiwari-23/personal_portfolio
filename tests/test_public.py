@@ -47,7 +47,9 @@ def test_public_identity_contact_and_footer(client):
     assert 'https://www.linkedin.com/in/ravi-tiwari-a49259359' in combined
     assert 'rel="noopener noreferrer"' in combined
     assert 'data-footer' in combined
-    assert "Back to top" in combined
+    assert "Working worldwide." in combined
+    assert "Back to top" not in combined
+    assert "Full motion" not in combined
     assert "tel:" not in combined
 
 
