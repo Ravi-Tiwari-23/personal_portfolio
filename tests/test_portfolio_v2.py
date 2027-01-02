@@ -114,7 +114,7 @@ def test_public_v2_is_progressive(app, client):
         prepare_baseline()
         apply_v2_update(plan_v2_update())
     home = client.get("/").text
-    for text in ["PrintEze", "Explore my work", 'href="/resume"', "data-motion-toggle", 'aria-hidden="true"', 'class="media-skeleton"']:
+    for text in ["PrintEze", "Explore my work", 'href="/resume"', 'aria-hidden="true"', 'class="media-skeleton"']:
         assert text in home
     order = ['class="v5-hero"', 'id="projects"', 'id="services"', 'id="process"', 'id="skills"', 'id="about"', 'id="experience"', 'id="certificates"', 'id="faq"', 'id="contact"']
     assert [home.index(item) for item in order] == sorted(home.index(item) for item in order)

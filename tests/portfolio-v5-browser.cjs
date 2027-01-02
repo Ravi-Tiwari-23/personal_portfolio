@@ -114,6 +114,10 @@ const heroImage = '.home-scene img';
           if ([390, 1440].includes(width)) {
             const footer = page.getByRole('contentinfo');
             await footer.scrollIntoViewIfNeeded();
+            assert.equal(await footer.getByRole('link', { name: 'Send a project brief' }).getAttribute('href'),
+              '/contact?inquiry=website');
+            assert.equal(await footer.evaluate(node => node.getAnimations({ subtree: true }).length), 0,
+              'The footer must stay still with reduced motion');
             const signature = await footer.evaluate(node => {
               const grid = node.querySelector('.footer-grid');
               const style = getComputedStyle(node);
@@ -145,6 +149,38 @@ const heroImage = '.home-scene img';
       }
       assert.deepEqual(errors, []);
       await context.close();
+    }
+
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      const mobile = viewport.width < 720;
+      const view = await browserContext({ viewport, isMobile: mobile, hasTouch: mobile });
+      const tab = await view.newPage();
+      await tab.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: {
+          writeText: async text => { window.copiedEmail = text; }
+        } });
+      });
+      await tab.goto(origin + '/about');
+      const footer = tab.getByRole('contentinfo');
+      await footer.evaluate(node => window.scrollBy({
+        top: node.getBoundingClientRect().top - innerHeight + node.offsetHeight * .32, behavior: 'instant'
+      }));
+      await tab.waitForFunction(() => document.querySelector('[data-footer]').classList.contains('v5-in-view'));
+      const noteOffset = () => new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.letter-note')).transform).m42;
+      if (await tab.evaluate(() => CSS.supports('animation-timeline:view()'))) {
+        assert(await tab.evaluate(noteOffset) > 50, 'The note starts inside the envelope');
+        assert(await footer.evaluate(node => node.getAnimations({ subtree: true })
+          .some(a => a.animationName === 'mail-lift' && a.timeline instanceof ViewTimeline)));
+      }
+      await tab.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+      await tab.waitForFunction(() => document.querySelector('.letter-note').getAnimations()
+        .some(a => a.effect.getComputedTiming().progress === 1));
+      assert.equal(await tab.evaluate(noteOffset), 0, 'The note lifts out as the footer enters');
+      const email = await footer.locator('.footer-email a').textContent();
+      await footer.getByRole('button', { name: 'Copy email address' }).click();
+      assert.equal(await tab.evaluate(() => window.copiedEmail), email);
+      assert.equal(await footer.getByRole('status').textContent(), 'Email copied');
+      await view.close();
     }
 
     const context = await browserContext({ viewport: { width: 1180, height: 760 }, recordVideo: { dir: output, size: { width: 1180, height: 760 } } });
@@ -181,19 +217,7 @@ const heroImage = '.home-scene img';
       const start = await page.locator(selector).evaluate(canvas => canvas.toDataURL());
       await page.waitForFunction(({selector, start}) => document.querySelector(selector).toDataURL() !== start, {selector, start});
     }
-    await page.locator('[data-reel-open]').click();
-    const reel = page.locator('.work-reel');
-    await reel.locator('[data-play]').click();
-    assert.equal(await reel.locator('[data-play]').textContent(), 'Play');
-    const firstShot = await reel.locator('img').getAttribute('src');
-    await reel.locator('[data-next]').click();
-    await reel.locator('.reel-frame:not([aria-busy]) img').waitFor();
-    assert.notEqual(await reel.locator('img').getAttribute('src'), firstShot);
-    await page.keyboard.press('ArrowLeft');
-    await reel.locator('.reel-frame:not([aria-busy]) img').waitFor();
-    assert.equal(await reel.locator('img').getAttribute('src'), firstShot);
-    await page.keyboard.press('Escape');
-    assert(!await reel.isVisible());
+    assert.equal(await page.locator('.v5-hero button, .home-page main dialog').count(), 0);
     await page.mouse.move(412, 252);
     await page.mouse.wheel(0, 220);
     await page.waitForFunction(() => window.scrollY > 80);
@@ -302,65 +326,15 @@ const heroImage = '.home-scene img';
     }
     const heroWork = phone.locator('.home-actions .home-button');
     const heroResume = phone.locator('.home-actions .resume-action');
-    const heroReel = phone.locator('[data-reel-open]');
     const focused = locator => locator.evaluate(node => node === document.activeElement);
     await heroWork.focus();
-    await phone.keyboard.press('Shift+Tab');
-    assert(await focused(heroReel));
-    await phone.keyboard.press('Tab');
-    assert(await focused(heroWork));
     await phone.keyboard.press('Tab');
     assert(await focused(heroResume));
-
-    // Hold two shots independently to exercise both a slow transition and a stale response.
-    const mobileReel = phone.locator('.work-reel');
-    const shot = mobileReel.locator('.reel-frame:not([aria-busy]) img');
-    const busy = mobileReel.locator('.reel-frame[aria-busy]');
-    const readShot = () => mobileReel.evaluate(dialog => ({
-      image: new URL(dialog.querySelector('img').currentSrc).pathname,
-      link: dialog.querySelector('.reel-link').pathname,
-      title: dialog.querySelector('.reel-link').textContent,
-      counter: dialog.querySelector('.reel-top b').textContent,
-    }));
-    let releaseVilla, releaseBook;
-    const villaGate = new Promise(resolve => { releaseVilla = resolve; });
-    const bookGate = new Promise(resolve => { releaseBook = resolve; });
-    await phone.route('**/genvilla-in.webp', async route => { await villaGate; await route.fallback(); });
-    await phone.route('**/bookloom.webp', async route => { await bookGate; await route.fallback(); });
-    try {
-      await heroReel.click();
-      await shot.waitFor();
-      const initial = await readShot();
-      await mobileReel.locator('[data-next]').click();
-      await busy.waitFor();
-      assert.deepEqual(await readShot(), initial);
-      assert.equal(await mobileReel.locator('.reel-progress').evaluate(el => el.getAnimations().length), 0);
-      releaseVilla();
-      await shot.waitFor();
-      const villa = await readShot();
-      assert.match(villa.image, /genvilla-in\.webp$/);
-      assert.equal(villa.link, '/projects/genvilla-in');
-      assert.match(villa.title, /GenVilla/);
-      assert.match(villa.counter, /^2 \/ /);
-      assert.equal(await mobileReel.locator('.reel-progress').evaluate(el => el.getAnimations().length), 1);
-      await mobileReel.locator('[data-next]').click();
-      await busy.waitFor();
-      assert.deepEqual(await readShot(), villa);
-      await phone.keyboard.press('ArrowRight');
-      await shot.waitFor();
-      const skipped = await readShot();
-      assert.match(skipped.image, /campustrack\.webp$/);
-      const late = phone.waitForResponse('**/bookloom.webp');
-      releaseBook();
-      await (await late).finished();
-      await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      assert.deepEqual(await readShot(), skipped);
-      await phone.keyboard.press('Escape');
-    } finally {
-      releaseVilla();
-      releaseBook();
-    }
-    await phone.getByRole('link', { name: 'Explore my work' }).click();
+    await phone.keyboard.press('Tab');
+    assert(await focused(phone.locator('.core-tools')));
+    await phone.keyboard.press('Shift+Tab');
+    assert(await focused(heroResume));
+    await heroWork.click();
     await phone.waitForFunction(() => document.querySelector('#projects').getBoundingClientRect().top < 110);
     assert((await firstProject.boundingBox()).y < 844, 'The first project should be visible at the work anchor.');
     const mobileHeader = phone.locator('.site-header');
@@ -410,7 +384,7 @@ const heroImage = '.home-scene img';
     assert.equal(await phone.getByLabel('Project requirements').inputValue(), 'A responsive website for a local business.');
     await phone.getByRole('button', { name: 'Continue' }).click();
     await phone.getByLabel('Full name').fill('V5 Browser QA');
-    await phone.getByLabel('Email address').fill('v5-browser@example.com');
+    await phone.getByRole('textbox', { name: 'Email address', exact: true }).fill('v5-browser@example.com');
     let contactPosts = 0;
     phone.on('request', request => { if (request.method() === 'POST') contactPosts += 1; });
     const [submission] = await Promise.all([
@@ -426,39 +400,14 @@ const heroImage = '.home-scene img';
     const reduced = await reducedContext.newPage();
     await reduced.goto(origin);
     assert.equal(await reduced.locator('[data-v5-rotation]').isDisabled(), true);
-    assert.equal(await reduced.locator('.site-header [data-motion-mode]').count(), 0);
-    const footerMotion = reduced.getByRole('contentinfo').getByLabel('Motion mode');
-    assert.equal(await footerMotion.inputValue(), 'reduced');
+    assert.equal(await reduced.getByRole('contentinfo').getByRole('combobox').count(), 0);
+    assert.equal(await reduced.locator('html').getAttribute('data-motion-profile'), 'reduced');
     assert.equal(await reduced.locator('body').getAttribute('data-palette'), null);
-    await reduced.locator('[data-reel-open]').click();
-    const still = reduced.locator('.work-reel');
-    assert.equal(await still.locator('[data-play]').textContent(), 'Play');
-    await still.locator('[data-next]').click();
-    await still.locator('.reel-frame:not([aria-busy]) img').waitFor();
-    assert.equal(await still.locator('img').evaluate(img => img.getAnimations().length), 0);
-    const originalSize = reduced.viewportSize();
-    for (const [width, height] of [[320, 568], [568, 320], [667, 375], [844, 390]]) {
-      await reduced.setViewportSize({ width, height });
-      const fits = await still.evaluate(async dialog => {
-        const image = dialog.querySelector('img');
-        await image.decode();
-        const rect = selector => dialog.querySelector(selector).getBoundingClientRect();
-        const photo = image.getBoundingClientRect();
-        const bottom = rect('.reel-bottom');
-        return photo.height > 0 && rect('.reel-top').bottom <= photo.top &&
-          photo.bottom <= bottom.top && bottom.bottom <= innerHeight && bottom.right <= innerWidth;
-      });
-      assert(fits, 'Reel must leave space for controls at ' + width + 'x' + height);
-    }
-    await reduced.setViewportSize(originalSize);
-    await still.locator('[data-close]').click();
-    assert.equal(await footerMotion.locator('option[value=full]').evaluate(option => option.disabled), true);
     assert.equal(await reduced.locator('.camera').evaluate(node => getComputedStyle(node).animationName), 'none');
     assert.equal(await reduced.locator('.orbit').evaluate(node => getComputedStyle(node, '::after').animationName), 'none');
-    await reduced.waitForFunction(() => !document.querySelector('.v5-hero').classList.contains('hero-in-view'));
-    await footerMotion.selectOption('off');
+    await reduced.evaluate(() => localStorage.setItem('portfolio-motion', 'off'));
     await reduced.reload();
-    assert.equal(await footerMotion.inputValue(), 'off');
+    assert.equal(await reduced.locator('html').getAttribute('data-motion-profile'), 'off');
     assert.equal(await reduced.locator('body').getAttribute('data-palette'), null);
     assert.equal(await reduced.locator('.camera').evaluate(node => getComputedStyle(node).animationName), 'none');
     const reducedScene = reduced.locator(heroImage);
@@ -651,11 +600,14 @@ const heroImage = '.home-scene img';
     await noScript.setViewportSize({ width: 320, height: 844 });
     await noScript.goto(origin + '/contact?service=business');
     assert.equal(await noScript.getByLabel('Project type').inputValue(), 'business');
-    for (const label of ['Project requirements', 'Full name', 'Email address']) assert.equal(await noScript.getByLabel(label).isVisible(), true);
+    for (const label of ['Project requirements', 'Full name', 'Email address']) {
+      assert(await noScript.getByRole('textbox', { name: label, exact: true }).isVisible());
+    }
+    assert(await noScript.locator('[data-copy-email]').isHidden());
+    assert(await noScript.locator('.footer-email a[href^="mailto:"]').isVisible());
     await noScript.goto(origin + '/resume');
     assert.equal(await noScript.locator('.resume-document img').isVisible(), true);
-    await noScript.getByRole('contentinfo').getByRole('link', { name: 'Back to top' }).click();
-    await noScript.waitForFunction(() => location.hash === '#page-top' && window.scrollY === 0);
+    assert.equal(await noScript.getByRole('contentinfo').getByRole('link', { name: 'Back to top' }).count(), 0);
     await noScript.getByRole('navigation', { name: 'Footer navigation' }).getByRole('link', { name: 'Certificates' }).click();
     await noScript.waitForURL(origin + '/#certificates');
     await noScriptContext.close();

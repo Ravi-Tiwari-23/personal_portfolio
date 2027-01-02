@@ -2,7 +2,6 @@
   const root = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  const motionMode = document.querySelector('[data-motion-mode]');
   let preference = 'full';
   try {
     const saved = localStorage.getItem('portfolio-motion');
@@ -15,18 +14,8 @@
     root.dataset.motionProfile = mode();
     root.dataset.motion = mode() === 'full' ? 'running' : 'paused';
     root.classList.toggle('v5-hidden', document.hidden);
-    if (motionMode) {
-      motionMode.closest('[data-motion-toggle]').hidden = false;
-      motionMode.value = mode();
-      motionMode.querySelector('option[value=full]').disabled = reduced.matches;
-    }
     document.dispatchEvent(new Event('portfolio:motion'));
   }
-  motionMode?.addEventListener('change', () => {
-    preference = motionMode.value;
-    try { localStorage.setItem('portfolio-motion', preference); } catch {}
-    syncMotion();
-  });
   reduced.addEventListener('change', syncMotion);
   document.addEventListener('visibilitychange', syncMotion);
   syncMotion();

@@ -9,7 +9,8 @@
       "codex/portfolio-frontend-refactor": false,
       "codex/portfolio-mobile-performance": false,
       "codex/portfolio-ui-polish": false,
-      "codex/portfolio-mobile-rendering": false
+      "codex/portfolio-mobile-rendering": false,
+      "codex/portfolio-footer-redesign": false
     }
   }
 }

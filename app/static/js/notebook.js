@@ -63,11 +63,6 @@
   });
   matchMedia('(min-width: 1101px)').addEventListener('change', event => { if (event.matches) setMenu(false); });
 
-  document.querySelector('.back-to-top')?.addEventListener('click', event => {
-    event.preventDefault();
-    header?.querySelector('.brand')?.focus({preventScroll:true});
-    window.scrollTo({ top: 0, behavior: motion.matches || root.dataset.motion === 'paused' ? 'instant' : 'smooth' });
-  });
   document.querySelectorAll('.flash button').forEach(button => button.addEventListener('click', () => button.parentElement.remove()));
   document.querySelectorAll('[data-image-fallback]').forEach(image => {
     const fallback = () => image.closest('.image-frame, .project-visual, .case-visual')?.classList.add('image-load-failed');
